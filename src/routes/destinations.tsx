@@ -1,0 +1,10 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { stories } from '@/lib/travel';
+import { StoryCard } from '@/components/story-card';
+import { publishedOptions } from '@/lib/post-queries';
+import { pageMeta } from '@/lib/page-meta';
+import { LoadError, MissingStory } from '@/components/route-feedback';
+export const Route=createFileRoute('/destinations')({validateSearch:z.object({region:z.string().optional()}),loader:({context})=>context.queryClient.ensureQueryData(publishedOptions()),head:()=>pageMeta('Destinations','Explore destinations through travel experiences, local discoveries, and guides.'),component:Destinations,errorComponent:LoadError,notFoundComponent:MissingStory});
+function Destinations(){const {data}=useSuspenseQuery(publishedOptions());const {region=''}=Route.useSearch();const all=data.length?data:stories;const filtered=all.filter(s=>s.destination!=='Everywhere'&&(!region||s.region===region));const regions=Array.from(new Set(['Europe','Asia','Africa',...all.map(s=>s.region).filter(s=>s!=='Travel tips')]));return <main className="page-container"><section className="collection-intro"><div className="eyebrow">The world is calling</div><h1>Find your next elsewhere.</h1><p>From familiar corners to faraway places. Follow your curiosity, one destination at a time.</p></section><div className="browse-tools"><div className="filter-list">{['',...regions].map(r=><Link to="/destinations" search={r?{region:r}:{}} key={r} className={`filter ${region===r?'active':''}`}>{r||'Everywhere'}</Link>)}</div><span className="eyebrow">{filtered.length} {filtered.length===1?'story':'stories'} to explore</span></div>{filtered.length?<div className="story-grid collection-grid">{filtered.map(s=><StoryCard key={s.slug} story={s}/>)}</div>:<div className="empty-state"><h2>A new adventure is on its way</h2><p>There are no published stories from this region yet.</p><Link to="/destinations" search={{}} className="light-button">Explore everywhere</Link></div>}</main>;}

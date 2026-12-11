@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Travel journal architecture
+- Keep the public journal routes in TanStack Router, with shared header and footer in the root layout, so every story is directly shareable.
+- Keep visual colors and typography in semantic tokens in src/styles.css, so the editorial design stays consistent.
+- Store owner-written posts in Lovable Cloud travel_posts and enforce admin membership through protected user_roles and RLS, so private drafts cannot leak.
+- Assign the owner role only from verified email in the database lifecycle trigger, never from browser input, so publishing access cannot be self-granted.
+- Keep uploaded photos and videos in a private storage bucket; sign only published media for public reads, so draft media stays private.
+- Treat the fixed sample journal as illustrative content, clearly label it, and show actual published posts instead once available.
+- Batch storage signing and bound public collection reads, so a growing journal does not exhaust Worker memory or outbound connections.

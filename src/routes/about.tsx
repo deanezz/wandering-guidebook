@@ -1,0 +1,6 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowUpRight } from 'lucide-react';
+import { travelImage } from '@/lib/travel-images';
+import { pageMeta } from '@/lib/page-meta';
+export const Route=createFileRoute('/about')({head:()=>pageMeta('About the journal','A personal travel journal for curious minds and thoughtful explorers.'),component:About});
+function About(){return <main className="page-container"><section className="about-layout"><div><div className="eyebrow">A little curiosity goes a long way</div><h1>Not just places.<br/>A different perspective.</h1><p>Elsewhere is a personal travel journal for the moments that don’t always make the itinerary. The quiet street. The unexpected conversation. The view that makes you put the camera down.</p><p>Here, experiences sit alongside practical guides, photographs, and videos. A space to remember the journey and share what might help someone else find their own way.</p><p>This journal is just beginning. The sample entries are a preview; the real stories will be written by its owner.</p><Link to="/stories" className="light-button">Explore the journal <ArrowUpRight size={16}/></Link></div><img src={travelImage('mountains')} alt="An alpine trail winding beneath the Dolomites" fetchPriority="high" width={900} height={1200}/></section></main>;}

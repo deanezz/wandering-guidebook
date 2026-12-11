@@ -1,0 +1,3 @@
+import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
+export function LoadError({reset}:ErrorComponentProps) { const router=useRouter(); return <div className="empty-state"><h2>The journal couldn’t be loaded</h2><p>Please try again in a moment.</p><button className="editor-button" onClick={() => {router.invalidate();reset();}}>Try again</button></div>; }
+export function MissingStory() {return <div className="empty-state"><h2>This story isn’t here</h2><p>It may be a draft or no longer published.</p><Link to="/stories" className="light-button">Browse stories</Link></div>;}
