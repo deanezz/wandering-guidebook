@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 type DetailField = { key: string; label: string; placeholder: string; options?: readonly string[] };
-type KindConfig = { label: string; singular: string; path: '/stays' | '/activities' | '/nightlife' | '/hidden-gems' | '/tourist-traps'; categories: readonly string[]; tags: readonly string[]; areaLabel: string; summaryLabel: string; priceLabel: string; priceUnit: string; linkLabel: string; details: readonly DetailField[] };
+type KindConfig = { label: string; singular: string; path: '/stays' | '/restaurants' | '/activities' | '/nightlife' | '/hidden-gems' | '/tourist-traps' | '/transport'; categories: readonly string[]; tags: readonly string[]; areaLabel: string; summaryLabel: string; priceLabel: string; priceUnit: string; linkLabel: string; details: readonly DetailField[] };
 
 export const PICK_KINDS = {
   stay: {
@@ -12,6 +12,16 @@ export const PICK_KINDS = {
       { key: 'stay_type', label: 'Accommodation type', placeholder: '', options: ['Hotel', 'Boutique hotel', 'Hostel', 'Apartment', 'Guesthouse', 'Resort', 'Villa'] },
       { key: 'best_for', label: 'Best suited for', placeholder: 'e.g. Couples on a short city break' },
       { key: 'distance', label: 'Distance from major attractions', placeholder: 'e.g. 10 min walk to the old town' },
+    ],
+  },
+  restaurant: {
+    label: 'Restaurants & food', singular: 'restaurant', path: '/restaurants',
+    categories: ['Best local restaurants', 'Cheap eats', 'Street food', 'Traditional dishes', 'Breakfast & brunch', 'Romantic restaurants', 'Beachfront restaurants', 'Rooftop dining', 'Vegetarian & vegan', 'Best Food Experiences Under €20'],
+    tags: [], areaLabel: 'Location', summaryLabel: 'What it is like', priceLabel: 'Typical price per person', priceUnit: 'per person', linkLabel: 'Book a table',
+    details: [
+      { key: 'cuisine', label: 'Cuisine', placeholder: 'e.g. Portuguese seafood' },
+      { key: 'atmosphere', label: 'Atmosphere', placeholder: 'e.g. Busy, loud and local' },
+      { key: 'dishes', label: 'Recommended dishes', placeholder: 'e.g. Grilled sardines, pastel de nata' },
     ],
   },
   activity: {
@@ -52,19 +62,31 @@ export const PICK_KINDS = {
       { key: 'alternative_cost', label: 'What the smarter alternative costs', placeholder: 'e.g. About €4 by metro — only what you know' },
     ],
   },
+  transport: {
+    label: 'Getting around', singular: 'transport tip', path: '/transport',
+    categories: ['Airport transfers', 'Public transport', 'Metro & bus', 'Train connections', 'Taxi & ride-hailing', 'Car rentals', 'Scooter rentals', 'Ferry connections', 'Intercity transport', 'Common transport mistakes'],
+    tags: [], areaLabel: 'Route or area', summaryLabel: 'How it works', priceLabel: 'Approximate price', priceUnit: '', linkLabel: 'Official booking',
+    details: [
+      { key: 'journey_time', label: 'Journey time', placeholder: 'e.g. 35 minutes to the centre' },
+      { key: 'convenience', label: 'Convenience and safety', placeholder: 'e.g. Easy with luggage, runs until midnight' },
+      { key: 'apps', label: 'Recommended apps', placeholder: 'e.g. Bolt, the official metro app' },
+    ],
+  },
 } as const satisfies Record<string, KindConfig>;
-export const PICK_KIND_KEYS = ['stay', 'activity', 'nightlife', 'gem', 'trap'] as const;
+export const PICK_KIND_KEYS = ['stay', 'restaurant', 'activity', 'nightlife', 'gem', 'trap', 'transport'] as const;
 export type PickKind = keyof typeof PICK_KINDS;
 export const kindConfig = (kind: PickKind): KindConfig => PICK_KINDS[kind];
 export const PASS_CATEGORY = 'City passes';
 export const FREE_CATEGORY = 'Free activities';
+// The tab of a destination page where each kind of recommendation is shown.
+export const KIND_TAB: Record<PickKind, string> = { stay: 'stay', restaurant: 'eat', activity: 'do', nightlife: 'nightlife', gem: 'gems', trap: 'tips', transport: 'transport' };
 
 const bookingUrl = z.string().trim().max(600).refine((value) => { if (!value) return true; try { return new URL(value).protocol === 'https:'; } catch { return false; } }, 'Use a full booking link starting with https://');
 export const pickSchema = z.object({
   id: z.string().uuid().optional(),
   kind: z.enum(PICK_KIND_KEYS),
-  country: z.string().trim().min(1, 'Add the country.').max(80),
-  city: z.string().trim().min(1, 'Add the city or destination.').max(100),
+  // Every recommendation belongs to one destination; country and city names are never retyped.
+  destination_id: z.string().uuid('Choose the destination.'),
   category: z.string().min(1, 'Choose a group.').max(80),
   tags: z.array(z.string().max(40)).max(6),
   name: z.string().trim().min(1, 'Add the name.').max(160),
@@ -78,6 +100,12 @@ export const pickSchema = z.object({
   experience: z.string().max(5000),
   provider: z.string().trim().max(120),
   booking_url: bookingUrl,
+  website: bookingUrl,
+  address: z.string().trim().max(300),
+  latitude: z.number().min(-90, 'Latitude is between -90 and 90.').max(90, 'Latitude is between -90 and 90.').nullable(),
+  longitude: z.number().min(-180, 'Longitude is between -180 and 180.').max(180, 'Longitude is between -180 and 180.').nullable(),
+  cover_image: z.string().max(300),
+  verified_at: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Choose the date you last checked it.'),
   details: z.record(z.string().max(40), z.string().max(300)),
   published: z.boolean(),
   is_free: z.boolean(),
@@ -87,8 +115,8 @@ export const pickSchema = z.object({
   if (pick.tags.some((tag) => !config.tags.includes(tag))) ctx.addIssue({ code: 'custom', message: 'Choose labels from the list.', path: ['tags'] });
 });
 export type PickInput = z.infer<typeof pickSchema>;
-export type Pick = Omit<PickInput, 'id'> & { id: string };
-export const blankPick = (kind: PickKind): PickInput => ({ kind, country: '', city: '', category: '', tags: [], name: '', area: '', summary: '', price: null, currency: 'EUR', price_estimated: true, rating: null, source: 'researched', experience: '', provider: '', booking_url: '', details: {}, published: false, is_free: false });
+export type Pick = Omit<PickInput, 'id'> & { id: string; city: string; country: string; destination_slug: string; country_slug: string; image: string };
+export const blankPick = (kind: PickKind): PickInput => ({ kind, destination_id: '', address: '', website: '', latitude: null, longitude: null, cover_image: '', verified_at: '', category: '', tags: [], name: '', area: '', summary: '', price: null, currency: 'EUR', price_estimated: true, rating: null, source: 'researched', experience: '', provider: '', booking_url: '', details: {}, published: false, is_free: false });
 
 export const pickSearchSchema = z.object({ city: z.string().optional(), category: z.string().optional(), type: z.string().optional(), budget: z.string().optional(), rating: z.string().optional(), tag: z.string().optional() });
 export type PickSearch = z.infer<typeof pickSearchSchema>;

@@ -1,70 +1,82 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Globe2, Map, PiggyBank, Plane, Scale, Ticket } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Users } from 'lucide-react';
+import { DestinationSearch } from '@/components/destination-search';
+import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
 import { travelImage } from '@/lib/travel-images';
 import { StoryCard } from '@/components/story-card';
 import { AccessLevels } from '@/components/access-levels';
 import { countriesOptions, publishedOptions } from '@/lib/post-queries';
-import { COUNTRIES_TRAVELLED, countryCards } from '@/lib/countries';
+import { COUNTRIES_TRAVELLED, TRAVEL_STYLES, countryCards } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
-export const Route = createFileRoute('/')({ loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(publishedOptions()), context.queryClient.ensureQueryData(countriesOptions())]), head: () => pageMeta('The travel club built on real trips', 'Personal travel stories, complete city guides, best-value stays, tickets, nightlife and money-saving tips from first-hand trips across 25 countries.'), component: Index, errorComponent: LoadError, notFoundComponent: MissingStory });
+export const Route = createFileRoute('/')({ loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(publishedOptions()), context.queryClient.ensureQueryData(countriesOptions())]), head: () => pageMeta('Travel More. Experience More. Spend Smarter.', 'Personal travel stories, complete city guides, best-value stays, tickets, nightlife and money-saving tips from first-hand trips across 25 countries.'), component: Index, errorComponent: LoadError, notFoundComponent: MissingStory });
 
-const photoTiles = [
-  { image: 'stays', alt: 'A bright boutique hotel room opening onto rooftops and the sea', title: 'Stays worth the money', text: 'Carefully selected places to stay, from affordable finds to premium treats.' },
-  { image: 'nightlife', alt: 'A beach club with daybeds by the sea at sunset', title: 'Nightlife, beach clubs & festivals', text: 'Where to go out, and the hidden gems most visitors miss.' },
-  { image: 'food', alt: 'An evening street food market with a cook plating local dishes', title: 'Restaurants & local experiences', text: 'Authentic places to eat and things to do, without the tourist traps.' },
-];
-const iconTiles = [
-  { icon: BookOpen, title: 'Personal stories', text: 'Real trips, honest recommendations.', free: true },
-  { icon: Map, title: 'City guides & itineraries', text: 'Complete guides with day-by-day plans and budgets.', free: false },
-  { icon: Plane, title: 'Flights & transport', text: 'Best-value flights and travel connections.', free: false },
-  { icon: Ticket, title: 'Tickets & city passes', text: 'Attraction tickets, passes and activities for less.', free: false },
-  { icon: PiggyBank, title: 'Money-saving tips', text: 'Practical tips to spend less and avoid tourist traps.', free: true },
-];
+const STYLE_ICONS = { 'Beach holidays': Palmtree, 'City breaks': Building2, 'Adventure': Mountain, 'Nightlife': Martini, 'Budget travel': PiggyBank, 'Luxury travel': Gem, 'Couples': Heart, 'Solo travel': Backpack, 'Group travel': Users } as const;
 
 function Index() {
   const { data: published } = useSuspenseQuery(publishedOptions());
   const { data: clubCountries } = useSuspenseQuery(countriesOptions());
   const real = published.length > 0;
   const visible = real ? published : stories;
-  const featured = visible[0]!;
+  const featured = visible[0];
   const countries = countryCards(clubCountries, visible.map((s) => ({ country: ('country' in s && s.country) || s.destination, region: s.region, image: s.image }))).slice(0, 8);
   return <main>
+    <section className="hero home-hero" aria-label="Elsewhere travel club">
+      <img src={travelImage(real && featured?.image ? featured.image : 'amalfi')} alt={real && featured ? featured.title : 'Pastel hillside houses overlooking the Amalfi Coast and the sea'} width={1792} height={1008} fetchPriority="high"/>
+      <div className="hero-content"><div className="hero-text">
+        <span className="hero-pill"><Globe2 size={14}/>First-hand trips across {COUNTRIES_TRAVELLED} countries</span>
+        <h1><span>Travel More.</span><span>Experience More.</span><span>Spend Smarter.</span></h1>
+        <p>Personal stories, complete city guides, best-value stays, tickets and nightlife — from someone who has already been.</p>
+        <DestinationSearch countries={clubCountries}/>
+        <div className="hero-links"><Link to="/destinations">Browse all destinations <ArrowRight size={14}/></Link><Link to="/membership">Go Premium <ArrowUpRight size={14}/></Link></div>
+      </div></div>
+    </section>
     <div className="page-container">
-      <section className="hero" aria-label="Elsewhere travel club">
-        <img src={travelImage(real && featured.image ? featured.image : 'amalfi')} alt={real ? featured.title : 'Pastel hillside houses overlooking the Amalfi Coast and the sea'} width={1792} height={1008} fetchPriority="high"/>
-        <div className="hero-content">
-          <span className="hero-pill"><Globe2 size={14}/>A travel club, not a travel blog</span>
-          <h1>Travel better with someone who’s <em>already been.</em></h1>
-          <p>Personal stories, complete city guides, best-value stays, tickets and nightlife — from first-hand trips across {COUNTRIES_TRAVELLED} countries.</p>
-          <div className="hero-actions"><Link to="/destinations" className="light-button">Start exploring free <ArrowRight size={16}/></Link><Link to="/membership" className="cta-button">Go Premium <ArrowUpRight size={16}/></Link></div>
-        </div>
-      </section>
       <ul className="trust-strip" aria-label="Why members trust the club">
         <li><Globe2 size={18}/><div><strong>{COUNTRIES_TRAVELLED} countries</strong><span>travelled first-hand</span></div></li>
         <li><BadgeCheck size={18}/><div><strong>Personally selected</strong><span>stays, tickets and experiences</span></div></li>
         <li><PiggyBank size={18}/><div><strong>Value first</strong><span>spend less, skip the tourist traps</span></div></li>
       </ul>
 
-      <section className="section"><div className="section-heading"><div><div className="eyebrow">Inside the club</div><h2>Everything for the trip, in one place</h2></div></div>
-        <div className="photo-tiles">{photoTiles.map((t) => <article key={t.title} className="photo-tile"><img src={travelImage(t.image)} alt={t.alt} width={1472} height={1104} loading="lazy"/><div><span className="tag premium">Premium</span><h3>{t.title}</h3><p>{t.text}</p></div></article>)}</div>
-        <div className="icon-tiles">{iconTiles.map((t) => <article key={t.title} className="icon-tile"><t.icon size={22}/><h3>{t.title}</h3><p>{t.text}</p><span className={`tag ${t.free ? '' : 'premium'}`}>{t.free ? 'Free' : 'Premium'}</span></article>)}</div>
+      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Featured destinations</div><h2>Where next?</h2></div><Link to="/destinations" className="text-link">All destinations <ArrowRight size={15}/></Link></div>
+        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.destinations ? `${c.destinations} ${c.destinations === 1 ? 'destination' : 'destinations'}` : c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
       </section>
 
-      <section className="section"><div className="section-heading"><div><div className="eyebrow">Latest from the club</div><h2>Stories & guides</h2></div><Link to="/stories" className="text-link">View all <ArrowRight size={15}/></Link></div>
+      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Explore by travel style</div><h2>Find the trip that fits you</h2></div></div>
+        <div className="style-tiles">{TRAVEL_STYLES.map((style) => { const Icon = STYLE_ICONS[style]; return <Link key={style} to="/destinations" search={{ style }} className="style-tile"><Icon size={22}/>{style}</Link>; })}</div>
+      </section>
+
+      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Personal travel stories</div><h2>From real trips</h2></div><Link to="/stories" className="text-link">View all <ArrowRight size={15}/></Link></div>
         <div className="story-grid">{(real ? visible.slice(0, 3) : stories.slice(1, 4)).map((story) => <StoryCard key={story.slug} story={story}/>)}</div>
         {!real && <p className="demo-disclaimer">Sample content: these example stories and generated photographs are placeholders until the first real guides are published.</p>}
       </section>
 
-      <section className="section"><div className="section-heading"><div><div className="eyebrow">Where next?</div><h2>Explore by country</h2></div><Link to="/destinations" className="text-link">All destinations <ArrowRight size={15}/></Link></div>
-        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
+      <section className="section feature reveal" aria-labelledby="stays-title">
+        <div className="feature-photo"><img src={travelImage('stays')} alt="A bright boutique hotel room opening onto rooftops and the sea" width={1472} height={1104} loading="lazy"/></div>
+        <div><div className="eyebrow">Best-value accommodation</div><h2 id="stays-title">Stays worth the money</h2><p>Carefully selected places to stay for every destination, compared on value rather than price alone.</p>
+          <ul><li><Check size={16}/>Budget finds, boutique hotels and social hostels</li><li><Check size={16}/>Luxury only where it is worth it</li><li><Check size={16}/>Personal experience and research always labelled</li></ul>
+          <Link to="/stays" className="ghost-button">Browse places to stay <ArrowUpRight size={15}/></Link></div>
       </section>
 
-      <section className="section"><div className="section-heading"><div><div className="eyebrow">Membership</div><h2>Two ways to travel with the club</h2></div></div><AccessLevels/></section>
+      <section className="section feature flip reveal" aria-labelledby="activities-title">
+        <div className="feature-photo"><img src={travelImage('mountains')} alt="An open alpine landscape" width={1472} height={1104} loading="lazy"/></div>
+        <div><div className="eyebrow">Experiences and activities</div><h2 id="activities-title">Things to do that are worth your time</h2><p>The best attractions, tickets, city passes and local experiences — and the free things most visitors miss.</p>
+          <ul><li><Check size={16}/>Skip-the-line tickets and excursions</li><li><Check size={16}/>A check on whether a city pass really saves money</li><li><Check size={16}/>Restaurants and food experiences for every budget</li></ul>
+          <Link to="/activities" className="ghost-button">See things to do <ArrowUpRight size={15}/></Link></div>
+      </section>
 
-      <section className="journal-note"><Scale className="note-icon" size={44} strokeWidth={1.3}/><div><h2>Compare prices before you book</h2><p>Premium members check stays on Booking.com, Airbnb and Hostelworld side by side, and look up tickets for experiences, parties and festivals.</p></div><Link to="/compare" className="ghost-button">Compare prices <ArrowUpRight size={15}/></Link></section>
+      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Nightlife and hidden gems</div><h2>After dark, and off the map</h2></div></div>
+        <div className="duo-tiles">
+          <Link to="/nightlife" className="photo-tile"><img src={travelImage('nightlife')} alt="A beach club with daybeds by the sea at sunset" width={1472} height={1104} loading="lazy"/><div><h3>Nightlife & parties</h3><p>Clubs, beach clubs, rooftop bars and festivals, with honest recommendations.</p><span>Explore nightlife <ArrowUpRight size={14}/></span></div></Link>
+          <Link to="/hidden-gems" className="photo-tile"><img src={travelImage('kyoto')} alt="" width={1472} height={1104} loading="lazy"/><div><h3>Hidden gems</h3><p>Beaches, viewpoints, restaurants and neighbourhoods most visitors never find.</p><span>Discover hidden gems <ArrowUpRight size={14}/></span></div></Link>
+        </div>
+      </section>
+
+      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Premium membership</div><h2>Two ways to travel with the club</h2></div><Link to="/membership" className="text-link">About Premium <ArrowRight size={15}/></Link></div><AccessLevels/></section>
+
+      <NewsletterForm/>
     </div>
   </main>;
 }

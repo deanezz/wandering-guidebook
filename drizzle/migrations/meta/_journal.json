@@ -85,6 +85,20 @@
       "when": 1797013842552,
       "tag": "0011_lock_membership_and_role_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797014640163,
+      "tag": "0012_central_database_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797015384866,
+      "tag": "0013_owner_account_switch",
+      "breakpoints": true
     }
   ]
 }

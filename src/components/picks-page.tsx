@@ -6,9 +6,13 @@ import { ArrowUpRight, Crown, Lock, MapPin, Star } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
+import { sameCountry } from '@/lib/countries';
+import { SaveButton } from '@/components/save-button';
 import { FREE_CATEGORY, PASS_CATEGORY, filterPicks, kindConfig, passComparison, priceLabel, sortByValue, type Pick, type PickKind, type PickSearch } from '@/lib/picks';
 
 const COPY: Record<PickKind, { eyebrow: string; title: string; intro: string; empty: string }> = {
+  restaurant: { eyebrow: 'Eat & drink', title: 'Where the food is actually good.', intro: 'Local restaurants, cheap eats, street food, brunch spots and special-occasion tables — including the best food experiences under €20.', empty: 'The first restaurant recommendations are being added.' },
+  transport: { eyebrow: 'Getting around', title: 'The cheapest practical way to get there.', intro: 'Airport transfers, public transport, trains, taxis, rentals and ferries — with approximate prices, journey times and the mistakes to avoid.', empty: 'The first transport tips are being added.' },
   stay: { eyebrow: 'Premium · Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
   activity: { eyebrow: 'Premium · Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
   gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. The most valuable ones are for Premium members.', empty: 'The first hidden gems are being added.' },
@@ -18,37 +22,49 @@ const COPY: Record<PickKind, { eyebrow: string; title: string; intro: string; em
 const SOURCE = { personal: 'Personal experience', researched: 'Researched recommendation' } as const;
 const clean = (search: PickSearch): PickSearch => Object.fromEntries(Object.entries(search).filter(([, value]) => value)) as PickSearch;
 
+export type PicksPlace = { id: string; name: string; country: string };
+
 export function PicksPage({ kind, search, onSearch }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void }) {
+  const copy = COPY[kind];
+  return <main className={`page-container picks picks-${kind}`}>
+    <section className="picks-hero"><div className="premium-badge"><Crown size={14}/>{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
+    <PicksContent kind={kind} search={search} onSearch={onSearch}/>
+  </main>;
+}
+
+// The recommendations of one kind, for the whole club or for one destination (`place`).
+export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void; place?: PicksPlace }) {
   const config = kindConfig(kind);
   const copy = COPY[kind];
   const { user, ready } = useSession();
   const load = useServerFn(listPicks);
   const { data: counts } = useSuspenseQuery(pickCountsOptions());
-  const { data: free } = useSuspenseQuery(freePicksOptions(kind));
+  const { data: allFree } = useSuspenseQuery(freePicksOptions(kind));
   const query = useQuery({ queryKey: ['picks', kind, user?.id ?? ''], queryFn: () => load({ data: { kind } }), enabled: ready && !!user, staleTime: 60000 });
-  const mine = counts.filter((c) => c.kind === kind);
+  const here = (list: Pick[]) => (place ? list.filter((p) => p.destination_id === place.id) : list);
+  const free = here(allFree);
+  const mine = counts.filter((c) => c.kind === kind && (!place || (sameCountry(c.city, place.name) && sameCountry(c.country, place.country))));
   const total = mine.reduce((sum, c) => sum + c.picks, 0);
   const checking = !ready || (!!user && query.isPending);
-  return <main className={`page-container picks picks-${kind}`}>
-    <section className="picks-hero"><div className="premium-badge"><Crown size={14}/>{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
-    {query.data?.access
-      ? <MemberPicks kind={kind} picks={query.data.picks} search={search} onSearch={(next) => onSearch(clean(next))} empty={copy.empty}/>
-      : <>
-        {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={(next) => onSearch(clean(next))} empty={copy.empty}/></section>}
-        <section className="picks-preview" aria-label="What is inside">
-          {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</p></article>; })}
-        </section>
-        <aside className="premium-guide locked" aria-label="Premium members only">
-          <div className="premium-badge"><Crown size={14}/>Premium preview</div>
-          <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} in ${new Set(mine.map((c) => c.city)).size} ${new Set(mine.map((c) => c.city)).size === 1 ? 'destination' : 'destinations'}` : copy.empty}</h2>
-          <p>Premium members see every recommendation in full: prices, who it suits, honest notes and the direct booking link. Personal experiences and researched recommendations are always labelled.</p>
-          {checking ? <p role="status">Checking your membership…</p> : query.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="cta-button">Unlock with Premium — from €9.99 a month <ArrowUpRight size={16}/></Link>}
-        </aside>
-      </>}
-  </main>;
+  const change = (next: PickSearch) => onSearch(clean(next));
+  if (query.data?.access) return <MemberPicks kind={kind} picks={here(query.data.picks)} search={search} onSearch={change} empty={place ? `Nothing for ${place.name} here yet` : copy.empty} fixed={!!place}/>;
+  if (place && total === 0) return <div className="empty-state"><h2>Nothing for {place.name} here yet</h2><p>{copy.empty}</p></div>;
+  const cities = new Set(mine.map((c) => c.city)).size;
+  return <>
+    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
+    <section className="picks-preview" aria-label="What is inside">
+      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</p></article>; })}
+    </section>
+    <aside className="premium-guide locked" aria-label="Premium members only">
+      <div className="premium-badge"><Crown size={14}/>Premium preview</div>
+      <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
+      <p>Premium members see every recommendation in full: prices, who it suits, honest notes and the direct booking link. Personal experiences and researched recommendations are always labelled.</p>
+      {checking ? <p role="status">Checking your membership…</p> : query.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="cta-button">Unlock with Premium — from €9.99 a month <ArrowUpRight size={16}/></Link>}
+    </aside>
+  </>;
 }
 
-function MemberPicks({ kind, picks, search, onSearch, empty }: { kind: PickKind; picks: Pick[]; search: PickSearch; onSearch: (next: PickSearch) => void; empty: string }) {
+function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { kind: PickKind; picks: Pick[]; search: PickSearch; onSearch: (next: PickSearch) => void; empty: string; fixed?: boolean }) {
   const config = kindConfig(kind);
   const [compare, setCompare] = useState<string[]>([]);
   const cities = Array.from(new Set(picks.map((p) => p.city))).sort();
@@ -60,7 +76,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty }: { kind: PickKind;
   if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>You’ll find them here as soon as they are published.</p></div>;
   return <>
     <form className="picks-filters" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-      <label className="editor-label">Destination<select value={search.city ?? ''} onChange={(e) => set('city', e.target.value)}><option value="">All destinations</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
+      {!fixed && <label className="editor-label">Destination<select value={search.city ?? ''} onChange={(e) => set('city', e.target.value)}><option value="">All destinations</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>}
       <label className="editor-label">Group<select value={search.category ?? ''} onChange={(e) => set('category', e.target.value)}><option value="">All groups</option>{config.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
       {kind === 'stay' && <label className="editor-label">Accommodation type<select value={search.type ?? ''} onChange={(e) => set('type', e.target.value)}><option value="">Any type</option>{types.map((t) => <option key={t}>{t}</option>)}</select></label>}
       {config.tags.length > 0 && <label className="editor-label">Best for<select value={search.tag ?? ''} onChange={(e) => set('tag', e.target.value)}><option value="">Anything</option>{config.tags.map((t) => <option key={t}>{t}</option>)}</select></label>}
@@ -78,13 +94,14 @@ function MemberPicks({ kind, picks, search, onSearch, empty }: { kind: PickKind;
       {config.details.map((d) => <tr key={d.key}><th scope="row">{d.label}</th>{compared.map((p) => <td key={p.id}>{p.details[d.key] || '—'}</td>)}</tr>)}
     </tbody></table></div><button type="button" className="text-link" onClick={() => setCompare([])}>Clear comparison</button></section>}
     {shown.length ? <div className="pick-grid">{shown.map((p) => <article key={p.id} className="pick-card">
+      {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
       <div className="pick-facts"><strong>{priceLabel(p, config.priceUnit)}</strong>{p.rating !== null && <span className="pick-rating"><Star size={14}/>My rating {p.rating} / 5</span>}</div>
       {p.summary && <p className="preserve-lines"><b>{config.summaryLabel}:</b> {p.summary}</p>}
-      <dl>{config.details.map((d) => p.details[d.key] ? <div key={d.key}><dt>{d.label}</dt><dd>{p.details[d.key]}</dd></div> : null)}{p.provider && <div><dt>Recommended booking provider</dt><dd>{p.provider}</dd></div>}</dl>
+      <dl>{config.details.map((d) => p.details[d.key] ? <div key={d.key}><dt>{d.label}</dt><dd>{p.details[d.key]}</dd></div> : null)}{p.provider && <div><dt>Recommended booking provider</dt><dd>{p.provider}</dd></div>}{p.address && <div><dt>Address</dt><dd>{p.address}</dd></div>}{p.website && <div><dt>Website</dt><dd><a className="text-link" href={p.website} target="_blank" rel="noopener noreferrer">Visit website</a></dd></div>}{p.verified_at && <div><dt>Last verified</dt><dd>{new Date(`${p.verified_at}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</dd></div>}</dl>
       {p.experience && <blockquote className={`pick-note ${p.source}`}><span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span><p className="preserve-lines">{p.experience}</p></blockquote>}
       {!p.experience && <span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span>}
-      <footer>{p.booking_url && <a className="cta-button" href={p.booking_url} target="_blank" rel="noopener noreferrer">{config.linkLabel} <ArrowUpRight size={15}/></a>}<label className="compare-tick"><input type="checkbox" checked={compare.includes(p.id)} disabled={!compare.includes(p.id) && compare.length >= 3} onChange={() => toggle(p.id)}/>Compare</label></footer>
+      <footer><SaveButton type={p.kind === 'activity' ? 'activity' : 'place'} id={p.id} name={p.name}/>{p.booking_url && <a className="cta-button" href={p.booking_url} target="_blank" rel="noopener noreferrer">{config.linkLabel} <ArrowUpRight size={15}/></a>}<label className="compare-tick"><input type="checkbox" checked={compare.includes(p.id)} disabled={!compare.includes(p.id) && compare.length >= 3} onChange={() => toggle(p.id)}/>Compare</label></footer>
     </article>)}</div> : <div className="empty-state"><h2>Nothing matches those filters</h2><p>Try a wider budget or another group.</p><button type="button" className="ghost-button" onClick={() => onSearch({})}>Clear filters</button></div>}
   </>;
 }

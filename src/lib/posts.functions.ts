@@ -5,26 +5,33 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { postSchema, mediaSchema, ownsMedia } from './post-schema';
 import { filledSections, readPremium, sectionSource, GUIDE_SECTION_KEYS } from './guide-sections';
 
+// A post attached to a destination takes its place names from that destination, never from retyped text.
+type PlaceRef = { name: string; country: { name: string; continent: string } | null } | null;
+function placeNames(place: unknown, post: { destination: string; country: string; region: string }) {
+  const ref = (Array.isArray(place) ? place[0] : place) as PlaceRef | undefined;
+  return ref ? { destination: ref.name, country: ref.country?.name ?? post.country, region: ref.country?.continent ?? post.region } : { destination: post.destination, country: post.country, region: post.region };
+}
 export const listPublished = createServerFn({method:'GET'}).handler(async () => {
   const { publicClient } = await import('./posts.server');
   const client = publicClient();
-  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination,country,region,category,excerpt,cover_path,premium_sections,created_at').eq('status','published').order('created_at',{ascending:false}).limit(48);
+  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination_id,destination,country,region,category,excerpt,cover_path,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('status','published').order('created_at',{ascending:false}).limit(48);
   if(error) throw new Error('Your travel journal could not be loaded. Please try again.');
   const paths = (data ?? []).map(p => p.cover_path).filter(Boolean);
   const signed = paths.length ? await client.storage.from('travel-media').createSignedUrls(paths,MEDIA_LINK_SECONDS) : null;
   const urls = new Map((signed?.data ?? []).map(p => [p.path,p.signedUrl]));
-  return (data ?? []).map(p => ({...p,image:urls.get(p.cover_path) ?? ''}));
+  return (data ?? []).map(({place,...p}) => ({...p,...placeNames(place,p),image:urls.get(p.cover_path) ?? ''}));
 });
 export const readPublished = createServerFn({method:'GET'}).inputValidator(z.object({slug:z.string().max(250)})).handler(async ({data:input}) => {
   const {publicClient} = await import('./posts.server');
   const client = publicClient();
-  const {data,error} = await client.from('travel_posts').select('slug,title,destination,country,region,category,excerpt,content,cover_path,media,premium_sections,created_at').eq('slug',input.slug).eq('status','published').maybeSingle();
+  const {data,error} = await client.from('travel_posts').select('slug,title,destination_id,destination,country,region,category,excerpt,content,cover_path,media,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('slug',input.slug).eq('status','published').maybeSingle();
   if(error) throw new Error('This travel story could not be loaded.');
   if(!data) return null;
   const cover = data.cover_path ? await client.storage.from('travel-media').createSignedUrl(data.cover_path,MEDIA_LINK_SECONDS) : null;
   const media = mediaSchema.array().parse(data.media);
   const signed = await client.storage.from('travel-media').createSignedUrls(media.map(m => m.path),MEDIA_LINK_SECONDS);
-  return {...data,image:cover?.data?.signedUrl ?? '',media:media.map((m,i) => ({...m,url:signed.data?.[i]?.signedUrl ?? ''}))};
+  const {place,...post} = data;
+  return {...post,...placeNames(place,post),image:cover?.data?.signedUrl ?? '',media:media.map((m,i) => ({...m,url:signed.data?.[i]?.signedUrl ?? ''}))};
 });
 export const listOwnPosts = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const role = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
@@ -42,7 +49,7 @@ export const savePost = createServerFn({method:'POST'}).middleware([requireSupab
   if(!ownsMedia(context.userId,data)) throw new Error('Choose media uploaded to your own journal.');
   const {id,premium,...rest} = data;
   const sections = filledSections(premium);
-  const values = {...rest,premium_sections:sections,has_booking_details:sections.length > 0};
+  const values = {...rest,...(rest.destination_id ? {destination:'',country:''} : {}),kind:rest.category === 'Travel guides' ? 'guide' : 'story',premium_sections:sections,has_booking_details:sections.length > 0};
   const slug = `${data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100) || 'travel-story'}-${crypto.randomUUID().slice(0,8)}`;
   const result = id ? await context.supabase.from('travel_posts').update({...values,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',context.userId).select('id,slug').single() : await context.supabase.from('travel_posts').insert({...values,owner_id:context.userId,slug}).select('id,slug').single();
   if(result.error) throw new Error('Your story could not be saved. Please try again.');

@@ -13,3 +13,5 @@ export const countriesOptions = () => queryOptions({queryKey:['countries'],query
 export const ownCountriesOptions = () => queryOptions({queryKey:['own-countries'],queryFn:() => listOwnCountries(),staleTime:30000});
 import { readDestination } from './countries.functions';
 export const destinationOptions = (country: string, destination: string) => queryOptions({queryKey:['destination',country,destination],queryFn:() => readDestination({data:{country,destination}}),staleTime:60000});
+import { listSavedDetails } from './saved.functions';
+export const savedDetailsOptions = () => queryOptions({queryKey:['saved-details'],queryFn:() => listSavedDetails(),staleTime:30000});

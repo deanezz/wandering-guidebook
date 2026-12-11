@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          advance_booking: string
+          area: string
+          booking_provider: string
+          booking_url: string
+          category: string
+          cover_image: string
+          created_at: string
+          currency: string
+          description: string
+          destination_id: string
+          duration: string
+          estimated_price: number | null
+          id: string
+          name: string
+          owner_id: string
+          pass_name: string
+          personal_experience: string
+          personal_rating: number | null
+          premium_only: boolean
+          price_estimated: boolean
+          published: boolean
+          source: string
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          advance_booking?: string
+          area?: string
+          booking_provider?: string
+          booking_url?: string
+          category?: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_id: string
+          duration?: string
+          estimated_price?: number | null
+          id?: string
+          name: string
+          owner_id: string
+          pass_name?: string
+          personal_experience?: string
+          personal_rating?: number | null
+          premium_only?: boolean
+          price_estimated?: boolean
+          published?: boolean
+          source?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          advance_booking?: string
+          area?: string
+          booking_provider?: string
+          booking_url?: string
+          category?: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_id?: string
+          duration?: string
+          estimated_price?: number | null
+          id?: string
+          name?: string
+          owner_id?: string
+          pass_name?: string
+          personal_experience?: string
+          personal_rating?: number | null
+          premium_only?: boolean
+          price_estimated?: boolean
+          published?: boolean
+          source?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_countries: {
         Row: {
           best_time: string
@@ -68,18 +158,23 @@ export type Database = {
       }
       club_picks: {
         Row: {
+          address: string
           area: string
           booking_url: string
           category: string
           city: string
           country: string
+          cover_image: string
           created_at: string
           currency: string
+          destination_id: string | null
           details: NonNullable<Json>
           experience: string
           id: string
           is_free: boolean
           kind: string
+          latitude: number | null
+          longitude: number | null
           name: string
           owner_id: string
           price: number | null
@@ -91,21 +186,28 @@ export type Database = {
           summary: string
           tags: string[]
           updated_at: string
+          verified_at: string | null
+          website: string
         }
         ComputedFields: never
         Insert: {
+          address?: string
           area?: string
           booking_url?: string
           category?: string
           city?: string
           country?: string
+          cover_image?: string
           created_at?: string
           currency?: string
+          destination_id?: string | null
           details?: NonNullable<Json>
           experience?: string
           id?: string
           is_free?: boolean
           kind: string
+          latitude?: number | null
+          longitude?: number | null
           name: string
           owner_id: string
           price?: number | null
@@ -117,20 +219,27 @@ export type Database = {
           summary?: string
           tags?: string[]
           updated_at?: string
+          verified_at?: string | null
+          website?: string
         }
         Update: {
+          address?: string
           area?: string
           booking_url?: string
           category?: string
           city?: string
           country?: string
+          cover_image?: string
           created_at?: string
           currency?: string
+          destination_id?: string | null
           details?: NonNullable<Json>
           experience?: string
           id?: string
           is_free?: boolean
           kind?: string
+          latitude?: number | null
+          longitude?: number | null
           name?: string
           owner_id?: string
           price?: number | null
@@ -142,8 +251,18 @@ export type Database = {
           summary?: string
           tags?: string[]
           updated_at?: string
+          verified_at?: string | null
+          website?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "club_picks_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       destinations: {
         Row: {
@@ -202,6 +321,122 @@ export type Database = {
           },
         ]
       }
+      itineraries: {
+        Row: {
+          cover_image: string
+          created_at: string
+          currency: string
+          description: string
+          destination_id: string
+          duration_days: number
+          estimated_budget: number | null
+          id: string
+          premium_only: boolean
+          published: boolean
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_id: string
+          duration_days?: number
+          estimated_budget?: number | null
+          id?: string
+          premium_only?: boolean
+          published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_id?: string
+          duration_days?: number
+          estimated_budget?: number | null
+          id?: string
+          premium_only?: boolean
+          published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itineraries_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      itinerary_items: {
+        Row: {
+          activity_id: string | null
+          created_at: string
+          day_number: number
+          description: string
+          display_order: number
+          id: string
+          itinerary_id: string
+          place_id: string | null
+          start_time: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id?: string | null
+          created_at?: string
+          day_number?: number
+          description?: string
+          display_order?: number
+          id?: string
+          itinerary_id: string
+          place_id?: string | null
+          start_time?: string | null
+          updated_at?: string
+        }
+        Update: {
+          activity_id?: string | null
+          created_at?: string
+          day_number?: number
+          description?: string
+          display_order?: number
+          id?: string
+          itinerary_id?: string
+          place_id?: string | null
+          start_time?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itinerary_items_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itinerary_items_itinerary_id_fkey"
+            columns: ["itinerary_id"]
+            isOneToOne: false
+            referencedRelation: "itineraries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itinerary_items_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "club_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lifetime_memberships: {
         Row: {
           created_at: string
@@ -226,6 +461,101 @@ export type Database = {
           id?: string
           paddle_customer_id?: string
           paddle_transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      media_assets: {
+        Row: {
+          alt_text: string
+          created_at: string
+          destination_id: string | null
+          id: string
+          media_type: string
+          owner_id: string
+          path: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          media_type?: string
+          owner_id: string
+          path: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          destination_id?: string | null
+          id?: string
+          media_type?: string
+          owner_id?: string
+          path?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_assets_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_path: string
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string
+          created_at?: string
+          display_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_path?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      saved_items: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          item_type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          item_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          item_type?: string
           user_id?: string
         }
         Relationships: []
@@ -278,6 +608,81 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      travel_deals: {
+        Row: {
+          booking_url: string
+          category: string
+          cover_image: string
+          created_at: string
+          currency: string
+          current_price: number | null
+          description: string
+          destination_id: string | null
+          discount_percent: number | null
+          id: string
+          last_verified: string | null
+          original_price: number | null
+          premium_only: boolean
+          provider: string
+          published: boolean
+          title: string
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_url?: string
+          category?: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          current_price?: number | null
+          description?: string
+          destination_id?: string | null
+          discount_percent?: never
+          id?: string
+          last_verified?: string | null
+          original_price?: number | null
+          premium_only?: boolean
+          provider?: string
+          published?: boolean
+          title: string
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          booking_url?: string
+          category?: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          current_price?: number | null
+          description?: string
+          destination_id?: string | null
+          discount_percent?: never
+          id?: string
+          last_verified?: string | null
+          original_price?: number | null
+          premium_only?: boolean
+          provider?: string
+          published?: boolean
+          title?: string
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_deals_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       travel_post_booking_details: {
         Row: {
@@ -335,17 +740,21 @@ export type Database = {
       }
       travel_posts: {
         Row: {
+          author: string
           category: string
           content: string
           country: string
           cover_path: string
           created_at: string
           destination: string
+          destination_id: string | null
           excerpt: string
           has_booking_details: boolean
           id: string
+          kind: string
           media: NonNullable<Json>
           owner_id: string
+          personal_rating: number | null
           premium_sections: string[]
           region: string
           slug: string
@@ -355,17 +764,21 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          author?: string
           category?: string
           content?: string
           country?: string
           cover_path?: string
           created_at?: string
           destination?: string
+          destination_id?: string | null
           excerpt?: string
           has_booking_details?: boolean
           id?: string
+          kind?: string
           media?: NonNullable<Json>
           owner_id: string
+          personal_rating?: number | null
           premium_sections?: string[]
           region?: string
           slug: string
@@ -374,17 +787,21 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          author?: string
           category?: string
           content?: string
           country?: string
           cover_path?: string
           created_at?: string
           destination?: string
+          destination_id?: string | null
           excerpt?: string
           has_booking_details?: boolean
           id?: string
+          kind?: string
           media?: NonNullable<Json>
           owner_id?: string
+          personal_rating?: number | null
           premium_sections?: string[]
           region?: string
           slug?: string
@@ -392,7 +809,15 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "travel_posts_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

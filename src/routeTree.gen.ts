@@ -20,11 +20,15 @@ import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as HiddenGemsRouteImport } from './routes/hidden-gems'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NightlifeRouteImport } from './routes/nightlife'
+import { Route as PlanRouteImport } from './routes/plan'
+import { Route as RestaurantsRouteImport } from './routes/restaurants'
 import { Route as StaysRouteImport } from './routes/stays'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
+import { Route as TransportRouteImport } from './routes/transport'
 import { Route as AuthenticatedPicksRouteImport } from './routes/_authenticated/picks'
 import { Route as AuthenticatedPlacesRouteImport } from './routes/_authenticated/places'
+import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as DestinationsCountryRouteImport } from './routes/destinations_.$country'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
@@ -85,6 +89,16 @@ const NightlifeRoute = NightlifeRouteImport.update({
   path: '/nightlife',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestaurantsRoute = RestaurantsRouteImport.update({
+  id: '/restaurants',
+  path: '/restaurants',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaysRoute = StaysRouteImport.update({
   id: '/stays',
   path: '/stays',
@@ -100,6 +114,11 @@ const TouristTrapsRoute = TouristTrapsRouteImport.update({
   path: '/tourist-traps',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransportRoute = TransportRouteImport.update({
+  id: '/transport',
+  path: '/transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPicksRoute = AuthenticatedPicksRouteImport.update({
   id: '/picks',
   path: '/picks',
@@ -108,6 +127,11 @@ const AuthenticatedPicksRoute = AuthenticatedPicksRouteImport.update({
 const AuthenticatedPlacesRoute = AuthenticatedPlacesRouteImport.update({
   id: '/places',
   path: '/places',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSavedRoute = AuthenticatedSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
@@ -149,11 +173,15 @@ export interface FileRoutesByFullPath {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/plan': typeof PlanRoute
+  '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
+  '/transport': typeof TransportRoute
   '/picks': typeof AuthenticatedPicksRoute
   '/places': typeof AuthenticatedPlacesRoute
+  '/saved': typeof AuthenticatedSavedRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -171,11 +199,15 @@ export interface FileRoutesByTo {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/plan': typeof PlanRoute
+  '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
+  '/transport': typeof TransportRoute
   '/picks': typeof AuthenticatedPicksRoute
   '/places': typeof AuthenticatedPlacesRoute
+  '/saved': typeof AuthenticatedSavedRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -195,11 +227,15 @@ export interface FileRoutesById {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/plan': typeof PlanRoute
+  '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
+  '/transport': typeof TransportRoute
   '/_authenticated/picks': typeof AuthenticatedPicksRoute
   '/_authenticated/places': typeof AuthenticatedPlacesRoute
+  '/_authenticated/saved': typeof AuthenticatedSavedRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/destinations_/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
@@ -219,11 +255,15 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/plan'
+    | '/restaurants'
     | '/stays'
     | '/stories'
     | '/tourist-traps'
+    | '/transport'
     | '/picks'
     | '/places'
+    | '/saved'
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
@@ -241,11 +281,15 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/plan'
+    | '/restaurants'
     | '/stays'
     | '/stories'
     | '/tourist-traps'
+    | '/transport'
     | '/picks'
     | '/places'
+    | '/saved'
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
@@ -264,11 +308,15 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/plan'
+    | '/restaurants'
     | '/stays'
     | '/stories'
     | '/tourist-traps'
+    | '/transport'
     | '/_authenticated/picks'
     | '/_authenticated/places'
+    | '/_authenticated/saved'
     | '/_authenticated/studio'
     | '/destinations_/$country'
     | '/journal/$slug'
@@ -288,9 +336,12 @@ export interface RootRouteChildren {
   HiddenGemsRoute: typeof HiddenGemsRoute
   MembershipRoute: typeof MembershipRoute
   NightlifeRoute: typeof NightlifeRoute
+  PlanRoute: typeof PlanRoute
+  RestaurantsRoute: typeof RestaurantsRoute
   StaysRoute: typeof StaysRoute
   StoriesRoute: typeof StoriesRoute
   TouristTrapsRoute: typeof TouristTrapsRoute
+  TransportRoute: typeof TransportRoute
   DestinationsCountryRoute: typeof DestinationsCountryRoute
   JournalSlugRoute: typeof JournalSlugRoute
   DestinationsCountryDestinationRoute: typeof DestinationsCountryDestinationRoute
@@ -376,6 +427,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightlifeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restaurants': {
+      id: '/restaurants'
+      path: '/restaurants'
+      fullPath: '/restaurants'
+      preLoaderRoute: typeof RestaurantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stays': {
       id: '/stays'
       path: '/stays'
@@ -397,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TouristTrapsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/transport': {
+      id: '/transport'
+      path: '/transport'
+      fullPath: '/transport'
+      preLoaderRoute: typeof TransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/picks': {
       id: '/_authenticated/picks'
       path: '/picks'
@@ -409,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/places'
       fullPath: '/places'
       preLoaderRoute: typeof AuthenticatedPlacesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/saved': {
+      id: '/_authenticated/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof AuthenticatedSavedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/studio': {
@@ -452,12 +531,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPicksRoute: typeof AuthenticatedPicksRoute
   AuthenticatedPlacesRoute: typeof AuthenticatedPlacesRoute
+  AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPicksRoute: AuthenticatedPicksRoute,
   AuthenticatedPlacesRoute: AuthenticatedPlacesRoute,
+  AuthenticatedSavedRoute: AuthenticatedSavedRoute,
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
 }
 
@@ -476,9 +557,12 @@ const rootRouteChildren: RootRouteChildren = {
   HiddenGemsRoute: HiddenGemsRoute,
   MembershipRoute: MembershipRoute,
   NightlifeRoute: NightlifeRoute,
+  PlanRoute: PlanRoute,
+  RestaurantsRoute: RestaurantsRoute,
   StaysRoute: StaysRoute,
   StoriesRoute: StoriesRoute,
   TouristTrapsRoute: TouristTrapsRoute,
+  TransportRoute: TransportRoute,
   DestinationsCountryRoute: DestinationsCountryRoute,
   JournalSlugRoute: JournalSlugRoute,
   DestinationsCountryDestinationRoute: DestinationsCountryDestinationRoute,

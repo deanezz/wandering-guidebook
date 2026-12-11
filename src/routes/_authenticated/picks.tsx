@@ -3,18 +3,20 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { ArrowLeft, Plus } from 'lucide-react';
-import { ownPicksOptions } from '@/lib/post-queries';
+import { ownCountriesOptions, ownPicksOptions } from '@/lib/post-queries';
+import { CoverField } from '@/components/cover-field';
 import { removePick, savePick } from '@/lib/picks.functions';
 import { PICK_KINDS, blankPick, kindConfig, pickSchema, priceLabel, type PickInput, type PickKind } from '@/lib/picks';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
 
-export const Route = createFileRoute('/_authenticated/picks')({ loader: ({ context }) => context.queryClient.ensureQueryData(ownPicksOptions()), head: () => ({ meta: [...pageMeta('Club recommendations', 'Add and edit your accommodation, activity and nightlife recommendations.').meta, { name: 'robots', content: 'noindex' }] }), component: Picks, errorComponent: LoadError, notFoundComponent: MissingStory });
+export const Route = createFileRoute('/_authenticated/picks')({ loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(ownPicksOptions()), context.queryClient.ensureQueryData(ownCountriesOptions())]), head: () => ({ meta: [...pageMeta('Club recommendations', 'Add and edit your accommodation, activity and nightlife recommendations.').meta, { name: 'robots', content: 'noindex' }] }), component: Picks, errorComponent: LoadError, notFoundComponent: MissingStory });
 
 const KINDS = Object.keys(PICK_KINDS) as PickKind[];
 
 function Picks() {
   const { data } = useSuspenseQuery(ownPicksOptions());
+  const { data: places } = useSuspenseQuery(ownCountriesOptions());
   const queryClient = useQueryClient();
   const save = useServerFn(savePick);
   const remove = useServerFn(removePick);
@@ -41,18 +43,18 @@ function Picks() {
   function start(next: PickInput) { setPick(next); setMessage(''); setError(''); }
   return <main className="page-container studio">
     <div className="section-heading"><div><div className="eyebrow">Premium content</div><h1>Club recommendations</h1></div><Link to="/studio" className="text-link"><ArrowLeft size={15}/>Writing studio</Link></div>
-    <p className="studio-intro">Add the places to stay, activities, tickets, city passes, nightlife venues, hidden gems and tourist-trap advice you recommend. Only enter prices you know: mark them as estimated when they are, and leave the price empty if you are not sure. Say whether each one is your own experience or something you researched.</p>
+    {places.destinations.length === 0 && <p role="status" className="editor-error">Add a destination first: every recommendation is attached to one. <Link to="/places" className="text-link">Countries & destinations</Link></p>}
+    <p className="studio-intro">Add the places to stay, restaurants, activities, tickets, city passes, nightlife venues, hidden gems and tourist-trap advice you recommend. Only enter prices you know: mark them as estimated when they are, and leave the price empty if you are not sure. Say whether each one is your own experience or something you researched.</p>
     <div className="compare-tabs" role="group" aria-label="Type of recommendation">{KINDS.map((k) => <button key={k} type="button" className="editor-button secondary" aria-pressed={kind === k} onClick={() => { setKind(k); setPick(null); }}>{kindConfig(k).label}</button>)}</div>
     <div className="studio-layout">
-      <aside className="studio-sidebar"><button className="editor-button" onClick={() => start(blankPick(kind))}><Plus size={16}/>New {config.singular}</button><h2>{config.label} <span>{list.length}</span></h2>{!list.length && <p>Nothing here yet.</p>}{list.map((item) => <div className="draft-item" key={item.id}><button onClick={() => start(item)} className={pick?.id === item.id ? 'selected' : ''}><span>{item.name}</span><small>{item.city} · {item.published ? 'Published' : 'Private draft'} · {priceLabel(item, '')}</small></button></div>)}</aside>
+      <aside className="studio-sidebar"><button className="editor-button" onClick={() => start(blankPick(kind))}><Plus size={16}/>New {config.singular}</button><h2>{config.label} <span>{list.length}</span></h2>{!list.length && <p>Nothing here yet.</p>}{list.map((item) => <div className="draft-item" key={item.id}><button onClick={() => start(item)} className={pick?.id === item.id ? 'selected' : ''}><span>{item.name}</span><small>{item.city || 'No destination'} · {item.published ? 'Published' : 'Private draft'} · {priceLabel(item, '')}</small></button></div>)}</aside>
       <section className="studio-editor">
         {message && <p role="status" className="editor-success">{message}</p>}{error && <p role="alert" className="editor-error">{error}</p>}
         {pick ? <>
           <div className="editor-top"><span className="eyebrow">{pick.id ? 'Edit recommendation' : `New ${config.singular}`}</span><span className="status-tag">{pick.published ? 'Published' : 'Private draft'}</span></div>
           <label className="editor-label">Name<input value={pick.name} onChange={(e) => edit('name', e.target.value)} maxLength={160}/></label>
           <div className="editor-fields">
-            <label className="editor-label">City or destination<input value={pick.city} onChange={(e) => edit('city', e.target.value)} placeholder="e.g. Lisbon" maxLength={100}/></label>
-            <label className="editor-label">Country<input value={pick.country} onChange={(e) => edit('country', e.target.value)} placeholder="e.g. Portugal" maxLength={80}/></label>
+            <label className="editor-label">Destination<select value={pick.destination_id} onChange={(e) => edit('destination_id', e.target.value)}><option value="">Choose a destination</option>{places.countries.map((c) => { const inside = places.destinations.filter((d) => d.country_id === c.id); return inside.length ? <optgroup key={c.id} label={c.name}>{inside.map((d) => <option key={d.id} value={d.id}>{d.name}{d.published ? '' : ' (draft)'}</option>)}</optgroup> : null; })}</select></label>
             <label className="editor-label">{config.areaLabel}<input value={pick.area} onChange={(e) => edit('area', e.target.value)} maxLength={160}/></label>
           </div>
           <label className="editor-label">Group<select value={pick.category} onChange={(e) => edit('category', e.target.value)}><option value="">Choose a group</option>{config.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -71,8 +73,16 @@ function Picks() {
           </div>
           <label className="editor-label">{pick.source === 'personal' ? 'My experience and honest recommendation' : 'Why it is recommended'}<textarea rows={4} value={pick.experience} onChange={(e) => edit('experience', e.target.value)} maxLength={5000}/></label>
           <label className="editor-label">Who can see it once published<select value={pick.is_free ? 'free' : 'premium'} onChange={(e) => edit('is_free', e.target.value === 'free')}><option value="premium">Premium members only</option><option value="free">Everyone (free preview)</option></select></label>
+          {kind !== 'activity' && <><div className="editor-fields">
+            <label className="editor-label">Address<input value={pick.address} onChange={(e) => edit('address', e.target.value)} maxLength={300}/></label>
+            <label className="editor-label">Latitude (for the map)<input inputMode="decimal" value={pick.latitude ?? ''} onChange={(e) => edit('latitude', number(e.target.value))} placeholder="e.g. 38.7139"/></label>
+            <label className="editor-label">Longitude (for the map)<input inputMode="decimal" value={pick.longitude ?? ''} onChange={(e) => edit('longitude', number(e.target.value))} placeholder="e.g. -9.1394"/></label>
+          </div>
+          <label className="editor-label">Website<input type="url" value={pick.website} onChange={(e) => edit('website', e.target.value)} placeholder="https://" maxLength={600}/></label></>}
+          <CoverField label="Photo" value={pick.cover_image} onChange={(path) => edit('cover_image', path)}/>
+          <label className="editor-label">Last verified (the day you last checked the price and link)<input type="date" value={pick.verified_at} onChange={(e) => edit('verified_at', e.target.value)}/></label>
           <label className="editor-label">Direct booking link<input type="url" value={pick.booking_url} onChange={(e) => edit('booking_url', e.target.value)} placeholder="https://" maxLength={600}/></label>
-          <div className="editor-save">{pick.id && <button className="editor-button secondary" disabled={removing.isPending} onClick={() => pick.id && removing.mutate({ data: { id: pick.id } })}>Remove</button>}<button className="editor-button secondary" disabled={saving.isPending} onClick={() => submit(false)}>{saving.isPending ? 'Saving…' : 'Save private draft'}</button><button className="editor-button" disabled={saving.isPending} onClick={() => submit(true)}>{saving.isPending ? 'Saving…' : 'Publish for members'}</button></div>
+          <div className="editor-save">{pick.id && <button className="editor-button secondary" disabled={removing.isPending} onClick={() => pick.id && removing.mutate({ data: { id: pick.id, kind: pick.kind } })}>Remove</button>}<button className="editor-button secondary" disabled={saving.isPending} onClick={() => submit(false)}>{saving.isPending ? 'Saving…' : 'Save private draft'}</button><button className="editor-button" disabled={saving.isPending} onClick={() => submit(true)}>{saving.isPending ? 'Saving…' : 'Publish for members'}</button></div>
         </> : <div className="editor-empty"><h2>Your recommendations</h2><p>Choose one to edit, or add a new {config.singular}.</p><button className="editor-button" onClick={() => start(blankPick(kind))}><Plus size={16}/>New {config.singular}</button></div>}
       </section>
     </div>
