@@ -1,13 +1,38 @@
 import { z } from 'zod';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { verifyWebhook, getPaddleClient, EventName } from '@/lib/paddle.server';
-import type { PaddleEnv } from '@/lib/paddle-env';
+import { MEMBERSHIP_PRICES, type PaddleEnv } from '@/lib/paddle-env';
+import { nextOrderStatus, readOrderStatus, toMinor } from '@/lib/orders';
 
 // Public endpoint: every request is trusted only after its payment-provider signature verifies.
 const userIdOf = (customData: unknown) => {
   const parsed = z.object({ userId: z.string().uuid() }).safeParse(customData);
   return parsed.success ? parsed.data.userId : null;
 };
+
+type PaymentData = { id: string; customerId: string | null; subscriptionId: string | null; customData: unknown; currencyCode: string; invoiceNumber: string | null; billedAt: string | null; items: { price?: { importMeta?: { externalId?: string | null } | null } | null }[]; details: { totals: { subtotal: string; tax: string; discount: string; total: string } | null } | null };
+
+// Keeps the order record for a membership payment in step with verified payment notifications.
+// Returns the buyer, or null when the payment is not a membership or cannot be linked to an account.
+async function recordOrder(d: PaymentData, env: PaddleEnv, event: 'completed' | 'payment_failed') {
+  const plan = d.items.map((item) => item.price?.importMeta?.externalId).find((id) => MEMBERSHIP_PRICES.some((price) => price === id));
+  if (!plan) return null;
+  let userId = userIdOf(d.customData);
+  if (!userId && d.subscriptionId) userId = (await supabaseAdmin.from('subscriptions').select('user_id').eq('paddle_subscription_id', d.subscriptionId).eq('environment', env).maybeSingle()).data?.user_id ?? null;
+  if (!userId) { console.warn('Membership payment without reader id', d.id); return null; }
+  const existing = await supabaseAdmin.from('orders').select('status').eq('paddle_transaction_id', d.id).maybeSingle();
+  if (existing.error) throw new Error(`Reading order failed: ${existing.error.message}`);
+  const status = nextOrderStatus(existing.data ? readOrderStatus(existing.data.status) : null, event);
+  const totals = d.details?.totals;
+  const { error } = await supabaseAdmin.from('orders').upsert({
+    user_id: userId, kind: 'membership', plan, status, currency: d.currencyCode, environment: env,
+    subtotal_minor: toMinor(totals?.subtotal), tax_minor: toMinor(totals?.tax), discount_minor: toMinor(totals?.discount), total_minor: toMinor(totals?.total),
+    invoice_number: d.invoiceNumber ?? '', paddle_transaction_id: d.id, paddle_customer_id: d.customerId ?? '',
+    ...(status === 'paid' ? { paid_at: d.billedAt ?? new Date().toISOString() } : {}),
+  }, { onConflict: 'paddle_transaction_id' });
+  if (error) throw new Error(`Saving order failed: ${error.message}`);
+  return userId;
+}
 
 export async function handlePaymentEvent(request: Request, env: PaddleEnv) {
   const event = await verifyWebhook(request, env);
@@ -45,9 +70,8 @@ export async function handlePaymentEvent(request: Request, env: PaddleEnv) {
     }
     case EventName.TransactionCompleted: {
       const d = event.data;
-      if (!d.items.some((item) => item.price?.importMeta?.externalId === 'membership_lifetime')) return;
-      const userId = userIdOf(d.customData);
-      if (!userId) { console.warn('Lifetime purchase without reader id', d.id); return; }
+      const userId = await recordOrder(d, env, 'completed');
+      if (!userId || !d.items.some((item) => item.price?.importMeta?.externalId === 'membership_lifetime')) return;
       const { error } = await supabaseAdmin.from('lifetime_memberships').upsert({ user_id: userId, paddle_transaction_id: d.id, paddle_customer_id: d.customerId ?? '', environment: env }, { onConflict: 'paddle_transaction_id' });
       if (error) throw new Error(`Saving lifetime membership failed: ${error.message}`);
       // Lifetime replaces monthly: stop any running monthly plan right away so it never bills again.
@@ -58,6 +82,9 @@ export async function handlePaymentEvent(request: Request, env: PaddleEnv) {
       }
       return;
     }
+    case EventName.TransactionPaymentFailed:
+      await recordOrder(event.data, env, 'payment_failed');
+      return;
     default:
       return;
   }

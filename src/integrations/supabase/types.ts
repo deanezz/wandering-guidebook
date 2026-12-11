@@ -510,6 +510,67 @@ export type Database = {
           },
         ]
       }
+      orders: {
+        Row: {
+          created_at: string
+          currency: string
+          discount_minor: number | null
+          environment: string
+          id: string
+          invoice_number: string
+          kind: string
+          paddle_customer_id: string
+          paddle_transaction_id: string
+          paid_at: string | null
+          plan: string
+          status: string
+          subtotal_minor: number | null
+          tax_minor: number | null
+          total_minor: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          discount_minor?: number | null
+          environment: string
+          id?: string
+          invoice_number?: string
+          kind?: string
+          paddle_customer_id?: string
+          paddle_transaction_id: string
+          paid_at?: string | null
+          plan: string
+          status?: string
+          subtotal_minor?: number | null
+          tax_minor?: number | null
+          total_minor?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          discount_minor?: number | null
+          environment?: string
+          id?: string
+          invoice_number?: string
+          kind?: string
+          paddle_customer_id?: string
+          paddle_transaction_id?: string
+          paid_at?: string | null
+          plan?: string
+          status?: string
+          subtotal_minor?: number | null
+          tax_minor?: number | null
+          total_minor?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string

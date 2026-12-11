@@ -26,12 +26,15 @@ import { Route as StaysRouteImport } from './routes/stays'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
 import { Route as TransportRouteImport } from './routes/transport'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedPicksRouteImport } from './routes/_authenticated/picks'
 import { Route as AuthenticatedPlacesRouteImport } from './routes/_authenticated/places'
 import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as DestinationsCountryRouteImport } from './routes/destinations_.$country'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
+import { Route as AuthenticatedCheckoutCompleteRouteImport } from './routes/_authenticated/checkout_.complete'
 import { Route as DestinationsCountryDestinationRouteImport } from './routes/destinations_.$country_.$destination'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
@@ -119,6 +122,16 @@ const TransportRoute = TransportRouteImport.update({
   path: '/transport',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPicksRoute = AuthenticatedPicksRouteImport.update({
   id: '/picks',
   path: '/picks',
@@ -149,6 +162,12 @@ const JournalSlugRoute = JournalSlugRouteImport.update({
   path: '/journal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCheckoutCompleteRoute =
+  AuthenticatedCheckoutCompleteRouteImport.update({
+    id: '/checkout_/complete',
+    path: '/checkout/complete',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const DestinationsCountryDestinationRoute =
   DestinationsCountryDestinationRouteImport.update({
     id: '/destinations_/$country_/$destination',
@@ -179,12 +198,15 @@ export interface FileRoutesByFullPath {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
   '/places': typeof AuthenticatedPlacesRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/checkout/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -205,12 +227,15 @@ export interface FileRoutesByTo {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
   '/places': typeof AuthenticatedPlacesRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/checkout/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -233,12 +258,15 @@ export interface FileRoutesById {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/picks': typeof AuthenticatedPicksRoute
   '/_authenticated/places': typeof AuthenticatedPlacesRoute
   '/_authenticated/saved': typeof AuthenticatedSavedRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/destinations_/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/_authenticated/checkout_/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations_/$country_/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -261,12 +289,15 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/account'
+    | '/checkout'
     | '/picks'
     | '/places'
     | '/saved'
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
+    | '/checkout/complete'
     | '/destinations/$country/$destination'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -287,12 +318,15 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/account'
+    | '/checkout'
     | '/picks'
     | '/places'
     | '/saved'
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
+    | '/checkout/complete'
     | '/destinations/$country/$destination'
     | '/api/public/payments/webhook'
   id:
@@ -314,12 +348,15 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/_authenticated/account'
+    | '/_authenticated/checkout'
     | '/_authenticated/picks'
     | '/_authenticated/places'
     | '/_authenticated/saved'
     | '/_authenticated/studio'
     | '/destinations_/$country'
     | '/journal/$slug'
+    | '/_authenticated/checkout_/complete'
     | '/destinations_/$country_/$destination'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
@@ -469,6 +506,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/checkout': {
+      id: '/_authenticated/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof AuthenticatedCheckoutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/picks': {
       id: '/_authenticated/picks'
       path: '/picks'
@@ -511,6 +562,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/checkout_/complete': {
+      id: '/_authenticated/checkout_/complete'
+      path: '/checkout/complete'
+      fullPath: '/checkout/complete'
+      preLoaderRoute: typeof AuthenticatedCheckoutCompleteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/destinations_/$country_/$destination': {
       id: '/destinations_/$country_/$destination'
       path: '/destinations/$country/$destination'
@@ -529,17 +587,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRoute
   AuthenticatedPicksRoute: typeof AuthenticatedPicksRoute
   AuthenticatedPlacesRoute: typeof AuthenticatedPlacesRoute
   AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
+  AuthenticatedCheckoutCompleteRoute: typeof AuthenticatedCheckoutCompleteRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedCheckoutRoute: AuthenticatedCheckoutRoute,
   AuthenticatedPicksRoute: AuthenticatedPicksRoute,
   AuthenticatedPlacesRoute: AuthenticatedPlacesRoute,
   AuthenticatedSavedRoute: AuthenticatedSavedRoute,
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
+  AuthenticatedCheckoutCompleteRoute: AuthenticatedCheckoutCompleteRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

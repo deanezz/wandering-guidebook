@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Menu, X, Search } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Search, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSession } from '@/hooks/use-session';
 
 // Social profiles shown in the footer; the row stays hidden until real links are added.
 const SOCIAL_LINKS: { label: string; href: string }[] = [];
@@ -9,6 +10,7 @@ export function JournalHeader() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const { user } = useSession();
   const close = () => setOpen(false);
   return <header className="site-header"><div className="header-inner">
     <Link to="/" className="wordmark" aria-label="Elsewhere home">elsewhere<span className="wordmark-dot">.</span></Link>
@@ -21,7 +23,7 @@ export function JournalHeader() {
       <Link to="/plan" onClick={close}>Plan a trip</Link>
       <Link to="/membership" onClick={close}>Membership</Link>
     </nav>
-    <div className="header-actions"><Link to="/destinations" className="search-link" aria-label="All destinations"><Search size={19}/></Link><Link to="/membership" className="small-cta">Go Premium <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
+    <div className="header-actions"><Link to="/destinations" className="search-link" aria-label="All destinations"><Search size={19}/></Link>{user ? <Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/membership" className="small-cta">Go Premium <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
   </div></header>;
 }
 export function JournalFooter() {
@@ -33,7 +35,7 @@ export function JournalFooter() {
       <nav className="footer-cols" aria-label="Footer navigation">
         <div><h2>Explore</h2><ul><li><Link to="/destinations">Destinations</Link></li><li><Link to="/stories">Stories & guides</Link></li><li><Link to="/hidden-gems">Hidden gems</Link></li><li><Link to="/tourist-traps">Tourist traps</Link></li></ul></div>
         <div><h2>Plan</h2><ul><li><Link to="/stays">Stays</Link></li><li><Link to="/restaurants">Eat & drink</Link></li><li><Link to="/activities">Things to do</Link></li><li><Link to="/nightlife">Nightlife</Link></li><li><Link to="/transport">Getting around</Link></li><li><Link to="/flights">Flights</Link></li><li><Link to="/compare">Compare prices</Link></li></ul></div>
-        <div><h2>The club</h2><ul><li><Link to="/membership">Membership</Link></li><li><Link to="/saved">Saved</Link></li><li><Link to="/about">About the club</Link></li><li><Link to="/studio">Writing studio</Link></li></ul></div>
+        <div><h2>The club</h2><ul><li><Link to="/membership">Membership</Link></li><li><Link to="/account">My account</Link></li><li><Link to="/saved">Saved</Link></li><li><Link to="/about">About the club</Link></li><li><Link to="/studio">Writing studio</Link></li></ul></div>
       </nav>
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. All rights reserved.</span><span>Personal experiences and researched recommendations are always labelled.</span></div>
