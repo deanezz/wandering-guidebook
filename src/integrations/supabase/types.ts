@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      travel_post_booking_details: {
+        Row: {
+          details: string
+          owner_id: string
+          post_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          details?: string
+          owner_id: string
+          post_id: string
+          updated_at?: string
+        }
+        Update: {
+          details?: string
+          owner_id?: string
+          post_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_post_booking_details_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "travel_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       travel_posts: {
         Row: {
           category: string
@@ -22,6 +52,7 @@ export type Database = {
           created_at: string
           destination: string
           excerpt: string
+          has_booking_details: boolean
           id: string
           media: NonNullable<Json>
           owner_id: string
@@ -39,6 +70,7 @@ export type Database = {
           created_at?: string
           destination?: string
           excerpt?: string
+          has_booking_details?: boolean
           id?: string
           media?: NonNullable<Json>
           owner_id: string
@@ -55,6 +87,7 @@ export type Database = {
           created_at?: string
           destination?: string
           excerpt?: string
+          has_booking_details?: boolean
           id?: string
           media?: NonNullable<Json>
           owner_id?: string
