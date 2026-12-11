@@ -227,3 +227,26 @@ h1,h2,h3 { font-weight:400; }
 .member-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
 .member-account { text-align:center; font-size:11px; color:var(--muted-foreground); margin-top:30px; }
 .member-account .text-link { background:none; border-width:0 0 1px; margin-left:8px; }
+
+/* Price comparison */
+.compare { padding-bottom:90px; }
+.compare-box { max-width:900px; margin:0 auto; }
+.compare-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+.compare-tabs button[aria-pressed="true"] { background:var(--primary); color:var(--primary-foreground); border-color:var(--primary); }
+.compare-form { border:1px solid var(--border); border-radius:4px; padding:28px; background:var(--secondary); }
+.compare-form .editor-fields { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+.compare-note { font-size:12px; line-height:1.8; color:var(--muted-foreground); margin:22px 0; }
+.compare-results { display:grid; gap:26px; margin-top:10px; }
+.compare-source { border:1px solid var(--border); border-radius:4px; padding:24px; }
+.compare-source-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; margin-bottom:6px; }
+.compare-source h2 { font-family:var(--font-serif); font-size:26px; overflow-wrap:anywhere; }
+.compare-source > p { font-size:12px; line-height:1.8; color:var(--muted-foreground); }
+.compare-offers { margin-top:14px; }
+.compare-offers li { border-top:1px solid var(--border); }
+.compare-offers a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; padding:14px 0; }
+.compare-offers a:hover .offer-name { text-decoration:underline; }
+.offer-name { font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.offer-note { display:block; font-size:11px; color:var(--muted-foreground); margin-top:3px; }
+.offer-price { font-family:var(--font-serif); font-size:22px; white-space:nowrap; display:inline-flex; gap:8px; align-items:center; }
+.compare .member-panel { max-width:900px; margin:0 auto; }
+@media(max-width:500px) { .compare-form,.compare-source { padding:18px; } .offer-price { font-size:19px; } }

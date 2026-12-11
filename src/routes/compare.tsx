@@ -1,0 +1,97 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { useState, type FormEvent } from 'react';
+import { ArrowUpRight, Lock } from 'lucide-react';
+import { useSession } from '@/hooks/use-session';
+import { comparePrices, getPriceAccess } from '@/lib/price-search.functions';
+import { formatPrice, priceSearchSchema, stayDatesProblem, type PriceSource } from '@/lib/price-search';
+import { pageMeta } from '@/lib/page-meta';
+
+export const Route = createFileRoute('/compare')({
+  head: () => pageMeta('Compare prices', 'Members compare prices for stays on Booking.com, Airbnb and Hostelworld, and for tickets to experiences, parties and festivals.'),
+  component: Compare,
+});
+
+function Compare() {
+  const { user, ready } = useSession();
+  const loadAccess = useServerFn(getPriceAccess);
+  const access = useQuery({ queryKey: ['price-access', user?.id ?? ''], queryFn: () => loadAccess(), enabled: ready && !!user, staleTime: 60000 });
+  const checking = !ready || (!!user && access.isPending);
+  return <main className="page-container compare">
+    <div className="article-title"><div className="eyebrow">For members</div><h1>Compare prices before you book.</h1><p>Enter a place and your dates, and see the prices found on Booking.com, Airbnb and Hostelworld side by side — or look up tickets for experiences, parties and festivals, with a link to each seller.</p></div>
+    {access.data?.allowed ? <Finder/> : <aside className="member-panel locked" aria-label="Price comparison for members">
+      <div className="eyebrow"><Lock size={14}/>Members only</div><h2>The price comparison is part of the membership</h2>
+      <p>Members search stays and tickets here as often as they like, alongside the booking details on every story.</p>
+      {checking ? <p role="status">Checking your membership…</p> : access.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="editor-button">Become a member — from €9.99 a month <ArrowUpRight size={15}/></Link>}
+    </aside>}
+  </main>;
+}
+
+function Finder() {
+  const search = useServerFn(comparePrices);
+  const [kind, setKind] = useState<'stays' | 'tickets'>('stays');
+  const [place, setPlace] = useState('');
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
+  const [guests, setGuests] = useState(2);
+  const [what, setWhat] = useState('');
+  const [date, setDate] = useState('');
+  const [problem, setProblem] = useState('');
+  const run = useMutation({ mutationFn: search });
+  const result = run.data;
+  const sources = result?.sources ?? [];
+  const found = sources.some((s) => s.offers.length > 0);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const parsed = priceSearchSchema.safeParse(kind === 'stays' ? { kind, place, checkIn, checkOut, guests } : { kind, place, what, date });
+    if (!parsed.success) { setProblem(parsed.error.issues[0]?.message ?? 'Check the search fields.'); return; }
+    const dates = parsed.data.kind === 'stays' ? stayDatesProblem(parsed.data, new Date()) : '';
+    if (dates) { setProblem(dates); return; }
+    setProblem('');
+    run.mutate({ data: parsed.data });
+  }
+  function choose(next: 'stays' | 'tickets') { setKind(next); setProblem(''); run.reset(); }
+
+  return <div className="compare-box">
+    <div className="compare-tabs" role="group" aria-label="What to compare">
+      <button type="button" className="editor-button secondary" aria-pressed={kind === 'stays'} onClick={() => choose('stays')}>Places to stay</button>
+      <button type="button" className="editor-button secondary" aria-pressed={kind === 'tickets'} onClick={() => choose('tickets')}>Tickets & experiences</button>
+    </div>
+    <form className="compare-form" onSubmit={submit} noValidate>
+      {kind === 'stays' ? <div className="editor-fields">
+        <label className="editor-label">Place<input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Lisbon" maxLength={80} autoComplete="off"/></label>
+        <label className="editor-label">Arrival<input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)}/></label>
+        <label className="editor-label">Departure<input type="date" value={checkOut} min={checkIn || undefined} onChange={(e) => setCheckOut(e.target.value)}/></label>
+        <label className="editor-label">Guests<select value={guests} onChange={(e) => setGuests(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+      </div> : <div className="editor-fields">
+        <label className="editor-label">What are you looking for?<input value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Fado show, boat party, festival name…" maxLength={80} autoComplete="off"/></label>
+        <label className="editor-label">Place<input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Lisbon" maxLength={80} autoComplete="off"/></label>
+        <label className="editor-label">Date (optional)<input type="date" value={date} onChange={(e) => setDate(e.target.value)}/></label>
+      </div>}
+      <button className="editor-button" disabled={run.isPending}>{run.isPending ? 'Searching…' : 'Compare prices'}</button>
+    </form>
+    {problem && <p role="alert" className="editor-error compare-note">{problem}</p>}
+    {run.isPending && <p role="status" className="compare-note">Looking up prices on each site. This usually takes up to half a minute.</p>}
+    {run.isError && <p role="alert" className="editor-error compare-note">The search could not be run right now. Please try again in a moment.</p>}
+    {result?.error && <p role="alert" className="editor-error compare-note">{result.error}</p>}
+    {result && !result.allowed && <p role="alert" className="editor-error compare-note">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
+    {result?.allowed && !result.error && <>
+      <p className="compare-note">{found ? 'Prices were read from each site a moment ago and can change. Check what each price covers, and confirm the final price on the seller’s page before you pay.' : sources.length ? 'No prices could be read this time. You can still open each site below.' : 'No sellers were found for that search. Try a more specific name or place.'}</p>
+      <div className="compare-results">{sources.map((s) => <SourceCard key={s.id} source={s} stays={kind === 'stays'}/>)}</div>
+    </>}
+  </div>;
+}
+
+function SourceCard({ source, stays }: { source: PriceSource; stays: boolean }) {
+  return <section className="compare-source" aria-label={`Prices on ${source.site}`}>
+    <div className="compare-source-head"><h2>{source.site}</h2><a className="text-link" href={source.link} target="_blank" rel="noopener noreferrer">Open site <ArrowUpRight size={14}/></a></div>
+    {source.failed ? <p>Prices on this site could not be read just now. Open the site to see them.</p>
+      : source.offers.length === 0 ? <p>No prices were found on this site for your search.</p>
+      : stays && <p>{source.exactDates ? 'Lowest prices found for your dates.' : 'Lowest prices listed for this place — not checked for your dates.'}</p>}
+    {source.offers.length > 0 && <ul className="compare-offers">{source.offers.map((offer, index) => <li key={`${offer.url}-${index}`}>
+      <a href={offer.url} target="_blank" rel="noopener noreferrer"><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span></a>
+    </li>)}</ul>}
+  </section>;
+}

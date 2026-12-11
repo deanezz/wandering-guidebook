@@ -40,3 +40,5 @@ use the editor.
 - Keep members-only booking details in their own table, never on travel_posts, and return them only from a signed-in server function that verifies ownership or membership, so paid content never reaches non-members.
 - Record memberships only from the signature-verified payment webhook, and derive the payment environment from the build-time client token on both server and browser, so access cannot be self-granted or cross test and live.
 - Keep the access rule itself in the pure src/lib/membership.ts, so who counts as a member is unit-tested in one place.
+- Run price comparisons only in a signed-in server function that verifies membership or ownership before any web lookup, and keep the access, date and offer-cleaning rules in the pure src/lib/price-search.ts, so paid searches cannot be run by non-members and the rules stay unit-tested.
+- Read each price source independently and return a failed flag per source, so one blocked site never hides the others' prices.
