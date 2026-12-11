@@ -6,3 +6,4 @@
 - [x] Paid membership: booking details on stories for members only; €9.99/month or €49.99 lifetime; checkout, member access, manage membership.
 - [ ] Try a full test purchase as a signed-in reader — needs a person at the checkout; it cannot be automated.
 - [ ] Before real payments: terms, refund and privacy pages — waiting for the owner's legal name.
+- [ ] Price comparison across stays (Airbnb, Hostelworld, Booking) and official ticket sellers for experiences, parties and festivals — waiting for the owner to choose how it works and who can use it.
