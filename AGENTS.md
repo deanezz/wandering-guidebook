@@ -37,3 +37,6 @@ use the editor.
 - Keep uploaded photos and videos in a private storage bucket; sign only published media for public reads, so draft media stays private.
 - Treat the fixed sample journal as illustrative content, clearly label it, and show actual published posts instead once available.
 - Batch storage signing and bound public collection reads, so a growing journal does not exhaust Worker memory or outbound connections.
+- Keep members-only booking details in their own table, never on travel_posts, and return them only from a signed-in server function that verifies ownership or membership, so paid content never reaches non-members.
+- Record memberships only from the signature-verified payment webhook, and derive the payment environment from the build-time client token on both server and browser, so access cannot be self-granted or cross test and live.
+- Keep the access rule itself in the pure src/lib/membership.ts, so who counts as a member is unit-tested in one place.
