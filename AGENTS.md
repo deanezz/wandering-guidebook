@@ -42,3 +42,9 @@ use the editor.
 - Keep the access rule itself in the pure src/lib/membership.ts, so who counts as a member is unit-tested in one place.
 - Run price comparisons only in a signed-in server function that verifies membership or ownership before any web lookup, and keep the access, date and offer-cleaning rules in the pure src/lib/price-search.ts, so paid searches cannot be run by non-members and the rules stay unit-tested.
 - Read each price source independently and return a failed flag per source, so one blocked site never hides the others' prices.
+- Keep every kind of club recommendation (stays, activities, nightlife, hidden gems, tourist traps) in club_picks, described by a per-kind config in src/lib/picks.ts, so a new recommendation section is a new kind plus a thin route, not a new table or page.
+- Return Premium recommendations only from a signed-in server function after the membership check; show non-members only rows marked as free preview (anon policy) and counts from club_pick_counts, so paid recommendations never reach the browser of a non-member.
+- Store insider-guide sections as keyed entries defined in src/lib/guide-sections.ts, apart from travel_posts, with only the section keys on the post for previews, so new guide sections need no schema change and their text stays members-only.
+- Keep countries in club_countries and derive country pages from matching country names on guides and recommendations, so destinations grow without code changes.
+- Never seed or generate prices, ratings, reviews, discounts or personal experiences; show a price only as entered, with its estimate marker, and label every recommendation as personal or researched.
+

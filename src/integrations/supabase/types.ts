@@ -14,6 +14,128 @@ export type Database = {
   }
   public: {
     Tables: {
+      club_countries: {
+        Row: {
+          best_time: string
+          cities: string[]
+          continent: string
+          created_at: string
+          id: string
+          name: string
+          overview: string
+          published: boolean
+          slug: string
+          styles: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          best_time?: string
+          cities?: string[]
+          continent?: string
+          created_at?: string
+          id?: string
+          name: string
+          overview?: string
+          published?: boolean
+          slug: string
+          styles?: string[]
+          updated_at?: string
+        }
+        Update: {
+          best_time?: string
+          cities?: string[]
+          continent?: string
+          created_at?: string
+          id?: string
+          name?: string
+          overview?: string
+          published?: boolean
+          slug?: string
+          styles?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      club_picks: {
+        Row: {
+          area: string
+          booking_url: string
+          category: string
+          city: string
+          country: string
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          experience: string
+          id: string
+          is_free: boolean
+          kind: string
+          name: string
+          owner_id: string
+          price: number | null
+          price_estimated: boolean
+          provider: string
+          published: boolean
+          rating: number | null
+          source: string
+          summary: string
+          tags: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string
+          booking_url?: string
+          category?: string
+          city?: string
+          country?: string
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          experience?: string
+          id?: string
+          is_free?: boolean
+          kind: string
+          name: string
+          owner_id: string
+          price?: number | null
+          price_estimated?: boolean
+          provider?: string
+          published?: boolean
+          rating?: number | null
+          source?: string
+          summary?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          booking_url?: string
+          category?: string
+          city?: string
+          country?: string
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          experience?: string
+          id?: string
+          is_free?: boolean
+          kind?: string
+          name?: string
+          owner_id?: string
+          price?: number | null
+          price_estimated?: boolean
+          provider?: string
+          published?: boolean
+          rating?: number | null
+          source?: string
+          summary?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lifetime_memberships: {
         Row: {
           created_at: string
@@ -94,21 +216,45 @@ export type Database = {
       travel_post_booking_details: {
         Row: {
           details: string
+          food: string
+          itinerary: string
+          nightlife: string
           owner_id: string
           post_id: string
+          sections: NonNullable<Json>
+          stays: string
+          tickets: string
+          tips: string
+          transport: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           details?: string
+          food?: string
+          itinerary?: string
+          nightlife?: string
           owner_id: string
           post_id: string
+          sections?: NonNullable<Json>
+          stays?: string
+          tickets?: string
+          tips?: string
+          transport?: string
           updated_at?: string
         }
         Update: {
           details?: string
+          food?: string
+          itinerary?: string
+          nightlife?: string
           owner_id?: string
           post_id?: string
+          sections?: NonNullable<Json>
+          stays?: string
+          tickets?: string
+          tips?: string
+          transport?: string
           updated_at?: string
         }
         Relationships: [
@@ -125,6 +271,7 @@ export type Database = {
         Row: {
           category: string
           content: string
+          country: string
           cover_path: string
           created_at: string
           destination: string
@@ -133,6 +280,7 @@ export type Database = {
           id: string
           media: NonNullable<Json>
           owner_id: string
+          premium_sections: string[]
           region: string
           slug: string
           status: string
@@ -143,6 +291,7 @@ export type Database = {
         Insert: {
           category?: string
           content?: string
+          country?: string
           cover_path?: string
           created_at?: string
           destination?: string
@@ -151,6 +300,7 @@ export type Database = {
           id?: string
           media?: NonNullable<Json>
           owner_id: string
+          premium_sections?: string[]
           region?: string
           slug: string
           status?: string
@@ -160,6 +310,7 @@ export type Database = {
         Update: {
           category?: string
           content?: string
+          country?: string
           cover_path?: string
           created_at?: string
           destination?: string
@@ -168,6 +319,7 @@ export type Database = {
           id?: string
           media?: NonNullable<Json>
           owner_id?: string
+          premium_sections?: string[]
           region?: string
           slug?: string
           status?: string
@@ -200,6 +352,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      club_pick_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          city: string
+          country: string
+          kind: string
+          picks: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

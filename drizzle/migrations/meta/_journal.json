@@ -22,6 +22,34 @@
       "when": 1797010799452,
       "tag": "0002_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797011572312,
+      "tag": "0003_premium_guide_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797011855603,
+      "tag": "0004_club_picks_and_guide_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797012190273,
+      "tag": "0005_club_countries",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797012359543,
+      "tag": "0006_gems_traps_and_free_picks",
+      "breakpoints": true
     }
   ]
 }

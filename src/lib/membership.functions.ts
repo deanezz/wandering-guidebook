@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { MEMBERSHIP_PRICES, getPaddleEnvironment } from './paddle-env';
+import { memberSections, readPremium } from './guide-sections';
 
 export const getMembership = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { loadMembership } = await import('./membership.server');
@@ -13,22 +14,24 @@ export const getMembership = createServerFn({ method: 'GET' }).middleware([requi
   };
 });
 
-export const readBookingDetails = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ slug: z.string().max(250) })).handler(async ({ context, data }) => {
-  const post = await context.supabase.from('travel_posts').select('id,status,has_booking_details').eq('slug', data.slug).maybeSingle();
-  if (post.error) throw new Error('Booking details could not be loaded.');
-  if (!post.data || !post.data.has_booking_details) return { access: false as const };
-  // The journal owner reads their own details directly.
-  const own = await context.supabase.from('travel_post_booking_details').select('details').eq('post_id', post.data.id).maybeSingle();
-  if (own.data) return { access: true as const, details: own.data.details };
+const toSections = (row: { sections: unknown }) => memberSections(readPremium(row.sections));
+
+export const readPremiumGuide = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ slug: z.string().max(250) })).handler(async ({ context, data }) => {
+  const post = await context.supabase.from('travel_posts').select('id,status,premium_sections').eq('slug', data.slug).maybeSingle();
+  if (post.error) throw new Error('This Premium guide could not be loaded.');
+  if (!post.data || post.data.premium_sections.length === 0) return { access: false as const };
+  // The owner reads their own Premium sections directly.
+  const own = await context.supabase.from('travel_post_booking_details').select('sections').eq('post_id', post.data.id).maybeSingle();
+  if (own.data) return { access: true as const, sections: toSections(own.data) };
   if (post.data.status !== 'published') return { access: false as const };
   const { loadMembership } = await import('./membership.server');
   const membership = await loadMembership(context.supabase, context.userId);
   if (!membership.member) return { access: false as const };
-  // Membership is verified above; only then read the members-only text with elevated access.
+  // Membership is verified above; only then read the Premium text with elevated access.
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const details = await supabaseAdmin.from('travel_post_booking_details').select('details').eq('post_id', post.data.id).maybeSingle();
-  if (details.error) throw new Error('Booking details could not be loaded.');
-  return { access: true as const, details: details.data?.details ?? '' };
+  const details = await supabaseAdmin.from('travel_post_booking_details').select('sections').eq('post_id', post.data.id).maybeSingle();
+  if (details.error) throw new Error('This Premium guide could not be loaded.');
+  return { access: true as const, sections: details.data ? toSections(details.data) : [] };
 });
 
 export const resolveMembershipPrice = createServerFn({ method: 'GET' }).inputValidator(z.object({ priceId: z.enum(MEMBERSHIP_PRICES) })).handler(async ({ data }) => {

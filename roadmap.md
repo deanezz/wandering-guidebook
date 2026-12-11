@@ -8,3 +8,29 @@
 - [ ] Before real payments: terms, refund and privacy pages — waiting for the owner's legal name.
 - [x] Price comparison for paying members: stays on Booking.com, Airbnb and Hostelworld for a place and dates; tickets and experiences from sellers found on the web; prices listed on the site with links.
 - [ ] Try a price comparison as a signed-in member — needs a member account; the search itself was checked directly.
+- [x] Travel club rebuild: new premium look, Free and Premium levels, Premium guide sections (stays, transport, tickets, nightlife, food, itinerary, tips, booking), countries page with the owner's 18 named countries, club homepage and membership page.
+- [ ] Remaining 7 of the 25 countries — waiting for the owner to name them.
+- [x] Premium accommodation section: 7 groups per destination, full details per property, filters (budget, type, rating, location), value comparison; owner adds the recommendations.
+- [x] Premium activities, tickets and city passes section: 9 groups per destination, full details per activity, city-pass-versus-single-tickets comparison; owner adds the recommendations.
+- [x] Nightlife and social experiences section: 9 venue groups per destination, venue details, labels (Budget Nightlife, Best Atmosphere, Premium Experience, Best for Meeting People); owner adds the venues.
+- [x] Insider travel guides: full guide structure per destination incl. "What I Wish I Knew Before Visiting", own photos/videos, first-hand vs research labels.
+- [x] Destination discovery: continents and countries, a page per country (overview, cities, stories, Premium guides, stays, activities, nightlife, budgets, transport, best time), travel-style filters, countries the owner can add and edit.
+- [ ] Membership upgrades: annual plan next to monthly (price from the owner), switching between plans, travel budget calculator for Premium; payment provider choice (currently Paddle; owner asked for Stripe).
+- [x] Hidden gems section (by country and city, free and Premium-only gems) and Tourist traps & travel mistakes section (tourist spend vs smarter alternative, "Lessons I Learned the Hard Way").
+- [ ] Photos on recommendations (hidden gems, restaurants, stays) and a cover photo per country.
+- [ ] Try the recommendation, country and insider-guide editors as the owner, and the member view of each section — needs the owner / a member signed in.
+- [ ] Switch payments from Paddle to Stripe — waiting for the owner to disconnect Paddle in the Payments dashboard. Then: monthly €9.99, annual €49.99, lifetime €49.99, plan switching.
+- [ ] Flight discovery and comparison: search by airports, dates, passengers, baggage, direct/connecting; live results only where real data is available; comparison links; "Cheapest Ways to Get There". Never show invented live prices; mark estimates.
+- [ ] Best Time to Visit: per country and city — best months, temperatures, rainy season, tourist seasons, peak pricing, cheapest months, nightlife/festival and beach/outdoor months; annual calendar; peak vs shoulder vs low season explained.
+- [ ] City Itinerary Generator: city, days, daily budget, accommodation area, interests, pace, companions; morning/afternoon/evening plan with costs, links and travel times; save, edit, customise; advanced version for Premium.
+- [ ] Travel budget calculator for Premium.
+- [ ] Real Travel Costs per destination: coffee, breakfast, lunch, dinner, drinks, public transport, taxi, accommodation, attractions, nightlife, supermarkets; local vs tourist option; local currency and converted price; owner-updated with "last checked" date; marked indicative.
+- [ ] Getting Around guide per destination: airport transfers, public transport, metro/bus, trains, taxis/ride-hailing, car and scooter rental, ferries, intercity; compare price, convenience, safety, journey time; apps and official links; common mistakes and cheapest practical ways.
+- [ ] Food & Restaurant Discovery per city: 9 groups plus "Best Food Experiences Under €20"; location, price range, cuisine, atmosphere, dishes, booking links; owner reviews, photos, ratings; never invent reviews or visits.
+- [ ] International Travel Events Calendar: festivals, music, beach parties, cultural, sporting, seasonal; filters (country, city, month, category, budget, genre); verified dates, prices, venues, official links; save to wishlist; Premium recommended events.
+- [ ] Group Travel Planning: create a trip, invite friends, shared itinerary, stays, activity suggestions and voting, group budget, expense splitting, packing lists, documents checklist, booking links, cost per person dashboard.
+- [ ] Travel Bucket List for all users: save places, mark visited, collections, notes and photos, sharing, visual map of visited and planned; advanced collections for Premium.
+- [ ] Smart Packing List Generator: by destination, weather, duration, style, activities, season, accommodation; categories; check off, save, reuse; destination essentials.
+- [ ] International Travel Requirements: by nationality and destination; visas, passport validity, travel authorisations, forms, health, customs; official links; "last verified" date; never unsupported claims.
+- [ ] Travel Safety & Insurance per destination: safety, scams, emergency contacts, healthcare, transport safety, insurance, laws and customs, preparation; insurance comparison links; separate general info from official advisories.
+- [ ] Premium Savings Dashboard: verified offers in 8 groups (accommodation, flights, tickets, city passes, activities, transfers, experiences, essentials); provider, original and current price, discount only where verified, validity dates, destination, booking link, last verified date; wishlist; filters by destination, category, price. Never artificial discounts or fake urgency.

@@ -12,12 +12,20 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DestinationsRouteImport } from './routes/destinations'
+import { Route as HiddenGemsRouteImport } from './routes/hidden-gems'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as NightlifeRouteImport } from './routes/nightlife'
+import { Route as StaysRouteImport } from './routes/stays'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
+import { Route as AuthenticatedPicksRouteImport } from './routes/_authenticated/picks'
+import { Route as AuthenticatedPlacesRouteImport } from './routes/_authenticated/places'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
+import { Route as DestinationsCountryRouteImport } from './routes/destinations_.$country'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
@@ -35,6 +43,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivitiesRoute = ActivitiesRouteImport.update({
+  id: '/activities',
+  path: '/activities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -50,9 +63,24 @@ const DestinationsRoute = DestinationsRouteImport.update({
   path: '/destinations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HiddenGemsRoute = HiddenGemsRouteImport.update({
+  id: '/hidden-gems',
+  path: '/hidden-gems',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NightlifeRoute = NightlifeRouteImport.update({
+  id: '/nightlife',
+  path: '/nightlife',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaysRoute = StaysRouteImport.update({
+  id: '/stays',
+  path: '/stays',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StoriesRoute = StoriesRouteImport.update({
@@ -60,10 +88,30 @@ const StoriesRoute = StoriesRouteImport.update({
   path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TouristTrapsRoute = TouristTrapsRouteImport.update({
+  id: '/tourist-traps',
+  path: '/tourist-traps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPicksRoute = AuthenticatedPicksRouteImport.update({
+  id: '/picks',
+  path: '/picks',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlacesRoute = AuthenticatedPlacesRouteImport.update({
+  id: '/places',
+  path: '/places',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
   id: '/studio',
   path: '/studio',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DestinationsCountryRoute = DestinationsCountryRouteImport.update({
+  id: '/destinations_/$country',
+  path: '/destinations/$country',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
   id: '/journal/$slug',
@@ -80,24 +128,40 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
+  '/nightlife': typeof NightlifeRoute
+  '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/tourist-traps': typeof TouristTrapsRoute
+  '/picks': typeof AuthenticatedPicksRoute
+  '/places': typeof AuthenticatedPlacesRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
+  '/nightlife': typeof NightlifeRoute
+  '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/tourist-traps': typeof TouristTrapsRoute
+  '/picks': typeof AuthenticatedPicksRoute
+  '/places': typeof AuthenticatedPlacesRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -106,12 +170,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
+  '/nightlife': typeof NightlifeRoute
+  '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/tourist-traps': typeof TouristTrapsRoute
+  '/_authenticated/picks': typeof AuthenticatedPicksRoute
+  '/_authenticated/places': typeof AuthenticatedPlacesRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
+  '/destinations_/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -120,24 +192,40 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/activities'
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/hidden-gems'
     | '/membership'
+    | '/nightlife'
+    | '/stays'
     | '/stories'
+    | '/tourist-traps'
+    | '/picks'
+    | '/places'
     | '/studio'
+    | '/destinations/$country'
     | '/journal/$slug'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/activities'
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/hidden-gems'
     | '/membership'
+    | '/nightlife'
+    | '/stays'
     | '/stories'
+    | '/tourist-traps'
+    | '/picks'
+    | '/places'
     | '/studio'
+    | '/destinations/$country'
     | '/journal/$slug'
     | '/api/public/payments/webhook'
   id:
@@ -145,12 +233,20 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/activities'
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/hidden-gems'
     | '/membership'
+    | '/nightlife'
+    | '/stays'
     | '/stories'
+    | '/tourist-traps'
+    | '/_authenticated/picks'
+    | '/_authenticated/places'
     | '/_authenticated/studio'
+    | '/destinations_/$country'
     | '/journal/$slug'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
@@ -159,11 +255,17 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  ActivitiesRoute: typeof ActivitiesRoute
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
   DestinationsRoute: typeof DestinationsRoute
+  HiddenGemsRoute: typeof HiddenGemsRoute
   MembershipRoute: typeof MembershipRoute
+  NightlifeRoute: typeof NightlifeRoute
+  StaysRoute: typeof StaysRoute
   StoriesRoute: typeof StoriesRoute
+  TouristTrapsRoute: typeof TouristTrapsRoute
+  DestinationsCountryRoute: typeof DestinationsCountryRoute
   JournalSlugRoute: typeof JournalSlugRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
@@ -191,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activities': {
+      id: '/activities'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof ActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -212,11 +321,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hidden-gems': {
+      id: '/hidden-gems'
+      path: '/hidden-gems'
+      fullPath: '/hidden-gems'
+      preLoaderRoute: typeof HiddenGemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/membership': {
       id: '/membership'
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nightlife': {
+      id: '/nightlife'
+      path: '/nightlife'
+      fullPath: '/nightlife'
+      preLoaderRoute: typeof NightlifeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stays': {
+      id: '/stays'
+      path: '/stays'
+      fullPath: '/stays'
+      preLoaderRoute: typeof StaysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stories': {
@@ -226,12 +356,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tourist-traps': {
+      id: '/tourist-traps'
+      path: '/tourist-traps'
+      fullPath: '/tourist-traps'
+      preLoaderRoute: typeof TouristTrapsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/picks': {
+      id: '/_authenticated/picks'
+      path: '/picks'
+      fullPath: '/picks'
+      preLoaderRoute: typeof AuthenticatedPicksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/places': {
+      id: '/_authenticated/places'
+      path: '/places'
+      fullPath: '/places'
+      preLoaderRoute: typeof AuthenticatedPlacesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/studio': {
       id: '/_authenticated/studio'
       path: '/studio'
       fullPath: '/studio'
       preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/destinations_/$country': {
+      id: '/destinations_/$country'
+      path: '/destinations/$country'
+      fullPath: '/destinations/$country'
+      preLoaderRoute: typeof DestinationsCountryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/journal/$slug': {
       id: '/journal/$slug'
@@ -251,10 +409,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPicksRoute: typeof AuthenticatedPicksRoute
+  AuthenticatedPlacesRoute: typeof AuthenticatedPlacesRoute
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPicksRoute: AuthenticatedPicksRoute,
+  AuthenticatedPlacesRoute: AuthenticatedPlacesRoute,
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
 }
 
@@ -265,11 +427,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  ActivitiesRoute: ActivitiesRoute,
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
   DestinationsRoute: DestinationsRoute,
+  HiddenGemsRoute: HiddenGemsRoute,
   MembershipRoute: MembershipRoute,
+  NightlifeRoute: NightlifeRoute,
+  StaysRoute: StaysRoute,
   StoriesRoute: StoriesRoute,
+  TouristTrapsRoute: TouristTrapsRoute,
+  DestinationsCountryRoute: DestinationsCountryRoute,
   JournalSlugRoute: JournalSlugRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
