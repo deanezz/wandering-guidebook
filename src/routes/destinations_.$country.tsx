@@ -5,7 +5,7 @@ import { stories } from '@/lib/travel';
 import { travelImage } from '@/lib/travel-images';
 import { StoryCard } from '@/components/story-card';
 import { countriesOptions, pickCountsOptions, publishedOptions } from '@/lib/post-queries';
-import { countryCities, countrySlug } from '@/lib/countries';
+import { DESTINATION_TYPE_LABEL, DESTINATION_TYPES, countryCities, countrySlug, sameCountry } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
 
@@ -37,18 +37,22 @@ function CountryPage() {
   const real = published.length > 0;
   const guides = (real ? published.map((p) => ({ ...p, country: p.country || p.destination })) : stories.map((s) => ({ ...s, country: s.destination, premium_sections: [] as string[] }))).filter((s) => countrySlug(s.country) === slug);
   const picks = counts.filter((c) => countrySlug(c.country) === slug);
-  const cities = countryCities(country?.cities ?? [], [...(real ? guides.map((g) => g.destination) : []), ...picks.map((p) => p.city)]);
-  const cover = guides.find((g) => g.image)?.image ?? '';
+  const places = country?.destinations ?? [];
+  const cities = countryCities(places.map((d) => d.name), [...(real ? guides.map((g) => g.destination) : []), ...picks.map((p) => p.city)]);
+  const cover = country?.image || (guides.find((g) => g.image)?.image ?? '');
   const withSection = (key: string) => guides.filter((g) => g.premium_sections.includes(key));
   const budgets = withSection('budget');
   const transport = withSection('transport');
   return <main className="page-container country-page">
-    <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
+    <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{country?.flag ? `${country.flag} ` : ''}{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
     <div className="country-facts">
       <article><h2>Overview</h2><p className="preserve-lines">{country?.overview || 'The overview for this country is being written.'}</p></article>
       <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{country?.best_time || 'Coming soon.'}</p></article>
-      <article><h2><MapPin size={18}/>Cities I have visited</h2>{cities.length ? <ul className="city-list">{cities.map((c) => <li key={c}>{c}</li>)}</ul> : <p>Coming soon.</p>}</article>
+      <article><h2><MapPin size={18}/>Places I have visited</h2>{cities.length ? <ul className="city-list">{cities.map((c) => { const place = places.find((d) => sameCountry(d.name, c)); return <li key={c}>{place ? <Link to="/destinations/$country/$destination" params={{ country: slug, destination: place.slug }}>{c}</Link> : c}</li>; })}</ul> : <p>Coming soon.</p>}</article>
     </div>
+    {places.length > 0 && <section className="section"><div className="section-heading"><div><div className="eyebrow">{places.length} {places.length === 1 ? 'destination' : 'destinations'}</div><h2>Where to go in {name}</h2></div></div>
+      <div className="country-grid">{places.map((d) => <Link key={d.slug} to="/destinations/$country/$destination" params={{ country: slug, destination: d.slug }} className={`country-card ${d.image ? '' : 'plain'}`}>{d.image && <img src={d.image} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{d.name}</h3><p>{DESTINATION_TYPE_LABEL[DESTINATION_TYPES.find((t) => t === d.destination_type) ?? 'city']}</p></div><ArrowUpRight className="country-arrow" size={18}/></Link>)}</div>
+    </section>}
     <section className="section"><div className="section-heading"><div><div className="eyebrow">Free to read</div><h2>Personal experiences & city guides</h2></div></div>
       {!real && guides.length > 0 && <p className="sample-note">Sample content: example stories with generated photographs, shown until the first real guides are published.</p>}
       {guides.length ? <div className="story-grid">{guides.map((g) => <StoryCard key={g.slug} story={g}/>)}</div> : <p className="quiet">The first story from {name} is on its way.</p>}

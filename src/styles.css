@@ -414,6 +414,21 @@ ul { list-style:none; margin:0; padding:0; }
 .country-facts p { font-size:15px; color:var(--muted-foreground); }
 .city-list { display:flex; flex-wrap:wrap; gap:8px; }
 .city-list li { font-size:14px; font-weight:600; padding:6px 12px; border-radius:999px; background:var(--secondary); }
+.city-list a { text-decoration:underline; text-underline-offset:3px; }
+.budget-figure { font-size:24px; color:var(--foreground); display:block; margin-bottom:4px; }
+.plan-tiles.three { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.editor-part { font-size:24px; margin-bottom:20px; }
+.editor-places { border-top:1px solid var(--border); margin-top:34px; padding-top:28px; }
+.editor-places .section-heading { margin-bottom:14px; align-items:center; }
+.editor-places .section-heading .editor-part { margin-bottom:0; }
+.place-list { display:grid; gap:8px; margin-bottom:22px; }
+.place-list button { width:100%; text-align:left; background:var(--secondary); border:1px solid var(--border); border-radius:12px; padding:12px 14px; color:var(--foreground); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; }
+.place-list button.selected { border-color:var(--accent); }
+.place-list span { font-weight:700; overflow-wrap:anywhere; }
+.place-list small { font-size:12px; color:var(--muted-foreground); text-transform:uppercase; letter-spacing:.06em; }
+.place-form { border:1px solid var(--border); border-radius:var(--radius-card); padding:22px; }
+.place-form h3 { font-size:20px; margin-bottom:18px; }
+.cover-field .cover-preview p { padding:20px; background:var(--secondary); border-radius:12px; }
 .quiet { color:var(--muted-foreground); font-size:15px; }
 .plan-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .plan-tile { border-radius:var(--radius-card); padding:18px; display:grid; gap:8px; align-content:start; background:var(--primary); color:var(--primary-foreground); transition:transform .15s; }

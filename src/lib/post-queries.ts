@@ -11,3 +11,5 @@ export const ownPicksOptions = () => queryOptions({queryKey:['own-picks'],queryF
 import { listCountries, listOwnCountries } from './countries.functions';
 export const countriesOptions = () => queryOptions({queryKey:['countries'],queryFn:() => listCountries(),staleTime:60000});
 export const ownCountriesOptions = () => queryOptions({queryKey:['own-countries'],queryFn:() => listOwnCountries(),staleTime:30000});
+import { readDestination } from './countries.functions';
+export const destinationOptions = (country: string, destination: string) => queryOptions({queryKey:['destination',country,destination],queryFn:() => readDestination({data:{country,destination}}),staleTime:60000});

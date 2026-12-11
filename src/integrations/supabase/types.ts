@@ -19,7 +19,10 @@ export type Database = {
           best_time: string
           cities: string[]
           continent: string
+          country_code: string
+          cover_image: string
           created_at: string
+          flag: string
           id: string
           name: string
           overview: string
@@ -33,7 +36,10 @@ export type Database = {
           best_time?: string
           cities?: string[]
           continent?: string
+          country_code?: string
+          cover_image?: string
           created_at?: string
+          flag?: string
           id?: string
           name: string
           overview?: string
@@ -46,7 +52,10 @@ export type Database = {
           best_time?: string
           cities?: string[]
           continent?: string
+          country_code?: string
+          cover_image?: string
           created_at?: string
+          flag?: string
           id?: string
           name?: string
           overview?: string
@@ -135,6 +144,63 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      destinations: {
+        Row: {
+          average_daily_budget: number | null
+          best_time_to_visit: string
+          country_id: string
+          cover_image: string
+          created_at: string
+          currency: string
+          description: string
+          destination_type: string
+          id: string
+          name: string
+          published: boolean
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          average_daily_budget?: number | null
+          best_time_to_visit?: string
+          country_id: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_type?: string
+          id?: string
+          name: string
+          published?: boolean
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          average_daily_budget?: number | null
+          best_time_to_visit?: string
+          country_id?: string
+          cover_image?: string
+          created_at?: string
+          currency?: string
+          description?: string
+          destination_type?: string
+          id?: string
+          name?: string
+          published?: boolean
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "destinations_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "club_countries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lifetime_memberships: {
         Row: {

@@ -28,6 +28,7 @@ import { Route as AuthenticatedPlacesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as DestinationsCountryRouteImport } from './routes/destinations_.$country'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
+import { Route as DestinationsCountryDestinationRouteImport } from './routes/destinations_.$country_.$destination'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -124,6 +125,12 @@ const JournalSlugRoute = JournalSlugRouteImport.update({
   path: '/journal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsCountryDestinationRoute =
+  DestinationsCountryDestinationRouteImport.update({
+    id: '/destinations_/$country_/$destination',
+    path: '/destinations/$country/$destination',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -171,6 +179,7 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/destinations/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -194,6 +203,7 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/destinations_/$country': typeof DestinationsCountryRoute
   '/journal/$slug': typeof JournalSlugRoute
+  '/destinations_/$country_/$destination': typeof DestinationsCountryDestinationRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
+    | '/destinations/$country/$destination'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/destinations/$country'
     | '/journal/$slug'
+    | '/destinations/$country/$destination'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
@@ -260,6 +272,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/destinations_/$country'
     | '/journal/$slug'
+    | '/destinations_/$country_/$destination'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -280,6 +293,7 @@ export interface RootRouteChildren {
   TouristTrapsRoute: typeof TouristTrapsRoute
   DestinationsCountryRoute: typeof DestinationsCountryRoute
   JournalSlugRoute: typeof JournalSlugRoute
+  DestinationsCountryDestinationRoute: typeof DestinationsCountryDestinationRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -418,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations_/$country_/$destination': {
+      id: '/destinations_/$country_/$destination'
+      path: '/destinations/$country/$destination'
+      fullPath: '/destinations/$country/$destination'
+      preLoaderRoute: typeof DestinationsCountryDestinationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -460,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   TouristTrapsRoute: TouristTrapsRoute,
   DestinationsCountryRoute: DestinationsCountryRoute,
   JournalSlugRoute: JournalSlugRoute,
+  DestinationsCountryDestinationRoute: DestinationsCountryDestinationRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport

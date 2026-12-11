@@ -59,7 +59,7 @@ function Index() {
       </section>
 
       <section className="section"><div className="section-heading"><div><div className="eyebrow">Where next?</div><h2>Explore by country</h2></div><Link to="/destinations" className="text-link">All destinations <ArrowRight size={15}/></Link></div>
-        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.name}</h3><p>{c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
+        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
       </section>
 
       <section className="section"><div className="section-heading"><div><div className="eyebrow">Membership</div><h2>Two ways to travel with the club</h2></div></div><AccessLevels/></section>
