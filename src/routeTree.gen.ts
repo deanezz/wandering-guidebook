@@ -16,6 +16,7 @@ import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DestinationsRouteImport } from './routes/destinations'
+import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as HiddenGemsRouteImport } from './routes/hidden-gems'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NightlifeRouteImport } from './routes/nightlife'
@@ -61,6 +62,11 @@ const CompareRoute = CompareRouteImport.update({
 const DestinationsRoute = DestinationsRouteImport.update({
   id: '/destinations',
   path: '/destinations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlightsRoute = FlightsRouteImport.update({
+  id: '/flights',
+  path: '/flights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HiddenGemsRoute = HiddenGemsRouteImport.update({
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/destinations': typeof DestinationsRoute
+  '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/flights'
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/flights'
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/destinations'
+    | '/flights'
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
   DestinationsRoute: typeof DestinationsRoute
+  FlightsRoute: typeof FlightsRoute
   HiddenGemsRoute: typeof HiddenGemsRoute
   MembershipRoute: typeof MembershipRoute
   NightlifeRoute: typeof NightlifeRoute
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/destinations'
       fullPath: '/destinations'
       preLoaderRoute: typeof DestinationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flights': {
+      id: '/flights'
+      path: '/flights'
+      fullPath: '/flights'
+      preLoaderRoute: typeof FlightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hidden-gems': {
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
   DestinationsRoute: DestinationsRoute,
+  FlightsRoute: FlightsRoute,
   HiddenGemsRoute: HiddenGemsRoute,
   MembershipRoute: MembershipRoute,
   NightlifeRoute: NightlifeRoute,

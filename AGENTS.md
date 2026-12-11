@@ -47,4 +47,5 @@ use the editor.
 - Store insider-guide sections as keyed entries defined in src/lib/guide-sections.ts, apart from travel_posts, with only the section keys on the post for previews, so new guide sections need no schema change and their text stays members-only.
 - Keep countries in club_countries and derive country pages from matching country names on guides and recommendations, so destinations grow without code changes.
 - Never seed or generate prices, ratings, reviews, discounts or personal experiences; show a price only as entered, with its estimate marker, and label every recommendation as personal or researched.
-
+- Keep flight link building, date rules and result cleaning in the pure src/lib/flights.ts; booking-site links are free and carry no prices, while live flight prices and day estimates come only from the membership-checked server function, so no flight price is ever generated and paid lookups stay members-only.
+- Read every price page fresh (no cached copy) and return when it was read, labelling each figure as a live search result or an estimate, so stale or indicative prices are never presented as live.

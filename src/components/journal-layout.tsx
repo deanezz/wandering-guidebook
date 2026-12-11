@@ -16,6 +16,7 @@ export function JournalHeader() {
       <Link to="/nightlife" onClick={() => setOpen(false)}>Nightlife</Link>
       <Link to="/hidden-gems" onClick={() => setOpen(false)}>Hidden gems</Link>
       <Link to="/tourist-traps" onClick={() => setOpen(false)}>Tourist traps</Link>
+      <Link to="/flights" onClick={() => setOpen(false)}>Flights</Link>
       <Link to="/compare" onClick={() => setOpen(false)}>Prices</Link>
       <Link to="/membership" onClick={() => setOpen(false)}>Membership</Link>
     </nav>
@@ -23,5 +24,5 @@ export function JournalHeader() {
   </div></header>;
 }
 export function JournalFooter() {
-  return <footer className="site-footer"><div className="footer-top"><div><Link to="/" className="wordmark">elsewhere<span className="wordmark-dot">.</span></Link><p>The travel club built on real trips.</p></div><div className="footer-links"><Link to="/destinations">Destinations</Link><Link to="/stories">Stories & guides</Link><Link to="/stays">Stays</Link><Link to="/activities">Activities</Link><Link to="/nightlife">Nightlife</Link><Link to="/hidden-gems">Hidden gems</Link><Link to="/tourist-traps">Tourist traps</Link><Link to="/compare">Compare prices</Link><Link to="/membership">Membership</Link><Link to="/about">About the club</Link><Link to="/studio">Writing studio</Link></div><Compass size={34} strokeWidth={1}/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. All rights reserved.</span><span>Personal experiences and researched recommendations are always labelled.</span></div></footer>;
+  return <footer className="site-footer"><div className="footer-top"><div><Link to="/" className="wordmark">elsewhere<span className="wordmark-dot">.</span></Link><p>The travel club built on real trips.</p></div><div className="footer-links"><Link to="/destinations">Destinations</Link><Link to="/stories">Stories & guides</Link><Link to="/stays">Stays</Link><Link to="/activities">Activities</Link><Link to="/nightlife">Nightlife</Link><Link to="/hidden-gems">Hidden gems</Link><Link to="/tourist-traps">Tourist traps</Link><Link to="/flights">Flights</Link><Link to="/compare">Compare prices</Link><Link to="/membership">Membership</Link><Link to="/about">About the club</Link><Link to="/studio">Writing studio</Link></div><Compass size={34} strokeWidth={1}/></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. All rights reserved.</span><span>Personal experiences and researched recommendations are always labelled.</span></div></footer>;
 }

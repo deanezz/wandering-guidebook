@@ -1,12 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { canComparePrices, priceSearchSchema, stayDatesProblem, type PriceSource } from './price-search';
+import { priceSearchSchema, stayDatesProblem, type PriceSource } from './price-search';
 
-type Auth = { supabase: Parameters<typeof import('./membership.server').loadMembership>[0]; userId: string };
+type Auth = { supabase: Parameters<typeof import('./membership.server').mayUsePaidSearch>[0]; userId: string };
 async function mayCompare(context: Auth): Promise<boolean> {
-  const { loadMembership } = await import('./membership.server');
-  const [membership, role] = await Promise.all([loadMembership(context.supabase, context.userId), context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' })]);
-  return canComparePrices({ member: membership.member, owner: role.data === true });
+  const { mayUsePaidSearch } = await import('./membership.server');
+  return mayUsePaidSearch(context.supabase, context.userId);
 }
 
 export const getPriceAccess = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => ({ allowed: await mayCompare(context) }));

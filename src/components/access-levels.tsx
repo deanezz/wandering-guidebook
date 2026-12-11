@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, Check, Crown } from 'lucide-react';
 
 export const FREE_BENEFITS = ['Browse personal travel stories', 'Explore countries and destinations', 'View selected recommendations', 'Access limited travel tips', 'Preview Premium guides and deals'];
-export const PREMIUM_BENEFITS = ['The complete destination guides', 'Handpicked accommodation with the best value for money', 'Recommended booking platforms and verified deals', 'Attraction tickets, city passes and experiences', 'Nightlife, parties and exclusive experiences', 'Detailed itineraries and travel budgets', 'Insider tips, hidden gems and money-saving strategies', 'Regularly updated recommendations', 'Price comparison for stays and tickets'];
+export const PREMIUM_BENEFITS = ['The complete destination guides', 'Handpicked accommodation with the best value for money', 'Recommended booking platforms and verified deals', 'Attraction tickets, city passes and experiences', 'Nightlife, parties and exclusive experiences', 'Detailed itineraries and travel budgets', 'Insider tips, hidden gems and money-saving strategies', 'Regularly updated recommendations', 'Price comparison for stays and tickets', 'Live flight prices and cheapest days to fly'];
 
 export function AccessLevels() {
   return <div className="levels">

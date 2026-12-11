@@ -5,7 +5,7 @@ const OFFER_SCHEMA = { type: 'object', properties: { offers: { type: 'array', it
 // Pages that discuss prices but do not sell anything.
 const NOT_SELLERS = ['facebook.com', 'reddit.com', 'instagram.com', 'tiktok.com', 'youtube.com', 'x.com', 'twitter.com', 'pinterest.com', 'quora.com', 'wikipedia.org'];
 
-async function firecrawl(path: 'scrape' | 'search', body: unknown): Promise<unknown> {
+export async function firecrawl(path: 'scrape' | 'search', body: unknown): Promise<unknown> {
   const lovableKey = process.env['LOVABLE_API_KEY'];
   const connectionKey = process.env['FIRECRAWL_API_KEY'];
   if (!lovableKey || !connectionKey) throw new Error('Web search is not configured');
@@ -22,8 +22,9 @@ async function firecrawl(path: 'scrape' | 'search', body: unknown): Promise<unkn
   return response.json();
 }
 
+// maxAge 0 makes the site be read again now, so a price is never an older saved copy.
 async function readOffers(url: string, prompt: string): Promise<unknown> {
-  const result = (await firecrawl('scrape', { url, onlyMainContent: true, timeout: 50000, formats: [{ type: 'json', schema: OFFER_SCHEMA, prompt }] })) as { data?: { json?: { offers?: unknown } } };
+  const result = (await firecrawl('scrape', { url, onlyMainContent: true, timeout: 50000, maxAge: 0, formats: [{ type: 'json', schema: OFFER_SCHEMA, prompt }] })) as { data?: { json?: { offers?: unknown } } };
   return result.data?.json?.offers;
 }
 

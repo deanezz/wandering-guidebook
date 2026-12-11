@@ -20,7 +20,8 @@
 - [ ] Photos on recommendations (hidden gems, restaurants, stays) and a cover photo per country.
 - [ ] Try the recommendation, country and insider-guide editors as the owner, and the member view of each section — needs the owner / a member signed in.
 - [ ] Switch payments from Paddle to Stripe — waiting for the owner to disconnect Paddle in the Payments dashboard. Then: monthly €9.99, annual €49.99, lifetime €49.99, plan switching.
-- [ ] Flight discovery and comparison: search by airports, dates, passengers, baggage, direct/connecting; live results only where real data is available; comparison links; "Cheapest Ways to Get There". Never show invented live prices; mark estimates.
+- [x] Flight discovery: one search opens Google Flights, Skyscanner, Kayak and Momondo for the trip (free for everyone); Premium members read live prices from Kayak and Skyscanner and estimated cheapest days of the month; "Cheapest ways to get there" (flexible dates, alternative airports, nearby destinations); every figure marked live or estimate.
+- [ ] Try reading live flight prices as a signed-in member — needs a member account; the lookup itself was checked directly.
 - [ ] Best Time to Visit: per country and city — best months, temperatures, rainy season, tourist seasons, peak pricing, cheapest months, nightlife/festival and beach/outdoor months; annual calendar; peak vs shoulder vs low season explained.
 - [ ] City Itinerary Generator: city, days, daily budget, accommodation area, interests, pace, companions; morning/afternoon/evening plan with costs, links and travel times; save, edit, customise; advanced version for Premium.
 - [ ] Travel budget calculator for Premium.
@@ -34,3 +35,4 @@
 - [ ] International Travel Requirements: by nationality and destination; visas, passport validity, travel authorisations, forms, health, customs; official links; "last verified" date; never unsupported claims.
 - [ ] Travel Safety & Insurance per destination: safety, scams, emergency contacts, healthcare, transport safety, insurance, laws and customs, preparation; insurance comparison links; separate general info from official advisories.
 - [ ] Premium Savings Dashboard: verified offers in 8 groups (accommodation, flights, tickets, city passes, activities, transfers, experiences, essentials); provider, original and current price, discount only where verified, validity dates, destination, booking link, last verified date; wishlist; filters by destination, category, price. Never artificial discounts or fake urgency.
+- [ ] Central destination database: countries → destinations → guides, places, activities, deals, itineraries (+ items), stories; saved items; profiles linked to membership; draft/published and free/premium states; admin interface to manage it all; every feature reads from it. Reuse existing tables, delete nothing. First: show the owner the proposed structure and relationships for approval, then build in stages.
