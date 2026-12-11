@@ -1,3 +1,4 @@
+import { MEDIA_LINK_SECONDS } from '@/lib/price-search';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,7 +12,7 @@ export function CoverField({ label, value, onChange }: { label: string; value: s
   useEffect(() => {
     let active = true;
     setPreview('');
-    if (value) void supabase.storage.from('travel-media').createSignedUrl(value, 3600).then((result) => { if (active) setPreview(result.data?.signedUrl ?? ''); });
+    if (value) void supabase.storage.from('travel-media').createSignedUrl(value,MEDIA_LINK_SECONDS).then((result) => { if (active) setPreview(result.data?.signedUrl ?? ''); });
     return () => { active = false; };
   }, [value]);
 

@@ -50,3 +50,5 @@ use the editor.
 - Keep flight link building, date rules and result cleaning in the pure src/lib/flights.ts; booking-site links are free and carry no prices, while live flight prices and day estimates come only from the membership-checked server function, so no flight price is ever generated and paid lookups stay members-only.
 - Read every price page fresh (no cached copy) and return when it was read, labelling each figure as a live search result or an estimate, so stale or indicative prices are never presented as live.
 - In storage.objects policies, write the object's name as objects.name inside subqueries, because a table with its own name column silently shadows it and the policy never matches.
+- Keep subscriptions, lifetime_memberships and user_roles without INSERT/UPDATE/DELETE grants for anon and authenticated, and keep has_role answering only for the caller's own id, so membership and admin rights cannot be written or probed from a browser.
+- Sign media links with MEDIA_LINK_SECONDS and accept only plain names (PLAIN_WORDS) in text that reaches a web lookup prompt, so unpublished media expires quickly and search text cannot carry instructions.

@@ -1,3 +1,4 @@
+import { MEDIA_LINK_SECONDS } from './price-search';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -17,7 +18,7 @@ export const listCountries = createServerFn({ method: 'GET' }).handler(async () 
   ]);
   if (countries.error || destinations.error) throw new Error('The destinations could not be loaded. Please try again.');
   const paths = [...(countries.data ?? []).map((c) => c.cover_image), ...(destinations.data ?? []).map((d) => d.cover_image)].filter(Boolean);
-  const signed = paths.length ? await client.storage.from(BUCKET).createSignedUrls(paths, 3600) : null;
+  const signed = paths.length ? await client.storage.from(BUCKET).createSignedUrls(paths,MEDIA_LINK_SECONDS) : null;
   const urls = new Map((signed?.data ?? []).map((p) => [p.path, p.signedUrl]));
   return (countries.data ?? []).map(({ cover_image, ...country }) => ({
     ...country, image: urls.get(cover_image) ?? '',
@@ -36,7 +37,7 @@ export const readDestination = createServerFn({ method: 'GET' }).inputValidator(
   if (found.error) throw new Error('This destination could not be loaded. Please try again.');
   if (!found.data) return null;
   const { cover_image, average_daily_budget, ...destination } = found.data;
-  const signed = cover_image ? await client.storage.from(BUCKET).createSignedUrl(cover_image, 3600) : null;
+  const signed = cover_image ? await client.storage.from(BUCKET).createSignedUrl(cover_image,MEDIA_LINK_SECONDS) : null;
   return { country: { slug: country.data.slug, name: country.data.name, flag: country.data.flag, continent: country.data.continent }, destination: { ...destination, average_daily_budget: average_daily_budget === null ? null : Number(average_daily_budget), image: signed?.data?.signedUrl ?? '' } };
 });
 

@@ -25,9 +25,11 @@ export function stayDatesProblem(input: { checkIn: string; checkOut: string }, t
   return '';
 }
 
-const place = z.string().trim().min(2, 'Enter a place.').max(80, 'Use a shorter place name.');
+// Search words are plain names only, so they can never carry instructions into the web lookup.
+const PLAIN_WORDS = /^[\p{L}\p{N} .,'’&()\/-]+$/u;
+const place = z.string().trim().min(2, 'Enter a place.').max(80, 'Use a shorter place name.').regex(PLAIN_WORDS, 'Use only letters, numbers and simple punctuation in the place name.');
 export const staySearchSchema = z.object({ kind: z.literal('stays'), place, checkIn: z.string(), checkOut: z.string(), guests: z.number().int().min(1).max(8) });
-export const ticketSearchSchema = z.object({ kind: z.literal('tickets'), place, what: z.string().trim().min(2, 'Say what you are looking for.').max(80, 'Use a shorter description.'), date: z.string().regex(isoDate).or(z.literal('')) });
+export const ticketSearchSchema = z.object({ kind: z.literal('tickets'), place, what: z.string().trim().min(2, 'Say what you are looking for.').max(80, 'Use a shorter description.').regex(PLAIN_WORDS, 'Use only letters, numbers and simple punctuation.'), date: z.string().regex(isoDate).or(z.literal('')) });
 export const priceSearchSchema = z.discriminatedUnion('kind', [staySearchSchema, ticketSearchSchema]);
 export type StaySearch = z.infer<typeof staySearchSchema>;
 export type TicketSearch = z.infer<typeof ticketSearchSchema>;
@@ -75,3 +77,6 @@ export function formatPrice(offer: Pick<PriceOffer, 'price' | 'currency'>): stri
   }
   return offer.currency ? `${offer.currency}${amount}` : amount;
 }
+
+// How long a link to a photo or video stays valid. Short, so unpublished media stops being reachable soon after.
+export const MEDIA_LINK_SECONDS = 900;

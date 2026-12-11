@@ -1,3 +1,4 @@
+import { MEDIA_LINK_SECONDS } from './price-search';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -10,7 +11,7 @@ export const listPublished = createServerFn({method:'GET'}).handler(async () => 
   const {data,error} = await client.from('travel_posts').select('id,slug,title,destination,country,region,category,excerpt,cover_path,premium_sections,created_at').eq('status','published').order('created_at',{ascending:false}).limit(48);
   if(error) throw new Error('Your travel journal could not be loaded. Please try again.');
   const paths = (data ?? []).map(p => p.cover_path).filter(Boolean);
-  const signed = paths.length ? await client.storage.from('travel-media').createSignedUrls(paths,3600) : null;
+  const signed = paths.length ? await client.storage.from('travel-media').createSignedUrls(paths,MEDIA_LINK_SECONDS) : null;
   const urls = new Map((signed?.data ?? []).map(p => [p.path,p.signedUrl]));
   return (data ?? []).map(p => ({...p,image:urls.get(p.cover_path) ?? ''}));
 });
@@ -20,9 +21,9 @@ export const readPublished = createServerFn({method:'GET'}).inputValidator(z.obj
   const {data,error} = await client.from('travel_posts').select('slug,title,destination,country,region,category,excerpt,content,cover_path,media,premium_sections,created_at').eq('slug',input.slug).eq('status','published').maybeSingle();
   if(error) throw new Error('This travel story could not be loaded.');
   if(!data) return null;
-  const cover = data.cover_path ? await client.storage.from('travel-media').createSignedUrl(data.cover_path,3600) : null;
+  const cover = data.cover_path ? await client.storage.from('travel-media').createSignedUrl(data.cover_path,MEDIA_LINK_SECONDS) : null;
   const media = mediaSchema.array().parse(data.media);
-  const signed = await client.storage.from('travel-media').createSignedUrls(media.map(m => m.path),3600);
+  const signed = await client.storage.from('travel-media').createSignedUrls(media.map(m => m.path),MEDIA_LINK_SECONDS);
   return {...data,image:cover?.data?.signedUrl ?? '',media:media.map((m,i) => ({...m,url:signed.data?.[i]?.signedUrl ?? ''}))};
 });
 export const listOwnPosts = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
