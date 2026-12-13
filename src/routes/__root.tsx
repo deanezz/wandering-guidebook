@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { JournalHeader, JournalFooter } from "@/components/journal-layout";
+import { JournalHeader, JournalFooter, PhoneNavigation } from "@/components/journal-layout";
 import { supabase } from "@/integrations/supabase/client";
 import { PaymentTestModeBanner } from "@/components/payment-test-banner";
 
@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Elsewhere — The travel club built on real trips" },
       { name: "description", content: "Personal travel stories, complete city guides, best-value stays, tickets and nightlife from first-hand trips across 25 countries." },
       { name: "author", content: "Elsewhere" },
@@ -142,6 +142,7 @@ function RootComponent() {
       <JournalHeader />
       <Outlet />
       <JournalFooter />
+      <PhoneNavigation />
     </QueryClientProvider>
   );
 }

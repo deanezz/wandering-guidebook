@@ -19,15 +19,21 @@ function Complete() {
   const check = useServerFn(getOrderStatus);
   const queryClient = useQueryClient();
   const [waitedTooLong, setWaitedTooLong] = useState(false);
-  useEffect(() => { const timer = setTimeout(() => setWaitedTooLong(true), WAIT_MS); return () => clearTimeout(timer); }, []);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { setWaitedTooLong(false); const timer = setTimeout(() => setWaitedTooLong(true), WAIT_MS); return () => clearTimeout(timer); }, [txn, attempt]);
   // The payment is confirmed only when the payment provider's verified notification has been recorded.
-  const status = useQuery({ queryKey: ['order-status', txn ?? ''], queryFn: () => check({ data: txn ? { txn } : {} }), refetchInterval: (query) => (confirmationState(query.state.data?.order ?? null) === 'waiting' && !waitedTooLong ? 3000 : false) });
+  const status = useQuery({ queryKey: ['order-status', txn ?? ''], queryFn: () => check({ data: { txn } }), enabled: !!txn, refetchInterval: (query) => (confirmationState(query.state.data?.order ?? null) === 'waiting' && !waitedTooLong ? 3000 : false) });
   const order = status.data?.order ?? null;
   const state = confirmationState(order);
   useEffect(() => { if (state === 'confirmed') void Promise.all([queryClient.invalidateQueries({ queryKey: ['membership'] }), queryClient.invalidateQueries({ queryKey: ['account'] })]); }, [state, queryClient]);
 
   return <main className="page-container order-complete">
-    {state === 'confirmed' && order ? <section aria-label="Order confirmation">
+    {!txn ? <section aria-label="No payment selected">
+      <Clock size={44} className="order-icon waiting"/>
+      <div className="eyebrow">Your payments</div><h1>No payment selected.</h1>
+      <p>Open Payments &amp; receipts in My Account to check your orders. This page cannot confirm a payment without its reference.</p>
+      <Link to="/account" search={{ tab: 'billing' }} className="editor-button">View payments &amp; receipts</Link>
+    </section> : state === 'confirmed' && order ? <section aria-label="Order confirmation">
       <CheckCircle2 size={44} className="order-icon"/>
       <div className="eyebrow">Payment confirmed</div><h1>Welcome to Premium.</h1>
       <p>Your payment was confirmed and your membership is active. A receipt has been sent by email.</p>
@@ -40,6 +46,11 @@ function Complete() {
         <div className="order-total"><dt>Total paid</dt><dd>{formatMinor(order.total, order.currency)}</dd></div>
       </dl>
       <div className="member-actions"><Link to="/stories" className="editor-button">Read the guides</Link><Link to="/account" search={{ tab: 'billing' }} className="editor-button secondary">View receipts</Link></div>
+    </section> : state === 'refunded' ? <section aria-label="Payment refunded">
+      <XCircle size={44} className="order-icon"/>
+      <div className="eyebrow">Payment refunded</div><h1>This payment was refunded.</h1>
+      <p>Check My Account for your current membership and payment history.</p>
+      <Link to="/account" search={{ tab: 'billing' }} className="editor-button">View payments &amp; receipts</Link>
     </section> : state === 'failed' ? <section aria-label="Payment not completed">
       <XCircle size={44} className="order-icon failed"/>
       <div className="eyebrow">Payment not completed</div><h1>That payment didn’t go through.</h1>
@@ -48,8 +59,8 @@ function Complete() {
     </section> : <section aria-label="Waiting for payment confirmation" role="status">
       <Clock size={44} className="order-icon waiting"/>
       <div className="eyebrow">{waitedTooLong ? 'Still waiting' : 'Almost there'}</div><h1>{waitedTooLong ? 'We haven’t received the confirmation yet.' : 'Confirming your payment…'}</h1>
-      <p>{status.isError ? 'Your order could not be checked just now.' : waitedTooLong ? 'Your membership starts as soon as our payment provider confirms the payment; this can take a few minutes. If you did not finish paying, nothing was charged. Your order will appear in My Account once it is confirmed.' : 'This usually takes a few seconds. Please keep this page open.'}</p>
-      <div className="member-actions">{waitedTooLong && <button className="editor-button" onClick={() => { setWaitedTooLong(false); void status.refetch(); }}>Check again</button>}<Link to="/account" search={{ tab: 'billing' }} className="editor-button secondary">Go to my account</Link></div>
+      <p>{status.isError ? 'Your order could not be checked just now.' : waitedTooLong ? 'Your membership starts when our payment provider confirms the payment. We cannot confirm its outcome yet. Check My Account before starting another payment.' : 'This usually takes a few seconds. Please keep this page open.'}</p>
+      <div className="member-actions">{(waitedTooLong || status.isError) && <button className="editor-button" disabled={status.isFetching} onClick={() => { setAttempt((value) => value + 1); void status.refetch(); }}>Check again</button>}<Link to="/account" search={{ tab: 'billing' }} className="editor-button secondary">Go to my account</Link></div>
     </section>}
   </main>;
 }

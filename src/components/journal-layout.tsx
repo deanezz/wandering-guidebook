@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Menu, X, Search, UserRound } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/hooks/use-session';
 
@@ -40,4 +40,12 @@ export function JournalFooter() {
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. All rights reserved.</span><span>Personal experiences and researched recommendations are always labelled.</span></div>
   </div></footer>;
+}
+
+export function PhoneNavigation() {
+  return <nav className="phone-navigation" aria-label="Phone navigation">
+    <Link to="/destinations"><Compass size={21} aria-hidden="true"/><span>Explore</span></Link>
+    <Link to="/saved"><Heart size={21} aria-hidden="true"/><span>Saved</span></Link>
+    <Link to="/account"><UserRound size={21} aria-hidden="true"/><span>Account</span></Link>
+  </nav>;
 }

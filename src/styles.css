@@ -551,6 +551,17 @@ a.plan-tile:hover { transform:translateY(-2px); }
 @keyframes pulse { 50% { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-line { animation:none; } }
 .checkout, .account, .order-complete { padding-bottom:90px; }
+.phone-navigation { display:none; }
+@media(max-width:767px) {
+  body { padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .phone-navigation { position:fixed; z-index:20; bottom:0; left:0; right:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); background:var(--card); border-top:1px solid var(--border); box-shadow:var(--shadow-card); }
+  .phone-navigation a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:48px; border-radius:12px; color:var(--muted-foreground); font-size:12px; font-weight:700; }
+  .phone-navigation a[data-status=active] { color:var(--primary); background:var(--secondary); }
+  .phone-navigation a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  .header-inner { padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); }
+  .account-form input { font-size:16px; }
+  .account-tabs a, .member-actions a, .member-actions button { min-height:44px; }
+}
 .checkout-head { padding:36px 0 22px; }
 .checkout-head h1 { font-size:34px; margin-top:10px; }
 .checkout-grid { display:grid; gap:20px; grid-template-columns:minmax(0,1fr); align-items:start; }

@@ -48,7 +48,7 @@ function Checkout() {
       if (closed) return;
       const next = readFigures(event);
       if (next) setFigures(next);
-      if (event.name === 'checkout.payment.failed') setProblem('That payment did not go through and nothing was charged. Please check the details or try another payment method.');
+      if (event.name === 'checkout.payment.failed') setProblem('The payment provider reported that this attempt failed. Check Payments & receipts in My Account before trying again.');
       if (event.name === 'checkout.payment.initiated') setProblem('');
       if (event.name === 'checkout.error') setProblem('The payment form ran into a problem. Please reload the page and try again.');
       if (event.name === 'checkout.completed') { const txn = event.data?.transaction_id; void navigate({ to: '/checkout/complete', search: txn ? { txn } : {} }); }

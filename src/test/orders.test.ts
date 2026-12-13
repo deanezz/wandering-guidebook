@@ -18,7 +18,8 @@ describe('Membership orders', () => {
     expect(confirmationState({ status: 'pending' })).toBe('waiting');
     expect(confirmationState({ status: 'paid' })).toBe('confirmed');
     expect(confirmationState({ status: 'failed' })).toBe('failed');
-    expect(confirmationState({ status: 'refunded' })).toBe('waiting');
+    expect(confirmationState({ status: 'refunded' })).toBe('refunded');
+    expect(confirmationState({ status: 'cancelled' })).toBe('failed');
   });
   it('shows amounts exactly as charged, and nothing when the amount is unknown', () => {
     expect(formatMinor(999, 'EUR')).toBe('€9.99');

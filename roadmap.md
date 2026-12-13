@@ -1,4 +1,8 @@
 # Current work
+- [x] Finish mobile web preparation: Explore / Saved / Account phone navigation, safe screen edges, and readable account inputs; phone and desktop browser checks passed.
+- [x] Finish payment-confirmation handling: require a payment reference, show refunded orders separately, and restart a bounded retry window; tests and browser checks passed. No purchase was attempted.
+- [x] External mobile packaging handoff saved in Files as elsewhere-mobile-handoff.md, including Capacitor's production hosted-URL warning and release gates.
+- [ ] App Store / Google Play release: waits on approved web publishing, externally validated packaging, developer accounts/signing, store purchase integration, native sign-in/device testing, account deletion and approved legal/support content. No native binary exists here.
 - [x] Editorial homepage, destination browsing, full stories, and about page.
 - [x] Owner-only Google/Lovable sign-in, draft editor, publishing, and photo/video uploads.
 - [x] Public navigation, search persistence, regional filters, mobile layout, and signed-out studio protection checked in the browser; publishing validation tests pass; privacy policies confirmed.

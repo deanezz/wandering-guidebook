@@ -26,9 +26,10 @@ export function nextOrderStatus(current: OrderStatus | null, event: 'completed' 
 }
 
 // What the confirmation page may say: a payment is confirmed only once its order is recorded as paid.
-export function confirmationState(order: { status: OrderStatus } | null): 'confirmed' | 'failed' | 'waiting' {
+export function confirmationState(order: { status: OrderStatus } | null): 'confirmed' | 'failed' | 'refunded' | 'waiting' {
   if (order?.status === 'paid') return 'confirmed';
   if (order?.status === 'failed' || order?.status === 'cancelled') return 'failed';
+  if (order?.status === 'refunded') return 'refunded';
   return 'waiting';
 }
 

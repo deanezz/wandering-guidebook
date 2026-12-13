@@ -31,6 +31,8 @@ use the editor.
 
 ## Travel journal architecture
 - Keep public pages as TanStack routes with the shared header and footer in the root layout, so every page is shareable.
+- Keep phone navigation in the root layout and safe-edge styles in src/styles.css, so existing routes remain shared with desktop.
+- Require a transaction reference on payment confirmation and bound each retry window; represent refunds separately, so unrelated or unconfirmed orders cannot look successful.
 - Keep colors, fonts, shadows and motion in semantic tokens in src/styles.css, so the design system stays consistent.
 - Store owner-written posts in Lovable Cloud travel_posts and enforce admin membership through protected user_roles and RLS, so private drafts cannot leak.
 - Assign the owner role only from verified email in the database lifecycle trigger, never from browser input, so publishing access cannot be self-granted.
