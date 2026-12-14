@@ -3,6 +3,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { postSchema, mediaSchema, ownsMedia } from './post-schema';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 import { filledSections, readPremium, sectionSource, GUIDE_SECTION_KEYS } from './guide-sections';
 
 // A post attached to a destination takes its place names from that destination, never from retyped text.
@@ -10,6 +12,14 @@ type PlaceRef = { name: string; country: { name: string; continent: string } | n
 function placeNames(place: unknown, post: { destination: string; country: string; region: string }) {
   const ref = (Array.isArray(place) ? place[0] : place) as PlaceRef | undefined;
   return ref ? { destination: ref.name, country: ref.country?.name ?? post.country, region: ref.country?.continent ?? post.region } : { destination: post.destination, country: post.country, region: post.region };
+}
+// A published guide needs its destination and country visible too, or readers could not reach its place.
+async function showPlace(supabase: SupabaseClient<Database>, destinationId: string) {
+  const place = await supabase.from('destinations').update({published:true}).eq('id',destinationId).select('country_id').maybeSingle();
+  if(place.error) throw new Error('The destination of this story could not be published.');
+  if(!place.data) return;
+  const country = await supabase.from('club_countries').update({published:true,updated_at:new Date().toISOString()}).eq('id',place.data.country_id).eq('published',false);
+  if(country.error) throw new Error('The country of this story could not be published.');
 }
 export const listPublished = createServerFn({method:'GET'}).handler(async () => {
   const { publicClient } = await import('./posts.server');
@@ -36,9 +46,9 @@ export const readPublished = createServerFn({method:'GET'}).inputValidator(z.obj
 export const listOwnPosts = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const role = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
   if(role.error || !role.data) return {allowed:false as const,posts:[]};
-  const {data,error} = await context.supabase.from('travel_posts').select('*').eq('owner_id',context.userId).order('created_at',{ascending:false}).limit(100);
+  const {data,error} = await context.supabase.from('travel_posts').select('*').eq('owner_id',context.userId).order('title').limit(300);
   if(error) throw new Error('Your drafts could not be loaded.');
-  const details = await context.supabase.from('travel_post_booking_details').select('post_id,sections').eq('owner_id',context.userId).limit(100);
+  const details = await context.supabase.from('travel_post_booking_details').select('post_id,sections').eq('owner_id',context.userId).limit(300);
   if(details.error) throw new Error('Your drafts could not be loaded.');
   const premium = new Map((details.data ?? []).map(d => [d.post_id,d.sections]));
   return {allowed:true as const,posts:(data ?? []).map(p => ({...p,media:mediaSchema.array().parse(p.media),premium:readPremium(premium.get(p.id))}))};
@@ -57,6 +67,7 @@ export const savePost = createServerFn({method:'POST'}).middleware([requireSupab
   const stored = Object.fromEntries(GUIDE_SECTION_KEYS.filter(key => sections.includes(key)).map(key => [key,{text:premium[key].text,source:sectionSource(key,premium[key].source)}]));
   const saved = sections.length ? await context.supabase.from('travel_post_booking_details').upsert({post_id:result.data.id,owner_id:context.userId,sections:stored,updated_at:new Date().toISOString()}) : await context.supabase.from('travel_post_booking_details').delete().eq('post_id',result.data.id);
   if(saved.error) throw new Error('Your Premium sections could not be saved. Please try again.');
+  if(data.status === 'published' && rest.destination_id) await showPlace(context.supabase,rest.destination_id);
   return result.data;
 });
 export const removePost = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async ({context,data}) => {
@@ -65,4 +76,13 @@ export const removePost = createServerFn({method:'POST'}).middleware([requireSup
   const {error} = await context.supabase.from('travel_posts').delete().eq('id',data.id).eq('owner_id',context.userId);
   if(error) throw new Error('This story could not be removed.');
   return {ok:true};
+});
+// Publish or unpublish one story straight from the list, without opening it.
+export const setPostStatus = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid(),status:z.enum(['draft','published'])})).handler(async ({context,data}) => {
+  const role = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
+  if(role.error || !role.data) throw new Error('Only the journal owner can publish.');
+  const result = await context.supabase.from('travel_posts').update({status:data.status,updated_at:new Date().toISOString()}).eq('id',data.id).eq('owner_id',context.userId).select('id,destination_id').single();
+  if(result.error) throw new Error('This story could not be updated. Please try again.');
+  if(data.status === 'published' && result.data.destination_id) await showPlace(context.supabase,result.data.destination_id);
+  return {id:result.data.id,status:data.status};
 });

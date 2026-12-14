@@ -622,3 +622,10 @@ a.plan-tile:hover { transform:translateY(-2px); }
 .status-pill.refunded, .status-pill.cancelled { background:var(--sand); }
 .status-legend { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
 @media(min-width:900px) { .checkout-grid { grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:28px; } .checkout-summary { position:sticky; top:96px; } .checkout-summary, .checkout-pay, .account-panel { padding:30px; } .checkout-head h1, .order-complete h1 { font-size:46px; } .account-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } .account-tabs { overflow:visible; flex-wrap:wrap; padding:4px 0 18px; margin:0 0 10px; } .order-list li { grid-template-columns:minmax(0,1fr) auto auto auto; } }
+/* Writing studio: find a story among many */
+.studio-find { display:grid; gap:10px; margin-bottom:14px; }
+.studio-find label { display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:999px; padding:0 14px; background:var(--card); color:var(--muted-foreground); }
+.studio-find input { flex:1; min-width:0; border:0; background:none; padding:11px 0; font-size:16px; color:var(--foreground); outline:none; }
+.studio-find label:focus-within { border-color:var(--primary); }
+.studio-find select { border:1px solid var(--border); border-radius:999px; padding:10px 14px; background:var(--card); font-size:14px; color:var(--foreground); }
+.draft-actions button:disabled { opacity:.5; }
