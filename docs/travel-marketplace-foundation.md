@@ -1,0 +1,161 @@
+# Wandering Guidebook: travel marketplace foundation
+
+Status: architecture preparation only. This document does not add booking functionality, change the database, or connect external suppliers. It defines the product and technical direction for the next implementation phase.
+
+## Product objective
+
+Build Wandering Guidebook into a multi-category travel marketplace: one customer experience for discovering, comparing, organising and booking accommodation, flights and ground transport, tours and activities, nightlife/events, restaurants and local experiences.
+
+The community, stories, destination guides and reviews are the discovery and trust layer. Booking and transaction services are the commercial engine.
+
+The product should minimise the need for customers to research across separate websites. Do not claim universal coverage: availability depends on supplier contracts, API access, geography and inventory.
+
+## Customer-facing product areas
+
+1. **Universal discovery** — search by destination, dates, party size, budget and category; filter and compare results.
+2. **Stays** — hotels, apartments, villas, hostels and resorts.
+3. **Transport** — flights, trains, buses, car hire and airport transfers.
+4. **Things to do** — tours, attractions, excursions, tickets and experiences.
+5. **Events and nightlife** — clubs, parties, festivals, concerts and event tickets.
+6. **Food and reservations** — restaurants and dining experiences where a supported reservation provider is available.
+7. **Trip workspace** — saved options, itinerary, booking references, dates and supplier links/status.
+8. **Community and trust** — stories, destination advice, reviews and contributor profiles.
+9. **Membership** — existing Premium guides and benefits remain a separate entitlement.
+
+## Non-negotiable product principles
+
+- One Wandering Guidebook account and a coherent trip dashboard.
+- Clearly identify the actual supplier and who fulfils each booking.
+- Show live availability/prices only when returned by a supplier in the current search; label estimates and cached information clearly.
+- Never fabricate inventory, prices, discounts, ratings, review counts, event listings or booking confirmations.
+- Do not say a booking is confirmed until the supplier confirms it.
+- Preserve supplier cancellation, refund, payment and customer-support terms; show them before checkout.
+- Do not store or process raw card details. Use approved supplier checkout or a compliant payment provider/tokenised flow.
+- Do not scrape supplier sites or bypass access restrictions. Use approved APIs, affiliate feeds, deep links or direct contracts.
+- Keep secrets and supplier credentials in Lovable-managed Secrets/server-side configuration, never in browser code or Git.
+- Keep existing memberships, Premium guide content, Paddle/webhook logic and role protections isolated from marketplace transactions.
+
+## Integration architecture
+
+Create a provider-neutral server-side integration layer. Each provider adapter should map its supplier-specific request/response into a common internal model.
+
+Suggested modules (names are proposals, not existing files):
+- `src/lib/marketplace/types.ts` — common types for search, offer, availability, supplier, booking, cancellation and status.
+- `src/lib/marketplace/providers/<provider>.server.ts` — server-only supplier adapters.
+- `src/lib/marketplace/search.server.ts` — fan-out search, timeouts, partial failures and result normalisation.
+- `src/lib/marketplace/bookings.server.ts` — booking initiation, supplier confirmation, cancellation and reconciliation.
+- `src/lib/marketplace/itinerary.server.ts` — trip records and booking references.
+- `src/lib/marketplace/policies.ts` — source labels, freshness, booking state and supplier attribution.
+
+Do not create empty mock adapters that appear to provide live inventory. A provider is enabled only after credentials, partner approval, legal terms, test environment and end-to-end verification are complete.
+
+### Common offer model
+
+Each offer should carry, at minimum:
+- provider and supplier identifiers;
+- category and product identifiers;
+- title, description and location;
+- dates, party/guest constraints and availability timestamp;
+- total price, currency, taxes/fees inclusion and price type;
+- cancellation/refund terms where supplied;
+- rating and review source, only where the supplier provides them;
+- checkout mode: native supplier checkout, approved hosted checkout, or outbound affiliate link;
+- deep link / booking token stored securely as appropriate;
+- last checked timestamp and explicit live/estimate status.
+
+### Booking lifecycle
+
+Use an explicit state machine such as:
+- `search_result`
+- `selection_pending`
+- `price_recheck_required`
+- `checkout_started`
+- `supplier_pending`
+- `confirmed`
+- `failed`
+- `cancel_requested`
+- `cancelled`
+- `refund_pending`
+- `refunded`
+
+A browser redirect or payment authorisation is not proof of supplier confirmation. Persist supplier reference, idempotency key, timestamps and status events. Reconcile uncertain states with the supplier before telling the customer the booking succeeded. Keep booking transaction records separate from Premium membership/subscription records.
+
+## Supplier strategy and order of work
+
+Supplier access and commercial approval are prerequisites; API documentation alone does not grant production access.
+
+1. **Accommodation pilot:** evaluate approved accommodation partners (for example, Booking.com Demand API or Expedia Rapid) and select one based on eligibility, geographic coverage, commercial terms, inventory quality, checkout model and support.
+2. **Activities pilot:** evaluate Viator and GetYourGuide partner/API programmes. Choose one first; add the second only when the initial flow works reliably.
+3. **Nightlife/events:** identify ticketing and venue partners by target market. Coverage is fragmented; use direct organiser relationships where no suitable API exists.
+4. **Restaurant reservations:** integrate a reservation partner only where it supports the intended markets and booking lifecycle.
+5. **Flights and ground transport:** assess flight and transport suppliers separately. This category has more complex ticketing, servicing, schedule changes and refund obligations; do not promise full in-app booking until operational support is designed.
+6. **Expansion:** add providers through the adapter interface, not one-off UI-specific implementations.
+
+Initial launch should focus on one or two categories and a limited set of destinations. A reliable narrow marketplace is preferable to a broad interface full of unavailable or unbookable listings.
+
+## Data and security design for Lovable
+
+Database changes must be generated and applied through Lovable, in accordance with `AGENTS.md`. Do not hand-edit `drizzle/`, migrations or generated Supabase types.
+
+Before implementation, ask Lovable to propose a schema with separate concepts for:
+- provider configuration/status (no secret values in readable tables);
+- normalised offers/search snapshots with expiry/freshness;
+- customer trips and itinerary items;
+- booking attempts and confirmed supplier bookings;
+- supplier status events / webhook receipts;
+- cancellation and refund records;
+- optional saved/favourite offers.
+
+Enforce RLS so customers can read only their own trips, booking records and saved items. Supplier credentials and privileged booking operations must remain server-side. Validate all supplier webhooks, signatures and idempotency. Add rate limits, audit trails, data retention rules and deletion/export handling. Never let a user-supplied price, booking status, supplier reference or membership flag become authoritative.
+
+## Rollout gates
+
+### Gate 0 — product and commercial readiness
+- Confirm first launch destinations and categories.
+- Apply for partner programmes and obtain written access/terms.
+- Confirm legal entity, contracting party, tax/VAT treatment, consumer disclosures and customer-support responsibility.
+- Decide whether Wandering Guidebook is an affiliate/referral surface, an agent/intermediary, or merchant of record for each supplier flow.
+
+### Gate 1 — read-only discovery
+- Search one approved supplier.
+- Display genuine results with supplier attribution, price currency, freshness and terms.
+- Handle no results, provider outage, partial failure and expired offers.
+- No booking claims or fabricated demo inventory.
+
+### Gate 2 — booking handoff / affiliate
+- Add tracked outbound links or supplier-hosted checkout.
+- Track click and confirmed commission events where the partner permits it.
+- Clearly tell the user when they are leaving Wandering Guidebook.
+- Store an itinerary reference only when supported; do not mark it confirmed without evidence.
+
+### Gate 3 — deeper booking integration
+- Implement supplier booking API only after production approval.
+- Recheck price and availability before booking.
+- Implement idempotency, supplier confirmation, cancellations, refunds, webhook verification and support escalation.
+- Complete end-to-end sandbox and production tests.
+
+### Gate 4 — multi-category marketplace
+- Add second and subsequent providers/categories.
+- Unified trip dashboard and notifications.
+- Cross-category discovery and itinerary planning.
+- Operational monitoring, supplier reconciliation and customer support playbooks.
+
+## Acceptance criteria
+
+- A search result always identifies its source, currency, freshness and booking route.
+- An unavailable provider cannot make the whole search fail; partial results are handled safely.
+- Expired offers are rechecked before checkout.
+- No booking is labelled confirmed without supplier confirmation.
+- Duplicate requests do not create duplicate bookings.
+- A customer cannot access another customer's trips or bookings.
+- Supplier credentials never reach the client bundle or logs.
+- Refunds, cancellations and failed/uncertain bookings have explicit states.
+- Existing Premium membership, private guide content, admin roles and payment webhooks continue to pass regression tests.
+- All user-facing category claims match actual enabled supplier coverage.
+
+## Immediate next steps
+
+1. Have Lovable read this document and propose the first marketplace implementation without touching existing Premium or payment protections.
+2. Select the first launch destination(s) and first two categories based on the existing audience and partner eligibility.
+3. Apply for supplier access and obtain sandbox credentials.
+4. Implement read-only search for the first approved supplier, then verify the full booking lifecycle before expanding.
