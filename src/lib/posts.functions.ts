@@ -24,7 +24,7 @@ async function showPlace(supabase: SupabaseClient<Database>, destinationId: stri
 export const listPublished = createServerFn({method:'GET'}).handler(async () => {
   const { publicClient } = await import('./posts.server');
   const client = publicClient();
-  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination_id,destination,country,region,category,excerpt,cover_path,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('status','published').order('created_at',{ascending:false}).limit(48);
+  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination_id,destination,country,region,category,excerpt,cover_path,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('status','published').order('created_at',{ascending:false}).limit(120);
   if(error) throw new Error('Your travel journal could not be loaded. Please try again.');
   const paths = (data ?? []).map(p => p.cover_path).filter(Boolean);
   const signed = paths.length ? await client.storage.from('travel-media').createSignedUrls(paths,MEDIA_LINK_SECONDS) : null;
