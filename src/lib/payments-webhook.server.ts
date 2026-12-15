@@ -20,7 +20,7 @@ async function recordOrder(d: PaymentData, env: PaddleEnv, event: 'completed' | 
   let userId = userIdOf(d.customData);
   if (!userId && d.subscriptionId) userId = (await supabaseAdmin.from('subscriptions').select('user_id').eq('paddle_subscription_id', d.subscriptionId).eq('environment', env).maybeSingle()).data?.user_id ?? null;
   if (!userId) { console.warn('Membership payment without reader id', d.id); return null; }
-  const existing = await supabaseAdmin.from('orders').select('status').eq('paddle_transaction_id', d.id).maybeSingle();
+  const existing = await supabaseAdmin.from('orders').select('status').eq('paddle_transaction_id', d.id).eq('environment', env).maybeSingle();
   if (existing.error) throw new Error(`Reading order failed: ${existing.error.message}`);
   const status = nextOrderStatus(existing.data ? readOrderStatus(existing.data.status) : null, event);
   const totals = d.details?.totals;
