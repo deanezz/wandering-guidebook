@@ -2,6 +2,47 @@
 
 Status: architecture preparation only. This document does not add booking functionality, change the database, or connect external suppliers. It defines the product and technical direction for the next implementation phase.
 
+## Commercial and growth strategy
+
+Wandering Guidebook should launch as a **freemium travel platform** and grow into a broad, trusted travel marketplace.
+
+### Free access as the growth engine
+
+The free experience should be useful on its own and make it easy for travellers to discover the product:
+- browse public destination guides, community stories and recommendations;
+- explore available travel categories and supplier options;
+- use a useful baseline of trip-planning and itinerary tools;
+- save or organise a limited set of trip ideas where supported by the existing account system.
+
+Do not put basic discovery behind a paywall. Free users should be able to understand the platform's value before being asked to subscribe.
+
+### Early-adopter membership
+
+Offer an optional paid membership from the beginning, with a clearly described introductory price and benefits that exist at launch. Potential benefits include:
+- full access to designated Premium guides and curated destination collections;
+- enhanced trip-planning and organisation features;
+- member-only travel research, alerts or offers only when genuinely available;
+- additional convenience features as they are built and tested.
+
+Keep the existing Premium guide entitlement and payment implementation intact. Do not promise benefits that are not implemented. Early-adopter pricing should have explicit terms. Where commercially and technically practical, honour the founding members' agreed rate for as long as their membership remains eligible, while future cohorts can be offered higher prices as the product and value expand. Any price changes must be transparent, communicated in advance and comply with applicable consumer and subscription laws. Never silently change an existing member's price.
+
+### Expansion and monetisation
+
+Grow the paid proposition in stages:
+1. Launch with a useful free tier and a simple, affordable founding-member offer.
+2. Learn which benefits drive activation, retention and willingness to pay.
+3. Improve the product before raising the price for new subscribers.
+4. Introduce higher membership tiers only when they provide distinct, deliverable value.
+5. Earn marketplace revenue through clearly disclosed affiliate commissions, referral fees or approved booking commissions as supplier contracts permit.
+
+Membership revenue and transaction revenue are separate business models. A subscription must not be represented as including travel bookings, discounts or priority inventory unless the relevant supplier agreements actually provide them.
+
+### The long-term ambition: an Amazon-like travel marketplace
+
+The long-term goal is one place to discover, compare, organise and book a broad range of travel products worldwide: stays, flights, trains, buses, car hire, transfers, tours, attractions, events, nightlife, restaurants and local experiences.
+
+"Worldwide" is a direction, not a launch claim. Coverage will expand country by country and category by category according to supplier availability, partner approval, local regulations, customer support capability and operational reliability. The platform should make supplier choice and fulfilment transparent rather than imply that Wandering Guidebook itself operates every service.
+
 ## Product objective
 
 Build Wandering Guidebook into a multi-category travel marketplace: one customer experience for discovering, comparing, organising and booking accommodation, flights and ground transport, tours and activities, nightlife/events, restaurants and local experiences.
@@ -34,6 +75,8 @@ The product should minimise the need for customers to research across separate w
 - Do not scrape supplier sites or bypass access restrictions. Use approved APIs, affiliate feeds, deep links or direct contracts.
 - Keep secrets and supplier credentials in Lovable-managed Secrets/server-side configuration, never in browser code or Git.
 - Keep existing memberships, Premium guide content, Paddle/webhook logic and role protections isolated from marketplace transactions.
+- Keep free access useful; paid membership must unlock clearly defined, implemented benefits.
+- Make introductory pricing, renewal terms and future price changes transparent. Never silently reprice an existing subscription.
 
 ## Integration architecture
 
@@ -112,33 +155,41 @@ Enforce RLS so customers can read only their own trips, booking records and save
 
 ### Gate 0 — product and commercial readiness
 - Confirm first launch destinations and categories.
+- Define the free tier and the exact founding-member benefits and renewal terms.
 - Apply for partner programmes and obtain written access/terms.
 - Confirm legal entity, contracting party, tax/VAT treatment, consumer disclosures and customer-support responsibility.
 - Decide whether Wandering Guidebook is an affiliate/referral surface, an agent/intermediary, or merchant of record for each supplier flow.
 
-### Gate 1 — read-only discovery
+### Gate 1 — useful free product and founding membership
+- Make free discovery and baseline planning useful without a subscription.
+- Present a founding-member offer with accurate benefits, price, renewal and cancellation terms.
+- Keep existing Premium access and payment flows working; do not create a parallel subscription system without a deliberate migration plan.
+- Measure activation, conversion, retention and member benefit usage.
+
+### Gate 2 — read-only supplier discovery
 - Search one approved supplier.
 - Display genuine results with supplier attribution, price currency, freshness and terms.
 - Handle no results, provider outage, partial failure and expired offers.
 - No booking claims or fabricated demo inventory.
 
-### Gate 2 — booking handoff / affiliate
+### Gate 3 — booking handoff / affiliate
 - Add tracked outbound links or supplier-hosted checkout.
 - Track click and confirmed commission events where the partner permits it.
 - Clearly tell the user when they are leaving Wandering Guidebook.
 - Store an itinerary reference only when supported; do not mark it confirmed without evidence.
 
-### Gate 3 — deeper booking integration
+### Gate 4 — deeper booking integration
 - Implement supplier booking API only after production approval.
 - Recheck price and availability before booking.
 - Implement idempotency, supplier confirmation, cancellations, refunds, webhook verification and support escalation.
 - Complete end-to-end sandbox and production tests.
 
-### Gate 4 — multi-category marketplace
+### Gate 5 — multi-category marketplace
 - Add second and subsequent providers/categories.
 - Unified trip dashboard and notifications.
 - Cross-category discovery and itinerary planning.
 - Operational monitoring, supplier reconciliation and customer support playbooks.
+- Expand destination coverage only as supplier and operational readiness permit.
 
 ## Acceptance criteria
 
@@ -150,12 +201,15 @@ Enforce RLS so customers can read only their own trips, booking records and save
 - A customer cannot access another customer's trips or bookings.
 - Supplier credentials never reach the client bundle or logs.
 - Refunds, cancellations and failed/uncertain bookings have explicit states.
+- Free users can use meaningful discovery features without subscribing.
+- Paid benefits, introductory prices and renewal terms are accurately represented.
 - Existing Premium membership, private guide content, admin roles and payment webhooks continue to pass regression tests.
 - All user-facing category claims match actual enabled supplier coverage.
 
 ## Immediate next steps
 
-1. Have Lovable read this document and propose the first marketplace implementation without touching existing Premium or payment protections.
-2. Select the first launch destination(s) and first two categories based on the existing audience and partner eligibility.
-3. Apply for supplier access and obtain sandbox credentials.
-4. Implement read-only search for the first approved supplier, then verify the full booking lifecycle before expanding.
+1. Implement and test the free discovery and trip-planning experience.
+2. Define the exact founding-member subscription benefits and pricing before wiring up a paywall.
+3. Select the first launch destination(s) and first two categories based on the existing audience and partner eligibility.
+4. Apply for supplier access and obtain sandbox credentials.
+5. Implement read-only search for the first approved supplier, then verify the full booking lifecycle before expanding.
