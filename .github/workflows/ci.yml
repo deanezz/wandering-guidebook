@@ -1,0 +1,35 @@
+name: CI
+
+"on":
+  push:
+    branches:
+      - main
+      - "quality/security-review"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Run lint on reviewed payment files
+        run: npx eslint src/lib/paddle-env.ts src/lib/payments-webhook.server.ts src/test/paddle-env.test.ts --rule "prettier/prettier: off"
+      - name: Run tests
+        run: npm test
+      - name: Build production app
+        run: npm run build
+
+# Trigger a clean diagnostic run.
