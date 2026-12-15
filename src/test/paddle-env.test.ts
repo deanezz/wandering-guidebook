@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolvePaddleEnvironment } from '@/lib/paddle-env';
 
+// Regression coverage for fail-closed Paddle environment selection.
 describe('Paddle environment selection', () => {
   it('selects sandbox only for a test client token', () => {
     expect(resolvePaddleEnvironment('test_abc123')).toBe('sandbox');
