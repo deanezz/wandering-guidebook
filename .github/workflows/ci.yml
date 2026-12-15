@@ -31,3 +31,5 @@ jobs:
         run: npm test
       - name: Build production app
         run: npm run build
+
+# Trigger a clean diagnostic run.
