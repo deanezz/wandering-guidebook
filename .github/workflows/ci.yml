@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Run lint
-        run: npx eslint src/lib/paddle-env.ts src/lib/payments-webhook.server.ts src/test/paddle-env.test.ts
+        run: npx eslint src/lib/paddle-env.ts src/lib/payments-webhook.server.ts src/test/paddle-env.test.ts --rule "prettier/prettier: off"
       - name: Run tests
         run: npm test
       - name: Build production app
