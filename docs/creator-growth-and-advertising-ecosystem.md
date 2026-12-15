@@ -1,218 +1,263 @@
-# Wandering Guidebook: creator growth and advertising ecosystem
+# Wandering Guidebook: influencer-led reviews and worldwide growth
 
-## Strategic objective
+## Core business vision
 
-Build distribution into the product itself. Creators, travel influencers, publishers, tourism organisations, local businesses and brands should be able to introduce travellers to useful content and services, while Wandering Guidebook earns revenue through transparent commercial relationships.
+Wandering Guidebook is intended to become a real, global travel discovery and commerce company—not a guidebook business.
 
-This should not become a feed full of undisclosed promotions. Creator content must remain useful, authentic, labelled and subject to quality standards.
+Guides and editorial content can help attract the first users, but they are an initial acquisition tool, not the core product or long-term identity.
 
-## 1. Creator and influencer network
+The enduring product is a travel platform where people discover, assess and book travel services, with trusted reviews and recommendations from recognised travel creators and influencers, supported by a broad marketplace and a worldwide brand.
 
-### Creator profiles
-Allow approved creators to have a public profile containing:
-- biography, languages and destinations covered;
-- travel interests and specialist categories;
-- published guides, itineraries, stories and videos;
-- clearly disclosed commercial partnerships;
-- links to their public social channels;
-- audience and performance information only where lawfully supplied or authorised.
+The platform should bring together:
+- travel suppliers and bookable inventory;
+- independent travel creators and influencer reviewers;
+- traveller reviews and community feedback;
+- paid brand campaigns and tourism partnerships;
+- a unified trip-planning and booking experience.
 
-### Shoppable creator itineraries
-Creators should be able to publish a complete trip or destination collection:
-- stays, transport, restaurants, experiences and events;
-- maps and day-by-day itineraries;
-- estimated budgets with dates, currency and source labels;
-- bookable offers only when connected to a real provider;
-- a clear distinction between personal recommendations, gifted experiences, sponsored placements and affiliate links.
+Influencers should help people decide what is worth visiting, where to stay, what to do and which experiences deserve their money. Their content should be attached to actual hotels, restaurants, destinations, events, attractions, tours and services—not limited to writing destination guides.
 
-A traveller should be able to save a creator's itinerary, adapt it to their own dates and budget, and book supported elements through the marketplace or supplier.
+## 1. Influencer reviews as a core product
 
-### Creator monetisation
-Potential revenue models:
-- affiliate commission on eligible completed bookings;
-- tracked referrals to paid memberships;
-- fixed-fee sponsored guides or campaigns;
-- revenue share on creator-owned digital travel products where permitted;
-- performance bonuses for quality and customer satisfaction, not just clicks.
+### Review formats
+Approved creators should be able to publish:
+- hotel and accommodation reviews;
+- restaurant and nightlife reviews;
+- airline, rail and transport experiences;
+- tours, attractions and activities;
+- festivals, events and destination experiences;
+- comparisons and themed recommendations.
 
-Use written creator agreements defining commission basis, attribution window, payment threshold, returns/cancellations, disclosure duties, content rights, brand safety and termination. Do not promise earnings or commissions until commercial terms are agreed.
+Reviews should support video, photos, written commentary, ratings and structured criteria relevant to the category. Users should be able to find creator reviews on the relevant business, destination or product page.
 
-### Creator verification and quality
-- verify identity and channel ownership before granting commercial access;
-- label verified identity separately from editorial quality or booking verification;
-- moderate content, reviews and claims;
-- detect copied content, fake engagement, undisclosed ads and referral abuse;
-- provide reporting and appeals;
-- prohibit fabricated experiences, fake reviews and purchased ratings.
+### Trust and disclosure model
+Creator influence must not be confused with independent customer verification. Each review should clearly disclose:
+- whether the creator personally experienced the service;
+- when the experience took place;
+- whether the creator paid, received a complimentary service or was sponsored;
+- whether the creator earns a commission from a resulting booking;
+- who supplied any booking or verification evidence.
 
-## 2. Advertising and brand partnerships
+Keep distinct labels for:
+- **Creator experienced** — the creator declares first-hand use, with supporting evidence where available;
+- **Booking verified** — the platform or supplier has evidence of a qualifying booking;
+- **Sponsored** — the creator or platform received payment or another material benefit;
+- **Affiliate** — the creator may earn commission from a qualifying referral;
+- **Community review** — submitted by a traveller, with verification status stated separately.
 
-### Native sponsored placements
-Support clearly labelled placements in relevant contexts:
-- destination and category pages;
-- search results, separated from organic results;
-- creator itineraries and guides;
-- trip planning suggestions;
-- newsletters and destination campaigns.
+Do not sell positive ratings, suppress honest negative opinions, or allow a business to buy a better score. Commercial partners can pay for clearly labelled advertising, not for a favourable review. Establish moderation, conflict-of-interest, correction and appeal processes.
 
-Every paid placement must be recognisable as advertising (for example, "Sponsored" or "Advertisement") and identify the advertiser where appropriate. Payment must never silently change organic ranking or editorial recommendations.
+### Creator profiles and authority
+Creator profiles should show:
+- identity and channel ownership verification;
+- languages and areas of travel expertise;
+- social channel links and audience information where authorised;
+- review history and category specialisms;
+- first-hand experience and booking verification labels;
+- disclosed partnerships and affiliate relationships;
+- transparent community feedback on review helpfulness.
 
-### Advertiser categories
-Potential advertisers and partners include:
-- airlines, accommodation groups and transport operators;
+Do not rank creators solely by follower count. Build reputation around quality, useful expertise, accuracy, consistency, audience trust and disclosure compliance.
+
+## 2. Influencer network and commercial programme
+
+Recruit travel creators across regions, languages, budgets and specialist interests—not only luxury or high-follower accounts.
+
+Potential programme:
+- creator application and identity/channel verification;
+- editorial standards and review guidelines;
+- creator profile and publishing tools;
+- trackable referral links and campaign codes;
+- commission on eligible confirmed transactions;
+- paid campaign opportunities with clear contracts;
+- analytics and payout statements;
+- creator support and dispute resolution.
+
+Compensation can include affiliate commission, fixed campaign fees, sponsored experiences or other written commercial arrangements. Compensation must never depend on giving a positive rating. Creators retain the right to publish an honest assessment, subject to factual standards and applicable law.
+
+## 3. Worldwide promotion and brand building
+
+The objective is to establish Wandering Guidebook as a recognised travel brand across major source markets, not simply to run occasional influencer posts.
+
+### Market-by-market creator strategy
+Build a network of local creators and travel experts in priority markets. Local creators provide language, cultural context, regional knowledge and access to relevant audiences.
+
+Launch with a manageable group of countries and languages, learn what works, then expand. Worldwide reach is a staged business objective requiring localisation, support and supplier coverage—not a claim that every destination is already served.
+
+### Global campaign formats
+- coordinated creator launches across multiple countries;
+- destination and seasonal campaigns;
+- hotel, airline, tourism board and attraction partnerships;
+- creator review series and comparison videos;
+- short-form social campaigns that link to relevant platform pages;
+- travel events, press coverage and public relations;
+- referral campaigns and user-generated travel stories.
+
+### Owned global distribution
+Build direct relationships with users through opt-in email, saved trips, app notifications and useful repeat services. Do not rely entirely on Instagram, TikTok, YouTube, search algorithms or paid advertising.
+
+### Localisation
+Plan for local languages, currencies, time zones, destination terminology, consumer disclosures, local customer support and payment methods. Translate and culturally adapt content; do not rely on literal machine translation for legal or safety-critical information.
+
+## 4. Advertising and brand partnerships
+
+Create a commercial advertising business alongside marketplace commissions.
+
+Potential advertisers:
+- airlines, accommodation brands and transport operators;
+- tourism boards and destination marketing organisations;
 - eSIM and connectivity providers;
-- luggage, travel accessories and travel technology brands;
-- travel insurance providers;
-- attractions, events, tourism boards and destination marketing organisations;
+- luggage and travel technology brands;
+- attractions, festivals, event organisers and venues;
 - restaurants and local experiences;
-- travel finance and payment providers, subject to legal and compliance review.
+- insurance providers, subject to regulatory review.
 
-### Campaign formats
-- sponsored destination collections;
-- creator-led campaigns;
-- newsletter sponsorship;
-- contextual display/native placements;
-- seasonal and event campaigns;
-- sponsored offers with clear eligibility and expiry.
+Formats:
+- clearly labelled sponsored placements on category, destination and supplier pages;
+- sponsored creator campaigns and review content with prominent disclosure;
+- newsletter and seasonal campaign sponsorship;
+- sponsored offers with eligibility and expiry;
+- brand partnerships and destination campaigns.
 
-Ads should be relevant and restrained. Do not interrupt checkout, obscure safety information or disguise ads as independent reviews.
+Advertising must be recognisable and separate from organic rankings. Payment must not silently improve ratings, reviews or search position. Advertisers must not access identifiable customer travel histories.
 
-## 3. Affiliate and referral infrastructure
+## 5. Marketplace and booking revenue
 
-Create a provider-neutral commercial attribution layer, separate from booking confirmation and payment processing.
+The review and creator ecosystem should connect to real services users can book:
+- accommodation;
+- flights and ground transport;
+- tours and activities;
+- restaurants and reservations;
+- nightlife, events and tickets;
+- connectivity, transfers, insurance and other travel extras where supported.
 
-Track, where consent and partner terms permit:
-- campaign and creator identifiers;
-- click/referral identifiers;
-- eligible conversion events returned by the partner;
-- commission status (pending, approved, reversed, paid);
-- attribution source and window;
-- currency, amount and reconciliation timestamps.
+A review can link to a supplier offer only when a genuine booking route exists. Identify the supplier and show current price, availability, terms and booking route from approved sources. Never imply that a review guarantees availability or that a booking is confirmed before the supplier confirms it.
 
-Rules:
-- never treat a click as a booking or commission;
-- do not mark commissions earned until the partner confirms the qualifying event;
-- account for cancellations, refunds, duplicate events and chargebacks;
-- support idempotent event ingestion and reconciliation;
-- disclose affiliate relationships near the relevant links or recommendations;
-- respect consent choices, privacy laws, platform policies and partner terms.
+Potential revenue:
+- supplier commissions and affiliate revenue;
+- booking or referral fees under partner contracts;
+- creator referral commissions;
+- sponsored campaigns and advertising;
+- optional paid membership for platform benefits;
+- approved business services for suppliers and partners.
 
-## 4. Creator and advertiser portal
+Keep subscription revenue, booking commissions, creator payouts and advertising revenue separately accounted for.
 
-A future portal can provide:
-- onboarding and verification;
-- campaign briefs and applications;
-- content submission and approval;
-- trackable links and campaign codes;
-- performance reporting;
-- commission and invoice statements;
-- payment status;
-- advertiser campaign setup, budgets, dates and creative approvals.
+## 6. Creator, advertiser and supplier portal
 
-Keep advertiser and creator permissions separate. Advertisers must not gain access to customer personal data. Provide aggregate reporting with minimum audience thresholds and privacy protections.
+A future partner portal should support:
+- creator applications, verification and profiles;
+- review submission and disclosure declarations;
+- content moderation and approval;
+- business/supplier claim and verification;
+- campaign briefs, applications and creative approvals;
+- referral links, conversion reporting and commission statements;
+- advertiser budgets, placements and campaign results;
+- payout status, invoices and disputes.
 
-## 5. Growth loops
+Supplier listing verification, creator identity verification and review verification are different processes and must have separate labels.
 
-### Traveller-to-creator loop
-Travellers save and share useful itineraries; creators gain followers and eligible referrals; new travellers discover the platform through trusted recommendations.
+## 7. Attribution, commission and analytics
 
-### Creator-to-marketplace loop
-Creators publish complete destination experiences; supported suppliers fulfil bookings; creators can earn disclosed commissions; useful content improves marketplace discovery.
+Where consent and partner terms permit, track:
+- creator and campaign identifiers;
+- referrals and clicks;
+- partner-confirmed qualifying conversions;
+- cancellations, refunds and commission reversals;
+- attribution window and source;
+- creator earnings, advertiser spend and net revenue.
 
-### Local-business loop
-Approved local businesses sponsor relevant destination content or provide bookable offers. Local partners gain visibility without being allowed to manipulate reviews or claim false availability.
+A click is not a booking. A booking is not necessarily a commission until the partner confirms eligibility. Reconcile partner reports and make the calculation transparent to creators.
 
-### Membership loop
-Free travellers discover the value of saved itineraries, planning tools and creator collections. Paid membership should unlock platform benefits, not hide basic discovery. Creator membership referrals must use transparent attribution and pricing.
+Measure:
+- active creators and verified review volume;
+- useful review engagement and review-to-booking conversion;
+- creator-attributed activated travellers;
+- cost per activated traveller by market;
+- supplier conversion and net commission;
+- campaign reach, incrementality and advertiser renewal;
+- membership conversion and retention;
+- customer trust, complaints, review disputes and refund rates.
 
-## 6. Acquisition channels
+## 8. Growth loops
 
-Use a balanced mix rather than depending on one social network:
-- creator partnerships and affiliate referrals;
-- SEO destination guides and useful travel tools;
-- short-form video and social content;
-- email newsletters and opt-in trip reminders;
-- referral programmes for travellers;
-- tourism board and local business partnerships;
-- paid search and social advertising;
-- PR, travel communities and relevant events.
+### Influencer-to-traveller
+A creator shares a review or experience; the audience discovers the relevant platform page, compares options and saves or books a service.
 
-Build owned distribution (email consent, direct traffic, saved trips and community) so the business is not entirely dependent on social algorithms or paid advertising.
+### Traveller-to-community
+Travellers add their own experiences and feedback, helping future customers assess a supplier beyond influencer content.
 
-## 7. Measurement
+### Supplier-to-creator
+Approved suppliers offer access to experiences or campaigns under clear contracts. Creators disclose material benefits and retain editorial independence.
 
-Measure acquisition quality and long-term value:
-- creator-attributed registrations and activated travellers;
-- cost per activated traveller and paid member;
-- itinerary saves, shares and return visits;
-- qualified clicks and confirmed supplier conversions;
-- net commission after cancellations/refunds;
-- creator earnings and payout accuracy;
-- advertiser renewal and campaign incrementality;
-- membership conversion and retention by acquisition cohort;
-- customer satisfaction, complaints and refund rates.
+### Marketplace-to-brand
+More useful supplier coverage makes creator content more actionable; stronger content attracts more travellers and suppliers; increased reach creates more value for advertisers.
 
-Do not optimise only for impressions, clicks or raw registrations. Reward relevant, trustworthy traffic and completed customer value.
+## 9. Compliance, privacy and integrity
 
-## 8. Compliance, privacy and brand safety
-
-Before launch, review applicable rules in each target market for advertising disclosures, influencer marketing, affiliate marketing, consumer protection, privacy/cookies, email marketing, competition, tax and creator payouts.
+Before launch, review applicable rules in each target market for influencer marketing, endorsements, advertising, affiliate links, consumer protection, privacy, cookies, email marketing, competition, tax and creator payouts.
 
 Minimum safeguards:
-- prominent and understandable sponsored/affiliate labels;
-- consent management for non-essential tracking;
-- data minimisation, retention limits and access controls;
+- clear sponsored and affiliate disclosures at the point of content;
+- no paid positive ratings or hidden editorial influence;
+- documented evidence standards for verified reviews;
+- moderation, correction, reporting and appeal processes;
+- creator content rights and licensed media;
+- consent management and data minimisation;
 - no sale of identifiable traveller data to advertisers;
 - no targeting based on sensitive personal data;
-- clear rules for minors and family travel content;
-- creator rights, music/image licences and takedown processes;
-- advertiser and supplier due diligence;
-- fraud detection, moderation and appeals;
-- documented payout, tax and invoice processes.
+- advertiser, creator and supplier due diligence;
+- fraud detection and payout controls;
+- appropriate rules for minors and family travel content.
 
-## 9. Rollout
+## 10. Rollout
 
-### Stage 1 — organic creator distribution
-- publish creator profiles and curated creator itineraries using existing content capabilities where safe;
-- use trackable outbound links only when approved by partners;
-- label sponsored and affiliate content manually and consistently;
-- recruit a small group of relevant creators in initial destination markets.
+### Stage 1 — establish the platform and initial creator cohort
+- useful free discovery and existing travel categories;
+- recruit a small, credible group of creators in initial markets;
+- publish clearly disclosed reviews linked to relevant destination or supplier pages;
+- measure engagement, trust and referral quality.
 
-### Stage 2 — creator affiliate programme
-- add attribution events, creator dashboard and commission ledger;
-- reconcile conversions with partners;
-- add payout operations only after legal, tax and payment processes are ready.
+### Stage 2 — verified reviews and creator referrals
+- add structured creator review types and verification labels;
+- implement attribution for approved partner links;
+- build creator reporting and commission reconciliation;
+- begin direct relationships with tourism and travel brands.
 
-### Stage 3 — sponsored campaigns
-- introduce labelled sponsored destination pages and native placements;
-- launch advertiser campaign management and aggregate reporting;
-- protect organic ranking and editorial independence.
+### Stage 3 — advertising and commercial campaigns
+- add labelled sponsored placements;
+- launch creator-brand campaign management;
+- build advertiser reporting and invoicing processes;
+- keep editorial ratings and organic search independent.
 
-### Stage 4 — open creator and advertiser ecosystem
-- self-service onboarding with verification and moderation;
-- campaign marketplace and creator-brand matching;
-- scalable payout, fraud, analytics and compliance operations.
+### Stage 4 — global creator and supplier network
+- local creator recruitment and localisation in additional markets;
+- scalable partner portal, verification, moderation and payouts;
+- expand supplier coverage and booking categories market by market;
+- invest in global brand campaigns, PR and direct audience growth.
 
-## 10. Technical boundaries
+## 11. Technical boundaries
 
 Suggested future modules (proposals, not existing code):
-- `src/lib/creators/` — creator profiles, content permissions and verification;
+- `src/lib/creators/` — creator profiles, identity and channel verification;
+- `src/lib/reviews/` — structured reviews, evidence and disclosure metadata;
 - `src/lib/attribution/` — referral identifiers, attribution and conversion events;
 - `src/lib/commissions/` — commission ledger and reconciliation;
-- `src/lib/advertising/` — campaign, placement and disclosure models;
+- `src/lib/advertising/` — campaigns, placements and disclosure models;
 - server-side webhook handlers for approved partner conversion events.
 
 Keep these separate from Premium membership entitlements and booking records. Do not create a second subscription system. Do not expose advertiser access to customer-level trip histories. Database changes must go through Lovable; do not hand-edit migrations or generated database types.
 
 ## Acceptance criteria
 
-- Paid placements are always visibly labelled and separated from organic ranking.
-- Affiliate relationships are disclosed at the point of recommendation.
-- Creator identity/channel ownership is verified before payouts.
+- Creator reviews are attached to relevant destinations, businesses or bookable products.
+- First-hand experience, booking verification, sponsorship and affiliate status are clearly distinguished.
+- Creators cannot buy positive ratings or silently alter organic rankings.
+- Paid placements are visibly labelled and separated from organic results.
 - Commission is payable only after partner-confirmed qualifying events and reconciliation.
 - Refunds and cancellations reverse or adjust commissions according to contract.
-- Creators cannot edit verified customer reviews or booking statuses.
 - Advertisers receive no identifiable customer data.
 - Tracking respects consent, privacy law and partner policies.
-- Creator content rights and moderation are enforceable.
+- Creator content rights, moderation and disputes are enforceable.
 - Creator, advertising, marketplace and membership revenue are separately reportable.
+- The brand is localised and promoted market by market with actual service coverage accurately represented.
