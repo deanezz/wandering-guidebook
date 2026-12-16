@@ -43,6 +43,22 @@ The long-term goal is one place to discover, compare, organise and book a broad 
 
 "Worldwide" is a direction, not a launch claim. Coverage will expand country by country and category by category according to supplier availability, partner approval, local regulations, customer support capability and operational reliability. The platform should make supplier choice and fulfilment transparent rather than imply that Wandering Guidebook itself operates every service.
 
+## Customer and transaction strategy
+
+The marketplace must support both single-product intent and full-trip planning. A customer may arrive only to buy one tour, one nightclub ticket, one restaurant reservation or one airport transfer; they must not be forced through a holiday-planning funnel or required to purchase a subscription. Another customer may organise a complete budget trip, a group holiday or a high-value luxury stay. Both use the same marketplace, account and transaction foundations.
+
+Design around independent transactions as well as trips:
+- Each product category can be discovered and purchased independently where a supplier integration supports it.
+- A booking should not require a linked trip; trip association is optional and can be added later.
+- Measure transaction economics by category and supplier: gross booking value, platform commission or net-rate margin, payment costs, refunds, support effort and contribution margin.
+- Measure customer value across repeat purchases, but never assume every customer is booking a complete holiday.
+- Support a broad range of budgets without labelling the whole brand as budget-only or luxury-only.
+- Compare equivalent products and disclose total price, mandatory fees, inclusions, availability and cancellation terms. Do not present a lower price as equivalent when the product or conditions differ.
+- Prefer direct supplier agreements and authorised distribution where commercially available. A supplier's public direct price does not itself grant resale rights or a wholesale rate.
+- Where direct supply is unavailable, use approved affiliate, referral or authorised reseller arrangements and make the fulfilment provider clear.
+
+Membership is a separate optional layer over the marketplace. Keep free discovery and individual purchases available. Higher membership tiers may later offer additional support, discounts, priority handling or exclusive benefits only when those benefits are contractually available, operationally deliverable and priced against their real cost. Do not add new subscription prices or promise 24/7 human support until the existing payment and support operations can deliver them.
+
 ## Product objective
 
 Build Wandering Guidebook into a multi-category travel marketplace: one customer experience for discovering, comparing, organising and booking accommodation, flights and ground transport, tours and activities, nightlife/events, restaurants and local experiences.
