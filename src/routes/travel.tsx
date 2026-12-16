@@ -20,19 +20,9 @@ const categories = [
   { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/creators', label: 'Explore creators', Icon: Users, state: 'Programme preview', value: 'creators' },
 ] as const;
 
-const destinations = [
-  { value: 'all', label: 'Anywhere' },
-  { value: 'Europe', label: 'Europe' },
-  { value: 'Italy', label: 'Italy' },
-  { value: 'Portugal', label: 'Portugal' },
-  { value: 'Spain', label: 'Spain' },
-  { value: 'France', label: 'France' },
-  { value: 'Greece', label: 'Greece' },
-];
-
 function TravelMarketplace() {
   const navigate = useNavigate();
-  const [destination, setDestination] = useState('all');
+  const [destination, setDestination] = useState('');
   const [category, setCategory] = useState('all');
   const [budget, setBudget] = useState('');
   const [message, setMessage] = useState('');
@@ -50,7 +40,7 @@ function TravelMarketplace() {
       return;
     }
     const search = {
-      ...(destination !== 'all' ? { city: destination } : {}),
+      ...(destination.trim() ? { city: destination.trim() } : {}),
       ...(budget && Number(budget) > 0 ? { budget } : {}),
     };
     void navigate({ to: selected.href as '/stays' | '/transport' | '/activities' | '/nightlife' | '/restaurants', search });
@@ -64,10 +54,8 @@ function TravelMarketplace() {
         <p className="marketplace-lede">From one local tour or nightclub ticket to a complete luxury holiday, discover, compare and organise travel experiences for every budget.</p>
         <form className="marketplace-search-panel" onSubmit={submitSearch}>
           <label className="marketplace-search-field">
-            <span><MapPin size={16}/> Destination</span>
-            <select aria-label="Destination" value={destination} onChange={(event) => setDestination(event.target.value)}>
-              {destinations.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
+            <span><MapPin size={16}/> City or destination</span>
+            <input aria-label="City or destination" type="text" maxLength={80} placeholder="e.g. Rome, Lisbon, Mykonos" value={destination} onChange={(event) => setDestination(event.target.value)} />
           </label>
           <label className="marketplace-search-field">
             <span><Compass size={16}/> What do you need?</span>
@@ -77,7 +65,7 @@ function TravelMarketplace() {
             </select>
           </label>
           <label className="marketplace-search-field">
-            <span><Search size={16}/> Maximum budget (optional)</span>
+            <span><Search size={16}/> Maximum budget (optional, in listing currency)</span>
             <input aria-label="Maximum budget in euros" type="number" min="1" max="100000" step="1" inputMode="numeric" placeholder="e.g. 100 €" value={budget} onChange={(event) => setBudget(event.target.value)} />
           </label>
           <button className="cta-button marketplace-search-cta" type="submit">Search marketplace <ArrowRight size={16}/></button>
