@@ -134,8 +134,8 @@ type Pick_<K extends keyof Pick> = { [P in K]: Pick[P] };
 export function filterPicks<T extends Pick_<'city' | 'category' | 'price' | 'rating' | 'tags' | 'details'>>(picks: T[], search: PickSearch): T[] {
   const budget = Number(search.budget);
   const rating = Number(search.rating);
-  const city = search.city?.trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase();
-  return picks.filter((p) => (!city || p.city.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().includes(city))
+  const city = search.city?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  return picks.filter((p) => (!city || p.city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(city))
     && (!search.category || p.category === search.category)
     && (!search.type || p.details['stay_type'] === search.type)
     && (!search.tag || p.tags.includes(search.tag))
