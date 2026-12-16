@@ -16,7 +16,7 @@ const categories = [
   { title: 'Restaurants', description: 'Find local favourites, dining experiences and reservations.', href: '/restaurants', label: 'Explore restaurants', Icon: Utensils, state: 'Explore recommendations' },
   { title: 'Car hire & road trips', description: 'Compare ways to get around, from a city rental to a longer road trip.', href: '/transport', label: 'Explore options', Icon: Car, state: 'Explore recommendations' },
   { title: 'Travel essentials', description: 'Discover useful extras such as eSIMs, insurance and airport services.', href: '/plan', label: 'Explore planning', Icon: Wifi, state: 'Partner services planned' },
-  { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/stories', label: 'Read travel stories', Icon: Users, state: 'Stories & guides' },
+  { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/creators', label: 'Explore creators', Icon: Users, state: 'Programme preview' },
 ];
 
 function TravelMarketplace() {
