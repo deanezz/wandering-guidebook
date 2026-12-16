@@ -15,8 +15,10 @@ export function JournalHeader() {
   return <header className="site-header"><div className="header-inner">
     <Link to="/" className="wordmark" aria-label="Elsewhere home">elsewhere<span className="wordmark-dot">.</span></Link>
     <nav aria-label="Main navigation" className={open ? 'main-nav is-open' : 'main-nav'}>
+      <Link to="/travel" onClick={close}>Travel marketplace</Link>
       <Link to="/destinations" onClick={close}>Destinations</Link>
       <Link to="/stories" onClick={close}>Guides</Link>
+      <Link to="/creators" onClick={close}>Creators & reviews</Link>
       <Link to="/stays" onClick={close}>Stays</Link>
       <Link to="/restaurants" onClick={close}>Eat & drink</Link>
       <Link to="/activities" onClick={close}>Things to do</Link>
@@ -33,8 +35,8 @@ export function JournalFooter() {
         {SOCIAL_LINKS.length > 0 && <div className="footer-social">{SOCIAL_LINKS.map((s) => <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{s.label.slice(0, 2)}</a>)}</div>}
       </div>
       <nav className="footer-cols" aria-label="Footer navigation">
-        <div><h2>Explore</h2><ul><li><Link to="/destinations">Destinations</Link></li><li><Link to="/stories">Stories & guides</Link></li><li><Link to="/hidden-gems">Hidden gems</Link></li><li><Link to="/tourist-traps">Tourist traps</Link></li></ul></div>
-        <div><h2>Plan</h2><ul><li><Link to="/stays">Stays</Link></li><li><Link to="/restaurants">Eat & drink</Link></li><li><Link to="/activities">Things to do</Link></li><li><Link to="/nightlife">Nightlife</Link></li><li><Link to="/transport">Getting around</Link></li><li><Link to="/flights">Flights</Link></li><li><Link to="/compare">Compare prices</Link></li></ul></div>
+        <div><h2>Explore</h2><ul><li><Link to="/destinations">Destinations</Link></li><li><Link to="/stories">Stories & guides</Link></li><li><Link to="/creators">Creators & reviews</Link></li><li><Link to="/hidden-gems">Hidden gems</Link></li><li><Link to="/tourist-traps">Tourist traps</Link></li></ul></div>
+        <div><h2>Plan</h2><ul><li><Link to="/travel">Travel marketplace</Link></li><li><Link to="/stays">Stays</Link></li><li><Link to="/restaurants">Eat & drink</Link></li><li><Link to="/activities">Things to do</Link></li><li><Link to="/nightlife">Nightlife</Link></li><li><Link to="/transport">Getting around</Link></li><li><Link to="/flights">Flights</Link></li><li><Link to="/compare">Compare prices</Link></li></ul></div>
         <div><h2>The club</h2><ul><li><Link to="/membership">Membership</Link></li><li><Link to="/account">My account</Link></li><li><Link to="/saved">Saved</Link></li><li><Link to="/about">About the club</Link></li><li><Link to="/studio">Writing studio</Link></li></ul></div>
       </nav>
     </div>
