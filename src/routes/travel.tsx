@@ -66,7 +66,7 @@ function TravelMarketplace() {
           </label>
           <label className="marketplace-search-field">
             <span><Search size={16}/> Maximum budget (optional, in listing currency)</span>
-            <input aria-label="Maximum budget in euros" type="number" min="1" max="100000" step="1" inputMode="numeric" placeholder="e.g. 100 €" value={budget} onChange={(event) => setBudget(event.target.value)} />
+            <input aria-label="Maximum budget in listing currency" type="number" min="1" max="100000" step="1" inputMode="numeric" placeholder="e.g. 100" value={budget} onChange={(event) => setBudget(event.target.value)} />
           </label>
           <button className="cta-button marketplace-search-cta" type="submit">Search marketplace <ArrowRight size={16}/></button>
         </form>
