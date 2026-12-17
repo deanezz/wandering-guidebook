@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
 import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
-import { getPriceAccess } from '@/lib/price-search.functions';
 import { formatPrice } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
 
@@ -145,8 +144,6 @@ function AirportPicker({ label, value, onChange, placeholder }: { label: string;
 }
 
 function Results({ trip }: { trip: FlightSearch }) {
-  const loadAccess = useServerFn(getPriceAccess);
-  const access = useQuery({ queryKey: ['price-access'], queryFn: () => loadAccess(), staleTime: 60000 });
   const search = useServerFn(findFlights);
   const run = useMutation({ mutationFn: search });
   const result = run.data;
@@ -156,28 +153,18 @@ function Results({ trip }: { trip: FlightSearch }) {
 
   return <div className="flight-results">
     <p className="flight-trip" role="status"><strong>{route}</strong> · {when} · {trip.passengers === 1 ? '1 passenger' : `${trip.passengers} passengers`}{trip.direct && ' · direct only'}{trip.bags !== 'none' && ` · ${trip.bags} bag`}</p>
-
     <section className="compare-source" aria-labelledby="flight-live-title">
       <h2 id="flight-live-title">Live prices for your dates</h2>
-      {access.data?.allowed ? <>
-        <p>Search airline offers through Duffel for these exact dates and passengers.</p>
-        <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Searching Duffel…' : result ? 'Search again' : 'Search flights'}</button>
-        {run.isPending && <p role="status">Searching airlines through Duffel…</p>}
-        {run.isError && <p role="alert" className="editor-error">The search could not be run right now. Please try again in a moment.</p>}
-        {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
-        {result && !result.allowed && <p role="alert" className="editor-error">Your sign-in session may have expired. <Link to="/auth" search={{ next: "account" }} className="text-link">Sign in again</Link></p>}
-        {result?.allowed && !result.error && <>
-          <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
-          {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
-        </>}
-      </> : <div className="flight-locked">
-        <div className="eyebrow"><Lock size={14}/>Sign in required</div>
-        <p>Live airline flight searches are free. Sign in to search with Duffel; no paid membership is required.</p>
-        {checking ? <p role="status">Checking your sign-in…</p> : access.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="editor-button">Sign in <ArrowUpRight size={15}/></Link>}
-      </div>}
+      <p>Search airline offers through Duffel for these exact dates and passengers. No sign-in or paid membership is required.</p>
+      <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Searching Duffel…' : result ? 'Search again' : 'Search flights'}</button>
+      {run.isPending && <p role="status">Searching airlines through Duffel…</p>}
+      {run.isError && <p role="alert" className="editor-error">The search could not be run right now. Please try again in a moment.</p>}
+      {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
+      {result?.allowed && !result.error && <>
+        <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
+        {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
+      </>}
     </section>
-
-
   </div>;
 }
 
