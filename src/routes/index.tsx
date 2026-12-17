@@ -41,7 +41,7 @@ function Index() {
       </ul>
 
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Featured destinations</div><h2>Where next?</h2></div><Link to="/destinations" className="text-link">All destinations <ArrowRight size={15}/></Link></div>
-        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.destinations ? `${c.destinations} ${c.destinations === 1 ? 'destination' : 'destinations'}` : c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
+        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.destinations ? `${c.destinations} ${c.destinations === 1 ? 'destination' : 'destinations'}` : c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Draft slot · add a guide'}</p></div></Link>)}</div>
       </section>
 
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Explore by travel style</div><h2>Find the trip that fits you</h2></div></div>
