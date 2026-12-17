@@ -13,11 +13,11 @@ import { FREE_CATEGORY, PASS_CATEGORY, filterPicks, kindConfig, passComparison, 
 const COPY: Record<PickKind, { eyebrow: string; title: string; intro: string; empty: string }> = {
   restaurant: { eyebrow: 'Eat & drink', title: 'Where the food is actually good.', intro: 'Local restaurants, cheap eats, street food, brunch spots and special-occasion tables — including the best food experiences under €20.', empty: 'The first restaurant recommendations are being added.' },
   transport: { eyebrow: 'Getting around', title: 'The cheapest practical way to get there.', intro: 'Airport transfers, public transport, trains, taxis, rentals and ferries — with approximate prices, journey times and the mistakes to avoid.', empty: 'The first transport tips are being added.' },
-  stay: { eyebrow: 'Premium · Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
-  activity: { eyebrow: 'Premium · Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
-  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. The most valuable ones are for Premium members.', empty: 'The first hidden gems are being added.' },
+  stay: { eyebrow: 'Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
+  activity: { eyebrow: 'Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
+  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. Explore every published recommendation for free.', empty: 'The first hidden gems are being added.' },
   trap: { eyebrow: 'Travel mistakes & tourist traps', title: 'Spend smarter. Skip the traps.', intro: 'Honest advice on overpriced attractions, poor-value restaurants, transport and booking mistakes, common scams — and the lessons learned the hard way, with the smarter alternative each time.', empty: 'The first pieces of advice are being added.' },
-  nightlife: { eyebrow: 'Premium · After dark', title: 'Where the night actually happens.', intro: 'Clubs, beach clubs, rooftop bars, pool and beach parties, festivals, pub crawls and the best places to meet people — with honest recommendations.', empty: 'The first nightlife venues are being added.' },
+  nightlife: { eyebrow: 'After dark', title: 'Where the night actually happens.', intro: 'Clubs, beach clubs, rooftop bars, pool and beach parties, festivals, pub crawls and the best places to meet people — with honest recommendations.', empty: 'The first nightlife venues are being added.' },
 };
 const SOURCE = { personal: 'Personal experience', researched: 'Researched recommendation' } as const;
 const clean = (search: PickSearch): PickSearch => Object.fromEntries(Object.entries(search).filter(([, value]) => value)) as PickSearch;
@@ -51,15 +51,15 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
   if (place && total === 0) return <div className="empty-state"><h2>Nothing for {place.name} here yet</h2><p>{copy.empty}</p></div>;
   const cities = new Set(mine.map((c) => c.city)).size;
   return <>
-    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
+    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Public recommendations</div><h2>Explore what’s available</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
     <section className="picks-preview" aria-label="What is inside">
       {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</p></article>; })}
     </section>
     <aside className="premium-guide locked" aria-label="Premium members only">
-      <div className="premium-badge"><Crown size={14}/>Premium preview</div>
+      <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
       <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>Premium members see every recommendation in full: prices, who it suits, honest notes and the direct booking link. Personal experiences and researched recommendations are always labelled.</p>
-      {checking ? <p role="status">Checking your membership…</p> : query.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="cta-button">Unlock with Premium — from €9.99 a month <ArrowUpRight size={16}/></Link>}
+      <p>Sign in to see every published recommendation, including prices, practical notes and direct booking links. Personal experiences and researched recommendations are always labelled.</p>
+      {checking ? <p role="status">Checking your membership…</p> : query.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="cta-button">Sign in to explore <ArrowUpRight size={16}/></Link>}
     </aside>
   </>;
 }
