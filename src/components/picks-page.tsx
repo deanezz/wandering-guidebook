@@ -53,7 +53,7 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
   return <>
     {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
     <section className="picks-preview" aria-label="What is inside">
-      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</p></article>; })}
+      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Draft slot · add recommendations'}</p></article>; })}
     </section>
     <aside className="premium-guide locked" aria-label="Premium members only">
       <div className="premium-badge"><Crown size={14}/>Premium preview</div>
@@ -73,7 +73,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
   const compared = picks.filter((p) => compare.includes(p.id));
   const set = (key: keyof PickSearch, value: string) => onSearch({ ...search, [key]: value });
   const toggle = (id: string) => setCompare((ids) => ids.includes(id) ? ids.filter((i) => i !== id) : ids.length < 3 ? [...ids, id] : ids);
-  if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>You’ll find them here as soon as they are published.</p></div>;
+  if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>Draft slot ready. Add the place name, city, price, why you recommend it, practical details and a booking link when available.</p></div>;
   return <>
     <form className="picks-filters" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
       {!fixed && <label className="editor-label">Destination<select value={search.city ?? ''} onChange={(e) => set('city', e.target.value)}><option value="">All destinations</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>}
