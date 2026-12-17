@@ -44,9 +44,6 @@ function CountryPage() {
   const places = country?.destinations ?? [];
   const cities = countryCities(places.map((d) => d.name), [...(real ? guides.map((g) => g.destination) : []), ...picks.map((p) => p.city)]);
   const cover = country?.image || (guides.find((g) => g.image)?.image ?? '');
-  const withSection = (key: string) => guides.filter((g) => g.premium_sections.includes(key));
-  const budgets = withSection('budget');
-  const transport = withSection('transport');
   return <main className="page-container country-page">
     <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{country?.flag ? `${country.flag} ` : ''}{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
     <div className="country-facts">
