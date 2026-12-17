@@ -2,10 +2,10 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { Lock } from 'lucide-react';
+import { ArrowUpRight, Lock } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
-import { BAG_CHOICES, cheaperWays, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
+import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
 import { getPriceAccess } from '@/lib/price-search.functions';
 import { formatPrice } from '@/lib/price-search';
@@ -121,7 +121,7 @@ function Results({ trip }: { trip: FlightSearch }) {
         {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
         {result && !result.allowed && <p role="alert" className="editor-error">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
         {result?.allowed && !result.error && <>
-          <p>{found ? 'These prices were on each site when it was read. Fares change quickly and can sell out, so confirm the final price, bags and times on the site before you pay.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
+          <p>{found ? 'These are current airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
           {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
         </>}
       </> : <div className="flight-locked">
@@ -131,14 +131,7 @@ function Results({ trip }: { trip: FlightSearch }) {
       </div>}
     </section>
 
-    <section aria-labelledby="flight-cheaper-title">
-      <h2 id="flight-cheaper-title" className="flight-section-title">Cheapest ways to get there</h2>
-      <div className="flight-ways">{cheaperWays(trip).map((way) => <article key={way.id} className="compare-source">
-        <h3>{way.title}</h3><p>{way.text}</p>
-        <ul className="flight-way-links">{way.links.map((link) => <li key={link.url}><a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<ArrowUpRight size={14}/></a></li>)}</ul>
-        {way.id === 'dates' && result?.allowed && result.estimates && <Estimates estimates={result.estimates} trip={trip}/>}
-      </article>)}</div>
-    </section>
+
   </div>;
 }
 
@@ -147,7 +140,7 @@ function LiveSource({ source, trip }: { source: FlightSource; trip: FlightSearch
   return <section className="flight-source" aria-label={`Live prices on ${source.site}`}>
     <div className="compare-source-head"><h3>{source.site}</h3></div>
     {source.failed ? <p>Duffel could not return offers just now. Please try again.</p>
-      : source.offers.length === 0 ? <p>No prices were found on this site for this trip.</p>
+      : source.offers.length === 0 ? <p>Duffel returned no offers for this trip. Try different dates or airports.</p>
       : <>
         <p><span className="tag vivid">Live search result</span> Retrieved from {source.site} at {time}.{trip.bags !== 'none' && (source.bagsFiltered ? ` Only fares that include your ${trip.bags} bag.` : ` These fares may not include your ${trip.bags} bag — check on the site.`)}</p>
         <ul className="compare-offers">{source.offers.map((offer, index) => <li key={offer.id ?? index}><FlightRow offer={offer}/></li>)}</ul>
@@ -164,15 +157,3 @@ function FlightRow({ offer }: { offer: FlightOffer }) {
   </>;
 }
 
-function Estimates({ estimates, trip }: { estimates: FlightEstimates; trip: FlightSearch }) {
-  const month = new Date(`${estimates.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  if (estimates.failed || estimates.days.length === 0) return <p className="flight-estimates">Estimated prices for other days in {month} could not be read just now. <a className="text-link" href={estimates.link} target="_blank" rel="noopener noreferrer">Open the month on {estimates.site}<ArrowUpRight size={14}/></a></p>;
-  return <div className="flight-estimates">
-    <h4>Cheapest days to fly out in {month}</h4>
-    <p><span className="tag">Estimate</span> {estimates.site}’s lowest recent fare per traveller for each departure day. These are not live prices and may no longer be available{trip.ret ? ', and the day you fly back changes the total' : ''} — open a day to check it.</p>
-    <ul className="compare-offers">{estimates.days.map((day) => <li key={day.date}><a href={day.url} target="_blank" rel="noopener noreferrer">
-      <span className="offer-name">{longDate(day.date)}{day.date === trip.depart && <span className="offer-note">Your departure day</span>}</span>
-      <span className="flight-price"><span className="offer-price">from {formatPrice({ price: day.price, currency: estimates.currency })}<ArrowUpRight size={15}/></span><span className="offer-note">Estimate</span></span>
-    </a></li>)}</ul>
-  </div>;
-}
