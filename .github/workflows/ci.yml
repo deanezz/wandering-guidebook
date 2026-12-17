@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Run full-project lint
-        run: npx eslint . --rule "prettier/prettier: off"
+        run: 'npx eslint . --rule "prettier/prettier: off"'
       - name: Type-check the full project
         run: npx tsc --noEmit
       - name: Run tests
