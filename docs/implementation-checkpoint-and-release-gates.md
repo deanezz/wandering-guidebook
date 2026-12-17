@@ -77,3 +77,13 @@ Inspect the exported PostgreSQL archive before restoring anything. Restore appli
 - The latest branch commit has no reported GitHub Actions run/status in the inspected result.
 
 Until the database export is inspected and the destination database is prepared, do not weaken the current admin checks or manually edit migrations/generated types. Continue with source review and non-destructive application/documentation work only.
+
+
+## Update — 17 December 2026
+
+- The uploaded archive is now present in the working environment as `/mnt/data/wandering-guidebook_261216.backup` (837,981 bytes). Its header identifies a PostgreSQL custom-format archive (`PGDMP`, archive format 1.16). The ZIP supplied with it contains that backup file.
+- A lightweight string scan confirms archive entries for key application objects including `travel_posts`, `travel_post_booking_details`, `user_roles`, `subscriptions`, `lifetime_memberships`, `club_countries`, and `destinations`. This is not a substitute for a full archive TOC or schema/data validation.
+- `pg_restore`, `psql`, Docker and Podman are not installed in the current working container. The archive has not been restored or fully inspected here.
+- Added `src/lib/member-story-schema.ts` as a non-wired, strict member-input boundary. It only accepts community story categories and draft status, rejects unknown/injected editorial and Premium fields, forces server-derived owner/story/draft values, and checks media ownership.
+- Added tests to `src/test/travel-publishing.test.ts` for that boundary. Tests have not been executed in this environment.
+- This helper is intentionally not wired into `posts.functions.ts`: the current database/RLS schema has no moderation queue and remains admin-only. Wiring it before a reviewed database migration would either fail or create an unsafe publishing path.
