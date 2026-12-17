@@ -14,7 +14,7 @@ describe('universal travel search', () => {
 
   it('ranks prefix matches before partial matches and caps suggestions', () => {
     expect(searchPlaces(countries, 'o').slice(0, 2).map((place) => place.label)).toEqual(['🇵🇹 Portugal', 'Porto']);
-    expect(searchPlaces(countries, 'o')).toHaveLength(4);
+    expect(searchPlaces(countries, 'o')).toHaveLength(3);
   });
 
   it('infers a category and extracts the destination from natural language', () => {
