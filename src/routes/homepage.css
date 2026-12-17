@@ -112,3 +112,10 @@
  .home-page .section-heading > a { width:fit-content; }
 }
 @media(prefers-reduced-motion:reduce) { .home-hero > img { animation:none; } .home-pillar,.home-pillar-feature > img { transition:none; } }
+
+/* Shared premium wordmark */
+.site-header .wordmark,.site-footer .wordmark { display:inline-flex; align-items:center; gap:10px; font-size:26px; }
+.wordmark-symbol { display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--border); border-radius:50%; color:var(--accent); }
+.wordmark > span:last-child { display:flex; flex-direction:column; gap:3px; }
+.wordmark small { color:var(--muted-foreground); font-family:var(--font-sans); font-size:7px; font-weight:800; letter-spacing:.18em; line-height:1; }
+.home-pillar-feature { isolation:isolate; }
