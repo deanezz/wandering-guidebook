@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpRight, BedDouble, CalendarDays, Crown, MapPin, PartyPopper, Ticket } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BedDouble, CalendarDays, MapPin, PartyPopper, Ticket, Utensils, Compass, AlertTriangle, Train } from 'lucide-react';
 import { stories } from '@/lib/travel';
 import { travelImage } from '@/lib/travel-images';
 import { StoryCard } from '@/components/story-card';
@@ -21,10 +21,14 @@ export const Route = createFileRoute('/destinations_/$country')({
   component: CountryPage, errorComponent: LoadError, notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>It may be added soon.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
 });
 
-const PREMIUM_LINKS = [
-  { kind: 'stay', to: '/stays', icon: BedDouble, title: 'Accommodation', text: 'Handpicked places to stay, compared on value.' },
-  { kind: 'activity', to: '/activities', icon: Ticket, title: 'Activities & attractions', text: 'Tickets, city passes and experiences.' },
+const COUNTRY_SECTIONS = [
+  { kind: 'stay', to: '/stays', icon: BedDouble, title: 'Accommodation', text: 'Budget stays, hotels, hostels, boutique and luxury.' },
+  { kind: 'restaurant', to: '/restaurants', icon: Utensils, title: 'Restaurants & food', text: 'Local food, cheap eats, brunch and special tables.' },
+  { kind: 'activity', to: '/activities', icon: Ticket, title: 'Activities & attractions', text: 'Tickets, city passes, excursions and experiences.' },
   { kind: 'nightlife', to: '/nightlife', icon: PartyPopper, title: 'Nightlife', text: 'Clubs, beach clubs, bars and parties.' },
+  { kind: 'gem', to: '/hidden-gems', icon: Compass, title: 'Hidden gems', text: 'Beaches, viewpoints, neighbourhoods and local finds.' },
+  { kind: 'trap', to: '/tourist-traps', icon: AlertTriangle, title: 'Tourist traps & tips', text: 'Avoid overpriced places, mistakes and common scams.' },
+  { kind: 'transport', to: '/transport', icon: Train, title: 'Transport', text: 'Airport transfers, public transport, trains and ferries.' },
 ] as const;
 
 function CountryPage() {
@@ -57,11 +61,9 @@ function CountryPage() {
       {!real && guides.length > 0 && <p className="sample-note">Sample content: example stories with generated photographs, shown until the first real guides are published.</p>}
       {guides.length ? <div className="story-grid">{guides.map((g) => <StoryCard key={g.slug} story={g}/>)}</div> : <p className="quiet">The first story from {name} is on its way.</p>}
     </section>
-    <section className="section"><div className="section-heading"><div><div className="premium-badge"><Crown size={14}/>Premium</div><h2>Plan the trip</h2></div><Link to="/membership" className="text-link">About Premium <ArrowUpRight size={14}/></Link></div>
+    <section className="section"><div className="section-heading"><div><div className="eyebrow">Explore {name}</div><h2>Recommendations by category</h2><p>Choose a section to explore recommendations across the country and its cities.</p></div></div>
       <div className="plan-tiles">
-        {PREMIUM_LINKS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const city = picks.find((p) => p.kind === l.kind)?.city; return <Link key={l.kind} to={l.to} search={n && city && new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city)).size === 1 ? { city } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</span></Link>; })}
-        <article className="plan-tile"><Crown size={22}/><h3>Travel budgets</h3><p>What a day really costs, inside the insider guides.</p><span>{budgets.length ? budgets.map((g) => g.destination || g.title).join(', ') : 'Coming soon'}</span></article>
-        <article className="plan-tile"><Crown size={22}/><h3>Transport advice</h3><p>Flights, connections and getting around.</p><span>{transport.length ? transport.map((g) => g.destination || g.title).join(', ') : 'Coming soon'}</span></article>
+        {COUNTRY_SECTIONS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const cities = Array.from(new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city).filter(Boolean))); return <Link key={l.kind} to={l.to} search={n && cities.length === 1 ? { city: cities[0] } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? "recommendation" : "recommendations"} · ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : "Recommendations coming soon"}</span></Link>; })}
       </div>
     </section>
   </main>;
