@@ -760,3 +760,30 @@ a.plan-tile:hover { transform:translateY(-2px); }
 
 .trip-check-item label { display:flex; align-items:center; gap:11px; flex:1; min-width:0; cursor:pointer; }
 .trip-check-item label span { flex:1; }
+
+
+/* Scrollable airport picker for flight search */
+.airport-picker { position:relative; min-width:0; }
+.airport-picker > span { display:block; }
+.airport-picker-menu {
+  position:absolute; z-index:40; top:calc(100% + 7px); left:0; right:0;
+  max-height: min(340px, 55vh); overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid var(--border); border-radius:14px; background:var(--card);
+  box-shadow:0 16px 36px color-mix(in oklch,var(--foreground) 16%,transparent);
+  padding:6px; scrollbar-width:thin;
+}
+.airport-picker-option {
+  display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 10px; border:0; border-radius:9px; background:transparent;
+  color:var(--foreground); text-align:left; cursor:pointer;
+}
+.airport-picker-option:hover,.airport-picker-option:focus-visible { background:var(--secondary); outline:none; }
+.airport-picker-main { display:grid; gap:3px; min-width:0; }
+.airport-picker-main strong { font-size:14px; font-weight:650; }
+.airport-picker-main small { color:var(--muted-foreground); font-size:12px; }
+.airport-picker-code { flex:none; color:var(--accent); font-size:13px; font-weight:750; letter-spacing:.04em; }
+.airport-picker-empty { padding:14px 10px; color:var(--muted-foreground); font-size:13px; line-height:1.45; }
+@media(max-width:600px) {
+  .airport-picker-menu { max-height:min(300px,48vh); }
+  .airport-picker-option { min-height:48px; }
+}
