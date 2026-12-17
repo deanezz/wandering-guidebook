@@ -27,6 +27,11 @@ function Creators() {
       <p className="creator-status">Creator profiles, review submissions and creator payouts are not live yet. This page previews the programme and standards; it does not accept applications or publish reviews.</p>
     </section>
 
+    <section className="creator-community-next">
+      <div><div className="eyebrow">Join the travel conversation</div><h2>Discover ideas from the Elsewhere community.</h2><p>Explore published travel stories and guides, save useful recommendations to your account, and build your own trip collection. Creator applications and public review submissions are not enabled yet.</p></div>
+      <div className="creator-hero-actions"><Link to="/stories" className="cta-button">Explore stories <ArrowRight size={16}/></Link><Link to="/auth" search={{ next: 'account' }} className="ghost-button">Create an account <ArrowRight size={16}/></Link></div>
+    </section>
+
     <section className="marketplace-section">
       <div className="section-heading"><div><div className="eyebrow">A review system built on trust</div><h2>Influence should earn trust, not buy it.</h2></div></div>
       <div className="creator-principles">
