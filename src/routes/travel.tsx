@@ -16,8 +16,8 @@ const categories = [
   { title: 'Nightlife & events', description: 'Club entry, beach clubs, festivals, concerts and event tickets.', href: '/nightlife', label: 'Explore nightlife', Icon: Music2, state: 'Explore recommendations', value: 'nightlife' },
   { title: 'Restaurants', description: 'Find local favourites, dining experiences and reservations.', href: '/restaurants', label: 'Explore restaurants', Icon: Utensils, state: 'Explore recommendations', value: 'restaurants' },
   { title: 'Car hire & road trips', description: 'Compare ways to get around, from a city rental to a longer road trip.', href: '/transport', label: 'Explore options', Icon: Car, state: 'Explore recommendations', value: 'transport' },
-  { title: 'Travel essentials', description: 'Discover useful extras such as eSIMs, insurance and airport services.', href: '/plan', label: 'Explore planning', Icon: Wifi, state: 'Partner services planned', value: 'essentials' },
-  { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/creators', label: 'Explore creators', Icon: Users, state: 'Programme preview', value: 'creators' },
+  { title: 'Travel essentials', description: 'Discover useful extras such as eSIMs, insurance and airport services.', href: '/plan', label: 'Explore planning', Icon: Wifi, state: 'Planning guide and useful links', value: 'essentials' },
+  { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/creators', label: 'Explore creators', Icon: Users, state: 'Creator programme information', value: 'creators' },
 ] as const;
 
 function TravelMarketplace() {
@@ -109,7 +109,7 @@ function TravelMarketplace() {
         <div>
           <div className="eyebrow">Your trip, organised</div>
           <h2>Book one thing. Or bring it all together.</h2>
-          <p>Save places and recommendations as you explore. The next stage is bringing supported supplier bookings, confirmations and itinerary details into one trip dashboard.</p>
+          <p>Save places and recommendations as you explore. Create a trip draft, keep a checklist on this device and use the existing destination, flight and transport tools to organise your journey.</p>
         </div>
         <a className="ghost-button" href="/plan">Start planning <ArrowRight size={15}/></a>
       </section>
