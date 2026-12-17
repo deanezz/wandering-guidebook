@@ -7,8 +7,9 @@ import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type F
 import { findFlights } from '@/lib/flights.functions';
 import { formatPrice } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
+import { FlightTrackerPanel } from './flight-tracker';
 
-type FlightUrl = { from?: string; to?: string; depart?: string; ret?: string; pax?: number; bags?: string; direct?: boolean };
+type FlightUrl = { from?: string; to?: string; depart?: string; ret?: string; pax?: number; bags?: string; direct?: boolean; tracker?: boolean };
 
 export const Route = createFileRoute('/flights')({
   validateSearch: (raw: Record<string, unknown>): FlightUrl => {
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/flights')({
     const pax = Number(raw['pax']);
     if (Number.isInteger(pax) && pax > 1) out.pax = pax;
     if (raw['direct'] === true || raw['direct'] === 'true') out.direct = true;
+    if (raw['tracker'] === true || raw['tracker'] === 'true') out.tracker = true;
     return out;
   },
   head: () => pageMeta('Flights', 'Search live airline flight offers with Duffel.'),
@@ -39,12 +41,12 @@ function Flights() {
   const search = Route.useSearch();
   const { trip, problem } = readTrip(search);
   return <main className="page-container compare flights">
-    <div className="article-title"><div className="eyebrow">Flights</div><h1>Find the cheapest way to get there.</h1><p>Search current flight offers from airlines through Duffel. Prices and availability can change until confirmed.</p></div>
-    <p className="compare-note"><Link to="/flight-tracker">Track an existing flight <span aria-hidden="true">→</span></Link> · Check departure, arrival and gate updates from FlightAware.</p>
-    <div className="compare-box">
+    <div className="article-title"><div className="eyebrow">Flights</div><h1>{search.tracker ? 'Follow your flight.' : 'Find the cheapest way to get there.'}</h1><p>{search.tracker ? 'Check live operational updates from FlightAware.' : 'Search current flight offers from airlines through Duffel. Prices and availability can change until confirmed.'}</p></div>
+    <p className="compare-note">{search.tracker ? <Link to="/flights">Search flight offers <span aria-hidden="true">→</span></Link> : <Link to="/flights" search={{ tracker: true }}>Track an existing flight <span aria-hidden="true">→</span></Link>}</p>
+    {search.tracker ? <FlightTrackerPanel /> : <div className="compare-box">
       <TripForm key={JSON.stringify(search)} search={search} urlProblem={problem}/>
       {trip && <Results key={JSON.stringify(trip)} trip={trip}/>}
-    </div>
+    </div>}
   </main>;
 }
 
