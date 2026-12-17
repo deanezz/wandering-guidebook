@@ -2,8 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Lock } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
 import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
@@ -97,10 +95,8 @@ function TripForm({ search, urlProblem }: { search: FlightUrl; urlProblem: strin
 }
 
 function Results({ trip }: { trip: FlightSearch }) {
-  const { user, ready } = useSession();
   const loadAccess = useServerFn(getPriceAccess);
-  const access = useQuery({ queryKey: ['price-access', user?.id ?? ''], queryFn: () => loadAccess(), enabled: ready && !!user, staleTime: 60000 });
-  const checking = !ready || (!!user && access.isPending);
+  const access = useQuery({ queryKey: ['price-access'], queryFn: () => loadAccess(), staleTime: 60000 });
   const search = useServerFn(findFlights);
   const run = useMutation({ mutationFn: search });
   const result = run.data;
@@ -119,15 +115,15 @@ function Results({ trip }: { trip: FlightSearch }) {
         {run.isPending && <p role="status">Searching airlines through Duffel…</p>}
         {run.isError && <p role="alert" className="editor-error">The search could not be run right now. Please try again in a moment.</p>}
         {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
-        {result && !result.allowed && <p role="alert" className="editor-error">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
+        {result && !result.allowed && <p role="alert" className="editor-error">Your sign-in session may have expired. <Link to="/auth" search={{ next: "account" }} className="text-link">Sign in again</Link></p>}
         {result?.allowed && !result.error && <>
           <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
           {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
         </>}
       </> : <div className="flight-locked">
-        <div className="eyebrow"><Lock size={14}/>Premium</div>
-        <p>Live airline flight search is available to Premium members. Sign in and activate Premium to search with Duffel.</p>
-        {checking ? <p role="status">Checking your membership…</p> : access.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="editor-button">Go Premium — from €9.99 a month <ArrowUpRight size={15}/></Link>}
+        <div className="eyebrow"><Lock size={14}/>Sign in required</div>
+        <p>Live airline flight searches are free. Sign in to search with Duffel; no paid membership is required.</p>
+        {checking ? <p role="status">Checking your sign-in…</p> : access.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="editor-button">Sign in <ArrowUpRight size={15}/></Link>}
       </div>}
     </section>
 

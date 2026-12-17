@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
-import { ArrowUpRight, Crown, Lock, MapPin, Star } from 'lucide-react';
+import { ArrowUpRight, Lock, MapPin, Star } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
@@ -13,11 +13,11 @@ import { FREE_CATEGORY, PASS_CATEGORY, filterPicks, kindConfig, passComparison, 
 const COPY: Record<PickKind, { eyebrow: string; title: string; intro: string; empty: string }> = {
   restaurant: { eyebrow: 'Eat & drink', title: 'Where the food is actually good.', intro: 'Local restaurants, cheap eats, street food, brunch spots and special-occasion tables — including the best food experiences under €20.', empty: 'The first restaurant recommendations are being added.' },
   transport: { eyebrow: 'Getting around', title: 'The cheapest practical way to get there.', intro: 'Airport transfers, public transport, trains, taxis, rentals and ferries — with approximate prices, journey times and the mistakes to avoid.', empty: 'The first transport tips are being added.' },
-  stay: { eyebrow: 'Premium · Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
-  activity: { eyebrow: 'Premium · Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
-  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. The most valuable ones are for Premium members.', empty: 'The first hidden gems are being added.' },
+  stay: { eyebrow: 'Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
+  activity: { eyebrow: 'Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
+  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. Explore every published recommendation for free.', empty: 'The first hidden gems are being added.' },
   trap: { eyebrow: 'Travel mistakes & tourist traps', title: 'Spend smarter. Skip the traps.', intro: 'Honest advice on overpriced attractions, poor-value restaurants, transport and booking mistakes, common scams — and the lessons learned the hard way, with the smarter alternative each time.', empty: 'The first pieces of advice are being added.' },
-  nightlife: { eyebrow: 'Premium · After dark', title: 'Where the night actually happens.', intro: 'Clubs, beach clubs, rooftop bars, pool and beach parties, festivals, pub crawls and the best places to meet people — with honest recommendations.', empty: 'The first nightlife venues are being added.' },
+  nightlife: { eyebrow: 'After dark', title: 'Where the night actually happens.', intro: 'Clubs, beach clubs, rooftop bars, pool and beach parties, festivals, pub crawls and the best places to meet people — with honest recommendations.', empty: 'The first nightlife venues are being added.' },
 };
 const SOURCE = { personal: 'Personal experience', researched: 'Researched recommendation' } as const;
 const clean = (search: PickSearch): PickSearch => Object.fromEntries(Object.entries(search).filter(([, value]) => value)) as PickSearch;
@@ -27,7 +27,7 @@ export type PicksPlace = { id: string; name: string; country: string };
 export function PicksPage({ kind, search, onSearch }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void }) {
   const copy = COPY[kind];
   return <main className={`page-container picks picks-${kind}`}>
-    <section className="picks-hero"><div className="premium-badge"><Crown size={14}/>{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
+    <section className="picks-hero"><div className="eyebrow">{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
     <PicksContent kind={kind} search={search} onSearch={onSearch}/>
   </main>;
 }
@@ -51,15 +51,15 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
   if (place && total === 0) return <div className="empty-state"><h2>Nothing for {place.name} here yet</h2><p>{copy.empty}</p></div>;
   const cities = new Set(mine.map((c) => c.city)).size;
   return <>
-    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
+    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Public recommendations</div><h2>Explore what’s available</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
     <section className="picks-preview" aria-label="What is inside">
-      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : `Draft slot · add ${category.toLowerCase()} picks`}</p></article>; })}
+      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</p></article>; })}
     </section>
-    <aside className="premium-guide locked" aria-label="Premium members only">
-      <div className="premium-badge"><Crown size={14}/>Premium preview</div>
+    <aside className="premium-guide locked" aria-label="Sign in to view all recommendations">
+      <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
       <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>Premium members see every recommendation in full: prices, who it suits, honest notes and the direct booking link. Personal experiences and researched recommendations are always labelled.</p>
-      {checking ? <p role="status">Checking your membership…</p> : query.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="cta-button">Unlock with Premium — from €9.99 a month <ArrowUpRight size={16}/></Link>}
+      <p>Sign in to see every published recommendation, including prices, practical notes and direct booking links. Personal experiences and researched recommendations are always labelled.</p>
+      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="cta-button">Sign in to explore <ArrowUpRight size={16}/></Link>}
     </aside>
   </>;
 }
@@ -73,14 +73,14 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
   const compared = picks.filter((p) => compare.includes(p.id));
   const set = (key: keyof PickSearch, value: string) => onSearch({ ...search, [key]: value });
   const toggle = (id: string) => setCompare((ids) => ids.includes(id) ? ids.filter((i) => i !== id) : ids.length < 3 ? [...ids, id] : ids);
-  if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>Draft slot ready. Add the place name, city, price, why you recommend it, practical details and a booking link when available.</p></div>;
+  if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>You’ll find them here as soon as they are published.</p></div>;
   return <>
     <form className="picks-filters" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-      {!fixed && <label className="editor-label">Destination<select value={search.city ?? ''} onChange={(e) => set('city', e.target.value)}><option value="">All destinations</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>}
+      {!fixed && <label className="editor-label">Destination<input type="search" value={search.city ?? ''} onChange={(e) => set('city', e.target.value)} placeholder="Any destination" maxLength={80} list={`pick-cities-${kind}`}/><datalist id={`pick-cities-${kind}`}>{cities.map((c) => <option key={c} value={c}/>)}</datalist></label>}
       <label className="editor-label">Group<select value={search.category ?? ''} onChange={(e) => set('category', e.target.value)}><option value="">All groups</option>{config.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
       {kind === 'stay' && <label className="editor-label">Accommodation type<select value={search.type ?? ''} onChange={(e) => set('type', e.target.value)}><option value="">Any type</option>{types.map((t) => <option key={t}>{t}</option>)}</select></label>}
       {config.tags.length > 0 && <label className="editor-label">Best for<select value={search.tag ?? ''} onChange={(e) => set('tag', e.target.value)}><option value="">Anything</option>{config.tags.map((t) => <option key={t}>{t}</option>)}</select></label>}
-      <label className="editor-label">{kind === 'stay' ? 'Budget per night' : 'Budget'}<select value={search.budget ?? ''} onChange={(e) => set('budget', e.target.value)}><option value="">Any budget</option>{(kind === 'stay' ? [50, 100, 200, 400] : [15, 30, 60, 120]).map((b) => <option key={b} value={b}>Up to {b}</option>)}</select></label>
+      <label className="editor-label">{kind === 'stay' ? 'Maximum per night' : 'Maximum budget'}<input type="number" min="1" max="100000" step="1" inputMode="numeric" value={search.budget ?? ''} onChange={(e) => set('budget', e.target.value)} placeholder="Any budget"/></label>
       <label className="editor-label">My rating<select value={search.rating ?? ''} onChange={(e) => set('rating', e.target.value)}><option value="">Any rating</option><option value="3">3 and up</option><option value="4">4 and up</option><option value="4.5">4.5 and up</option></select></label>
     </form>
     <p className="compare-note">{shown.length} of {picks.length} shown, best rated first — price only decides between equally rated places. Tick up to three to compare them side by side.</p>
@@ -93,16 +93,20 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       <tr><th scope="row">{config.summaryLabel}</th>{compared.map((p) => <td key={p.id}>{p.summary || '—'}</td>)}</tr>
       {config.details.map((d) => <tr key={d.key}><th scope="row">{d.label}</th>{compared.map((p) => <td key={p.id}>{p.details[d.key] || '—'}</td>)}</tr>)}
     </tbody></table></div><button type="button" className="text-link" onClick={() => setCompare([])}>Clear comparison</button></section>}
-    {shown.length ? <div className="pick-grid">{shown.map((p) => <article key={p.id} className="pick-card">
+    {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className="pick-grid">{group.picks.map((p) => <article key={p.id} className="pick-card">
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
+      {p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
+        <iframe title={`Map showing ${p.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.longitude - 0.006}%2C${p.latitude - 0.004}%2C${p.longitude + 0.006}%2C${p.latitude + 0.004}&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`} />
+        <a href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=16/${p.latitude}/${p.longitude}`} target="_blank" rel="noopener noreferrer" className="text-link">Open map <ArrowUpRight size={14}/></a>
+      </div>}
       <div className="pick-facts"><strong>{priceLabel(p, config.priceUnit)}</strong>{p.rating !== null && <span className="pick-rating"><Star size={14}/>My rating {p.rating} / 5</span>}</div>
       {p.summary && <p className="preserve-lines"><b>{config.summaryLabel}:</b> {p.summary}</p>}
       <dl>{config.details.map((d) => p.details[d.key] ? <div key={d.key}><dt>{d.label}</dt><dd>{p.details[d.key]}</dd></div> : null)}{p.provider && <div><dt>Recommended booking provider</dt><dd>{p.provider}</dd></div>}{p.address && <div><dt>Address</dt><dd>{p.address}</dd></div>}{p.website && <div><dt>Website</dt><dd><a className="text-link" href={p.website} target="_blank" rel="noopener noreferrer">Visit website</a></dd></div>}{p.verified_at && <div><dt>Last verified</dt><dd>{new Date(`${p.verified_at}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</dd></div>}</dl>
       {p.experience && <blockquote className={`pick-note ${p.source}`}><span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span><p className="preserve-lines">{p.experience}</p></blockquote>}
       {!p.experience && <span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span>}
       <footer><SaveButton type={p.kind === 'activity' ? 'activity' : 'place'} id={p.id} name={p.name}/>{p.booking_url && <a className="cta-button" href={p.booking_url} target="_blank" rel="noopener noreferrer">{config.linkLabel} <ArrowUpRight size={15}/></a>}<label className="compare-tick"><input type="checkbox" checked={compare.includes(p.id)} disabled={!compare.includes(p.id) && compare.length >= 3} onChange={() => toggle(p.id)}/>Compare</label></footer>
-    </article>)}</div> : <div className="empty-state"><h2>Nothing matches those filters</h2><p>Try a wider budget or another group.</p><button type="button" className="ghost-button" onClick={() => onSearch({})}>Clear filters</button></div>}
+    </article>)}</div></section>)}</div> : <div className="empty-state"><h2>Nothing matches those filters</h2><p>Try a wider budget or another group.</p><button type="button" className="ghost-button" onClick={() => onSearch({})}>Clear filters</button></div>}
   </>;
 }
 

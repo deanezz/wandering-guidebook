@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users } from 'lucide-react';
 import { DestinationSearch } from '@/components/destination-search';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
@@ -41,11 +41,25 @@ function Index() {
       </ul>
 
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Featured destinations</div><h2>Where next?</h2></div><Link to="/destinations" className="text-link">All destinations <ArrowRight size={15}/></Link></div>
-        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.destinations ? `${c.destinations} ${c.destinations === 1 ? 'destination' : 'destinations'}` : c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Draft slot · add a guide'}</p></div></Link>)}</div>
+        <div className="country-grid">{countries.map((c) => <Link key={c.slug} to="/destinations/$country" params={{ country: c.slug }} className={`country-card ${c.image ? '' : 'plain'}`}>{c.image && <img src={travelImage(c.image)} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{c.flag ? `${c.flag} ` : ''}{c.name}</h3><p>{c.destinations ? `${c.destinations} ${c.destinations === 1 ? 'destination' : 'destinations'}` : c.guides ? `${c.guides} ${c.guides === 1 ? 'guide' : 'guides'}` : 'Guide coming soon'}</p></div></Link>)}</div>
       </section>
 
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Explore by travel style</div><h2>Find the trip that fits you</h2></div></div>
         <div className="style-tiles">{TRAVEL_STYLES.map((style) => { const Icon = STYLE_ICONS[style]; return <Link key={style} to="/destinations" search={{ style }} className="style-tile"><Icon size={22}/>{style}</Link>; })}</div>
+      </section>
+
+      <section className="section reveal" aria-labelledby="discover-more-title">
+        <div className="section-heading"><div><div className="eyebrow">The whole journey</div><h2 id="discover-more-title">Explore more than destinations</h2><p>Find the right part of your trip, whether you are booking one experience or planning the whole journey.</p></div><Link to="/travel" className="text-link">Open travel marketplace <ArrowRight size={15}/></Link></div>
+        <div className="home-discovery-grid">
+          <Link to="/stays"><Building2 size={22}/><strong>Places to stay</strong><span>Hotels, hostels and apartments</span></Link>
+          <Link to="/restaurants"><Utensils size={22}/><strong>Food & restaurants</strong><span>Local favourites and dining</span></Link>
+          <Link to="/activities"><Ticket size={22}/><strong>Activities & tickets</strong><span>Attractions and experiences</span></Link>
+          <Link to="/nightlife"><Martini size={22}/><strong>Nightlife & events</strong><span>Clubs, bars and parties</span></Link>
+          <Link to="/hidden-gems"><Gem size={22}/><strong>Hidden gems</strong><span>Places beyond the obvious</span></Link>
+          <Link to="/tourist-traps"><BadgeCheck size={22}/><strong>Travel tips</strong><span>Avoid common mistakes</span></Link>
+          <Link to="/transport"><ArrowUpRight size={22}/><strong>Transport</strong><span>Trains, transfers and local travel</span></Link>
+          <Link to="/plan"><CalendarDays size={22}/><strong>Plan your trip</strong><span>Build a checklist and trip draft</span></Link>
+        </div>
       </section>
 
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Personal travel stories</div><h2>From real trips</h2></div><Link to="/stories" className="text-link">View all <ArrowRight size={15}/></Link></div>

@@ -118,7 +118,7 @@ export type PickInput = z.infer<typeof pickSchema>;
 export type Pick = Omit<PickInput, 'id'> & { id: string; city: string; country: string; destination_slug: string; country_slug: string; image: string };
 export const blankPick = (kind: PickKind): PickInput => ({ kind, destination_id: '', address: '', website: '', latitude: null, longitude: null, cover_image: '', verified_at: '', category: '', tags: [], name: '', area: '', summary: '', price: null, currency: 'EUR', price_estimated: true, rating: null, source: 'researched', experience: '', provider: '', booking_url: '', details: {}, published: false, is_free: false });
 
-export const pickSearchSchema = z.object({ city: z.string().optional(), category: z.string().optional(), type: z.string().optional(), budget: z.string().optional(), rating: z.string().optional(), tag: z.string().optional() });
+export const pickSearchSchema = z.object({ city: z.string().optional(), country: z.string().optional(), category: z.string().optional(), type: z.string().optional(), budget: z.string().optional(), rating: z.string().optional(), tag: z.string().optional() });
 export type PickSearch = z.infer<typeof pickSearchSchema>;
 
 // A price is only ever shown as the owner entered it; estimates are marked, and a missing price is said to be missing.
@@ -131,10 +131,12 @@ export function priceLabel(pick: Pick_<'price' | 'currency' | 'price_estimated' 
 }
 type Pick_<K extends keyof Pick> = { [P in K]: Pick[P] };
 
-export function filterPicks<T extends Pick_<'city' | 'category' | 'price' | 'rating' | 'tags' | 'details'>>(picks: T[], search: PickSearch): T[] {
+export function filterPicks<T extends Pick_<'city' | 'country' | 'category' | 'price' | 'rating' | 'tags' | 'details'>>(picks: T[], search: PickSearch): T[] {
   const budget = Number(search.budget);
   const rating = Number(search.rating);
-  return picks.filter((p) => (!search.city || p.city === search.city)
+  const city = search.city?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  const country = search.country?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  return picks.filter((p) => (!country || p.country.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase() === country) && (!city || p.city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(city))
     && (!search.category || p.category === search.category)
     && (!search.type || p.details['stay_type'] === search.type)
     && (!search.tag || p.tags.includes(search.tag))

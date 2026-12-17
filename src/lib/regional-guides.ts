@@ -1,0 +1,118 @@
+import type { TravelStory } from './travel';
+
+// Editorial starter guides. These are general research-based orientation pieces, not first-hand trip reports.
+// Seasonal details, entry rules, prices and opening hours should be checked before travel.
+export const regionalGuides: TravelStory[] = [
+  {
+    slug: 'brazil-from-rio-to-the-northeast',
+    title: 'Brazil: from Rio to the northeast',
+    destination: 'Brazil', region: 'South America', category: 'Travel guides',
+    excerpt: 'A first route through Brazil’s extraordinary scale: big-city energy, colonial streets, Atlantic beaches and the practicalities of moving between regions.',
+    readTime: '9 min read', image: 'amalfi',
+    sections: [
+      { title: 'Choose a region before choosing a route', text: 'Brazil is continental in scale, so trying to combine Rio de Janeiro, the Amazon, the Pantanal and the northeast in a short holiday usually means spending too much time in transit. For a first trip of 10–14 days, focus on Rio and one additional region. Rio pairs naturally with Paraty and Ilha Grande; Salvador pairs with the coast of Bahia; Recife can be a gateway to Olinda and Porto de Galinhas. Treat the Amazon and Pantanal as separate trips that need extra planning.' },
+      { title: 'Where to base yourself', text: 'In Rio, compare accommodation in Ipanema, Leblon, Copacabana and Botafogo by proximity to the places you plan to visit, not by beach access alone. Salvador’s historic Pelourinho is atmospheric for sightseeing, while Barra and Rio Vermelho offer different access to the waterfront and restaurants. In large cities, check recent neighbourhood advice, building security and the exact route between accommodation and evening plans before booking.' },
+      { title: 'Experiences worth building around', text: 'Allow time for Rio’s viewpoints and coastline, but do not make every day an attraction checklist. In Salvador, explore the historic centre with context from a reputable local guide and make room for Bahian food and music. In Bahia’s coastal towns, check tide conditions and transfer logistics before committing to remote accommodation. Nature trips should be booked with operators who explain group size, conservation practices and what is included.' },
+      { title: 'Getting around safely and efficiently', text: 'For long distances, compare domestic flights with overnight or intercity buses using the full door-to-door journey, baggage rules and arrival time. Use official airport transport, registered taxis or reputable ride-hailing services; confirm the vehicle and driver in the app. Keep valuables discreet, avoid displaying phones near busy roads, and ask accommodation staff about routes and areas to avoid after dark. Recheck local safety guidance shortly before departure.' },
+      { title: 'Food, budget and timing', text: 'Try regional dishes rather than expecting one national menu: moqueca and acarajé in Bahia, pão de queijo in Minas Gerais, and varied seafood along the coast. Costs change significantly between cities, beach resorts and remote excursions, so plan a flexible daily allowance rather than relying on a single national average. Summer holidays and major festivals can raise demand. Check the climate of each region separately because Brazil’s seasons and rainfall patterns vary widely.' },
+    ],
+  },
+  {
+    slug: 'argentina-buenos-aires-and-beyond',
+    title: 'Argentina: Buenos Aires and beyond',
+    destination: 'Argentina', region: 'South America', category: 'Travel guides',
+    excerpt: 'A practical introduction to Argentina, from Buenos Aires cafés and neighbourhoods to Mendoza, Patagonia and the distances between them.',
+    readTime: '8 min read', image: 'lisbon',
+    sections: [
+      { title: 'Build the trip around distance', text: 'Argentina rewards a focused itinerary. Buenos Aires deserves several days on its own; adding Mendoza, Iguazú Falls or Patagonia can require domestic flights and extra buffer time. Do not treat the country as a compact overland route. For a first visit of 10 days, choose the capital plus one region. Patagonia is vast, and the right base depends on whether the priority is hiking, glaciers, wildlife or lakes.' },
+      { title: 'Where to stay in Buenos Aires', text: 'Palermo is broad and varied, with restaurants, parks and nightlife; Recoleta is convenient for architecture and museums; San Telmo has historic character and a weekend market; and areas around central transit can be practical for shorter stays. Compare the precise block, noise levels and late-night transport rather than relying on neighbourhood names alone. Book accommodation with clear check-in arrangements and recent reviews.' },
+      { title: 'Food and local rhythm', text: 'Make time for parrillas, empanadas, medialunas and the city’s café culture. Dinner is often later than many visitors expect, and reservations can matter at popular restaurants. Mendoza is a natural choice for wineries and mountain scenery, while the northwest offers distinctive landscapes and regional food. In Patagonia, weather can change quickly, so keep plans flexible and choose excursions that match your experience.' },
+      { title: 'Money, transport and practical planning', text: 'Currency rules, exchange conditions and payment practices can change; check current official guidance before exchanging money or relying on a particular payment method. Keep more than one payment option and avoid carrying large amounts of cash. Use registered taxis or reputable ride-hailing where available, and check bus terminals and airport transfers in advance. Domestic flight schedules and baggage allowances should be checked directly with the airline.' },
+      { title: 'How long to spend', text: 'Allow at least four full days for a first look at Buenos Aires, longer if you want museums, football culture and day trips. Add three or four days for Mendoza or Iguazú, and substantially more for Patagonia. The best season depends on the region: Patagonia is most accessible in its warmer months, while the northwest and Iguazú have different heat and rainfall considerations. Verify park access, trail status and seasonal services before booking.' },
+    ],
+  },
+  {
+    slug: 'peru-lima-sacred-valley-and-cusco',
+    title: 'Peru: Lima, the Sacred Valley and Cusco',
+    destination: 'Peru', region: 'South America', category: 'Travel guides',
+    excerpt: 'How to combine Peru’s food capital, Andean landscapes and archaeological highlights without rushing the altitude adjustment.',
+    readTime: '9 min read', image: 'mountains',
+    sections: [
+      { title: 'Plan around altitude, not just the map', text: 'Cusco sits at high altitude, and the Sacred Valley is generally lower. Give yourself time to acclimatise, keep the first days gentle and avoid scheduling strenuous hikes immediately after arrival. Anyone with health concerns should seek medical advice before travelling to altitude. Hydrate, rest, and take symptoms seriously; severe or worsening symptoms need prompt medical attention. The order of Lima, Sacred Valley and Cusco can be adjusted to suit flights and acclimatisation needs.' },
+      { title: 'Lima: food, coastline and neighbourhoods', text: 'Miraflores is a convenient base for the coastal promenade, parks and restaurants; Barranco offers an artistic atmosphere and nightlife; and the historic centre is best explored with attention to opening times and local advice. Lima’s food scene ranges from markets and casual cevicherías to destination restaurants. Seafood is best chosen from busy, reputable places, and visitors should be mindful of food hygiene and personal dietary needs.' },
+      { title: 'The Sacred Valley and Cusco', text: 'The Sacred Valley is not one attraction but a collection of towns, landscapes and archaeological sites. Ollantaytambo can be a useful base for exploring the valley and connecting to rail services. Cusco’s historic centre is walkable but steep, with cobbled streets and changing weather. Build in time for acclimatisation, local markets and museums rather than packing every site into one day.' },
+      { title: 'Machu Picchu and permits', text: 'Access to Machu Picchu is controlled through timed circuits and ticket availability can be limited. Buy tickets through official channels or a clearly reputable operator, and confirm the circuit, entry time, train, bus and onward transfers as one connected plan. Rules and routes can change. Do not assume a general entrance ticket includes Huayna Picchu or other additional hikes; verify each component before paying.' },
+      { title: 'Budget, transport and responsible travel', text: 'Costs vary with train class, guided visits, season and how far ahead tickets are booked. Compare the complete cost of a package with booking transport and entry separately. Use licensed guides and respect site barriers; archaeological locations are fragile. For long journeys, choose established bus companies or flights with realistic connection buffers. Carry small cash for local purchases while keeping documents and valuables secure.' },
+    ],
+  },
+  {
+    slug: 'colombia-medellin-cartagena-and-coffee-country',
+    title: 'Colombia: Medellín, Cartagena and coffee country',
+    destination: 'Colombia', region: 'South America', category: 'Travel guides',
+    excerpt: 'A balanced first route through Colombia, combining city life, Caribbean history and the green landscapes of the coffee region.',
+    readTime: '8 min read', image: 'marrakech',
+    sections: [
+      { title: 'Pick two or three regions', text: 'Colombia’s geography makes internal flights useful, but every extra stop adds airport time. A first 10–14 day route might combine Medellín with the coffee region, or Cartagena with nearby Caribbean destinations. Trying to add Bogotá, the Pacific coast and the Amazon to the same trip is likely to feel rushed. Check current regional travel advice before choosing remote or border areas.' },
+      { title: 'Medellín and the coffee region', text: 'In Medellín, compare El Poblado, Laureles and other neighbourhoods based on atmosphere, transport and the exact accommodation location. Use the city’s public transport where practical and follow local guidance for late-night journeys. In the coffee region, Salento and nearby rural stays provide access to landscapes and farms; confirm transfer arrangements because rural transport can be less frequent than city services.' },
+      { title: 'Cartagena and the Caribbean coast', text: 'The walled city is atmospheric but can be hot and busy; Getsemaní offers a different feel, while Bocagrande is more modern and coastal. Check room cooling, noise and walking routes before booking. For boat trips to nearby islands, use licensed operators, confirm what the price includes and check sea conditions. Agree prices before accepting services and be cautious of unsolicited offers.' },
+      { title: 'Safety and moving around', text: 'Use reputable ride-hailing or registered taxis, avoid displaying phones and valuables in public, and ask trusted local hosts about current neighbourhood conditions. Do not accept drinks or food from strangers, and keep control of personal belongings in nightlife settings. Keep copies of important documents separately. For intercity travel, compare flights and established bus operators, allowing generous time for mountain roads and weather.' },
+      { title: 'Food, budget and best time', text: 'Try regional dishes such as arepas, bandeja paisa and Caribbean seafood, while choosing busy, well-reviewed places. Colombia has varied climates rather than one simple best season; rainfall differs by region and altitude. Costs vary between major cities, islands and rural tours. Check current park fees, boat schedules and weather, and support community-led experiences where possible.' },
+    ],
+  },
+  {
+    slug: 'japan-first-timer-route-tokyo-kyoto-osaka',
+    title: 'Japan for first-timers: Tokyo, Kyoto and Osaka',
+    destination: 'Japan', region: 'Asia', category: 'Travel guides',
+    excerpt: 'A clear first itinerary through Japan’s major cities, with advice on rail travel, neighbourhood bases, etiquette and pacing.',
+    readTime: '9 min read', image: 'kyoto',
+    sections: [
+      { title: 'A sensible first route', text: 'For 10–14 days, divide time between Tokyo, Kyoto and Osaka rather than adding too many overnight stops. Tokyo rewards several days because its districts feel like separate cities. Kyoto is best explored at a slower pace, while Osaka makes a useful base for food and evening outings. Consider a night in a smaller town only if it adds a distinct experience and does not create a tiring transfer day.' },
+      { title: 'Where to stay', text: 'In Tokyo, choose a base near a useful rail or metro connection; Shinjuku, Shibuya, Ueno, Tokyo Station and Ginza each suit different travel styles. In Kyoto, compare areas around Kyoto Station with central districts such as Sanjo and Kawaramachi. Osaka visitors often choose Namba for food and nightlife or Umeda for transport connections. Check the last train times if planning late evenings.' },
+      { title: 'Transport and rail passes', text: 'An IC transport card is convenient for many local journeys. Long-distance rail passes are not automatically cheaper: compare the current pass price with the exact route and train types you intend to use. Reserve seats for busy periods and understand luggage rules on relevant services. Airport transfers differ by airport, so check the arrival terminal and the final destination before buying tickets.' },
+      { title: 'Etiquette and experiences', text: 'Keep voices low on public transport, queue where marked, follow rubbish and recycling rules, and ask before photographing people or private property. In Kyoto, stay out of private lanes and respect local requests around photography. Try markets, neighbourhood restaurants, gardens and smaller museums as well as headline attractions. Popular restaurants may require reservations or have specific ordering systems.' },
+      { title: 'Budget and timing', text: 'Accommodation prices rise during major holiday periods, cherry blossom season and autumn foliage in popular areas. Book high-demand stays and special experiences early, but leave some flexible time. Carry a payment card and some cash because payment methods vary. Check current entry rules, attraction opening days and seasonal transport notices before departure.' },
+    ],
+  },
+  {
+    slug: 'thailand-bangkok-north-and-islands',
+    title: 'Thailand: Bangkok, the north and the islands',
+    destination: 'Thailand', region: 'Asia', category: 'Travel guides',
+    excerpt: 'A flexible Thailand route that balances Bangkok’s energy, northern culture and a carefully chosen stretch of coastline.',
+    readTime: '9 min read', image: 'marrakech',
+    sections: [
+      { title: 'Choose the coast to match the season', text: 'Thailand’s two main island and beach regions can have different weather patterns. The Andaman coast and the Gulf islands do not share identical rainy seasons, so check the specific island and month rather than relying on a generic “best time” chart. Choose one coastal area for a shorter trip; changing coasts can consume a full day in transfers.' },
+      { title: 'Bangkok: make the city manageable', text: 'Stay near a BTS or MRT station if you expect to move around frequently. Riverside accommodation offers a different pace but may require more boat or road transfers. Group visits by area: temples and the old city, riverside markets, modern shopping districts and food neighbourhoods. Dress respectfully at temples, follow posted rules and check opening hours before travelling across the city.' },
+      { title: 'Northern Thailand', text: 'Chiang Mai is a practical base for markets, temples, cooking classes and day trips; Chiang Rai is a separate journey and should not be treated as a quick add-on. Choose ethical wildlife experiences that do not involve riding, performances or direct contact with animals. In rural areas, use established guides and confirm what transport, meals and permits are included.' },
+      { title: 'Getting around and staying safe', text: 'Use official airport transport, reputable ride-hailing or licensed taxis, and agree fares before starting a journey when there is no meter. For ferries and speedboats, check operator reputation, weather and safety equipment; do not travel in unsafe sea conditions. Be cautious with scooter rentals: local licensing, insurance and road conditions matter, and an international driving permit may be required. Never assume travel insurance covers riding without the correct licence.' },
+      { title: 'Food, budget and respectful travel', text: 'Street food can be excellent; choose busy stalls with high turnover and food cooked fresh. Carry water, use sun protection and plan around heat. Costs vary widely between Bangkok, smaller towns and resort islands, especially for accommodation and boat transfers. Respect local customs, avoid disrespectful behaviour around religious sites and the monarchy, and check current laws before travelling.' },
+    ],
+  },
+  {
+    slug: 'vietnam-hanoi-hue-hoi-an-and-saigon',
+    title: 'Vietnam: from Hanoi to Ho Chi Minh City',
+    destination: 'Vietnam', region: 'Asia', category: 'Travel guides',
+    excerpt: 'A north-to-south introduction to Vietnam, connecting food-focused cities, imperial history, lantern-lit streets and the practicalities of long-distance travel.',
+    readTime: '9 min read', image: 'kyoto',
+    sections: [
+      { title: 'Do not underestimate the distance', text: 'Vietnam is long and travel between north, central and southern regions takes planning. For 10 days, focus on one or two regions; for two or three weeks, a north-to-south route becomes more realistic. Domestic flights save time on long legs, while trains offer a slower coastal journey. Leave buffer time around flights and avoid planning an international departure immediately after a long bus or train connection.' },
+      { title: 'Hanoi and the north', text: 'The Old Quarter is atmospheric and busy, while areas around Hoàn Kiếm Lake and the French Quarter offer different accommodation styles. Explore on foot in short sections, cross roads steadily and predictably, and follow local pedestrian guidance. Consider a longer excursion to Ninh Bình or a carefully planned northern mountain trip rather than stacking multiple overnight tours back to back.' },
+      { title: 'Central Vietnam', text: 'Huế provides historical context and a slower pace; Hội An is known for its old town, riverside setting and nearby beaches. Da Nang is a larger coastal city and a useful transport hub. In Hội An, visit early or later in the day to avoid the busiest periods, respect residents and avoid blocking narrow streets for photographs. Check seasonal flooding and weather alerts before booking central Vietnam stays.' },
+      { title: 'Ho Chi Minh City and the south', text: 'Choose accommodation near the districts you expect to visit and check traffic noise before booking. The city is energetic and spread out; use reputable transport services and allow time for road congestion. Food tours and market visits can help visitors understand the city’s regional variety. Day trips to the Mekong Delta differ considerably, so compare small-group itineraries and the amount of time spent travelling versus on the water.' },
+      { title: 'Practicalities, food and budget', text: 'Check visa and entry requirements through official government channels before booking, as eligibility and permitted stay can change. Carry small notes for everyday purchases, confirm prices before ordering where menus are unclear, and use reputable operators for overnight transport and boat trips. Try regional noodle soups, bánh mì, fresh herbs and local coffee. Budget depends heavily on room standard, internal flights and guided excursions; verify current prices locally.' },
+    ],
+  },
+  {
+    slug: 'indonesia-bali-java-and-the-islands',
+    title: 'Indonesia: Bali, Java and choosing your islands',
+    destination: 'Indonesia', region: 'Asia', category: 'Travel guides',
+    excerpt: 'A practical way to plan Indonesia without trying to fit an archipelago into one rushed itinerary.',
+    readTime: '9 min read', image: 'mountains',
+    sections: [
+      { title: 'Treat Indonesia as an archipelago', text: 'Indonesia is made up of thousands of islands, and transfers can be slower and less predictable than distances suggest. For a first 10–14 day visit, choose Bali alone or combine Bali with one nearby island or Java. Adding several islands can turn a holiday into a sequence of airports, ports and hotel check-ins. Keep a buffer before international flights, especially after boat transfers.' },
+      { title: 'Choosing a base in Bali', text: 'Ubud is inland and suits visitors interested in arts, temples and green landscapes; Canggu and Seminyak have busy café, surf and nightlife scenes; Sanur is generally calmer and useful for some boat connections; and Uluwatu is spread out, with beaches and cliffside venues reached by road. Traffic can make short distances take a long time. Choose accommodation based on the daily area you want to explore.' },
+      { title: 'Java and nearby islands', text: 'Java offers major cultural and natural highlights, including Yogyakarta and the landscapes around its volcanic regions. Plan sunrise excursions with reputable operators and check current access restrictions, weather and volcanic advisories. Nusa Penida and the Gili Islands involve sea transfers; compare operators, departure ports and luggage rules, and do not travel when sea conditions are unsafe.' },
+      { title: 'Respectful and responsible travel', text: 'Dress appropriately at temples, follow local instructions and use a sarong where required. Never climb on sacred structures or disturb ceremonies for photographs. Choose wildlife activities that avoid handling or riding animals, and be cautious of attractions that advertise close contact with wild species. Reduce plastic where practical, use refillable water options that are safe for visitors, and respect local communities and water restrictions.' },
+      { title: 'Transport, costs and timing', text: 'Use licensed drivers or reputable ride-hailing where available, and check local rules for scooter use and insurance. Many travel insurance policies exclude incidents involving unlicensed riding. Costs vary between resort areas, inland towns and remote islands; boat transfers and private drivers can add up. Indonesia’s climate varies by island and elevation, so check local seasonal conditions, ferry schedules and current entry requirements before confirming plans.' },
+    ],
+  },
+];

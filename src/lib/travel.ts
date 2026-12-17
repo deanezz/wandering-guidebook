@@ -1,3 +1,5 @@
+import { regionalGuides } from './regional-guides';
+
 export type TravelStory = {
   slug: string;
   title: string;
@@ -11,7 +13,7 @@ export type TravelStory = {
 };
 
 // A small, fixed demo collection; a growing publication should store content outside code.
-export const stories: TravelStory[] = [
+const baseStories: TravelStory[] = [
   { slug: 'a-slower-side-of-the-amalfi-coast', title: 'A slower side of the Amalfi Coast', destination: 'Italy', region: 'Europe', category: 'Personal stories', excerpt: 'Salt in the air, winding coastal paths, and the little moments that make you stay a little longer.', readTime: '8 min read', image: 'amalfi', sections: [
     { title: 'Take the long way', text: 'The coast is best approached without a checklist. Leave time between towns, wander away from the main square, and let a small café become the highlight of the afternoon. This sample travel journal is a starting point for your own story, not a record of a trip taken by the author.' },
     { title: 'A little planning goes a long way', text: 'Consider visiting in spring or early autumn, when the heat is gentler. Check seasonal ferry schedules before relying on a boat connection, and book accommodation early. Coastal roads can be busy, so allow more time than the distance suggests.' },
@@ -40,6 +42,7 @@ export const stories: TravelStory[] = [
     { title: 'Keep the essentials close', text: 'Carry travel documents, necessary medication, and valuables in your hand luggage. Check airline restrictions and entry requirements before leaving. A lighter bag should never come at the expense of safety or health.' },
   ] },
 ];
+export const stories: TravelStory[] = [...baseStories, ...regionalGuides];
 export function filterStories(category = '', query = '') {
   const q = query.trim().toLowerCase();
   return stories.filter(story => (!category || story.category === category || story.region === category) && (!q || `${story.title} ${story.destination} ${story.excerpt}`.toLowerCase().includes(q)));

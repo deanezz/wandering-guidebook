@@ -2,28 +2,24 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Lock } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
 import { comparePrices, getPriceAccess } from '@/lib/price-search.functions';
 import { formatPrice, priceSearchSchema, stayDatesProblem, type PriceSource } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
 
 export const Route = createFileRoute('/compare')({
-  head: () => pageMeta('Compare prices', 'Members compare prices for stays on Booking.com, Airbnb and Hostelworld, and for tickets to experiences, parties and festivals.'),
+  head: () => pageMeta('Compare prices', 'Compare stays and tickets across booking sites before you book.'),
   component: Compare,
 });
 
 function Compare() {
-  const { user, ready } = useSession();
   const loadAccess = useServerFn(getPriceAccess);
-  const access = useQuery({ queryKey: ['price-access', user?.id ?? ''], queryFn: () => loadAccess(), enabled: ready && !!user, staleTime: 60000 });
-  const checking = !ready || (!!user && access.isPending);
+  const access = useQuery({ queryKey: ['price-access'], queryFn: () => loadAccess(), staleTime: 60000 });
   return <main className="page-container compare">
-    <div className="article-title"><div className="eyebrow">For members</div><h1>Compare prices before you book.</h1><p>Enter a place and your dates, and see the prices found on Booking.com, Airbnb and Hostelworld side by side — or look up tickets for experiences, parties and festivals, with a link to each seller.</p></div>
-    {access.data?.allowed ? <Finder/> : <aside className="member-panel locked" aria-label="Price comparison for members">
-      <div className="eyebrow"><Lock size={14}/>Members only</div><h2>The price comparison is part of the membership</h2>
-      <p>Members search stays and tickets here as often as they like, alongside the booking details on every story.</p>
-      {checking ? <p role="status">Checking your membership…</p> : access.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="editor-button">Become a member — from €9.99 a month <ArrowUpRight size={15}/></Link>}
+    <div className="article-title"><div className="eyebrow">Free while you travel</div><h1>Compare prices before you book.</h1><p>Enter a place and your dates, and see the prices found on Booking.com, Airbnb and Hostelworld side by side — or look up tickets for experiences, parties and festivals, with a link to each seller.</p></div>
+    {access.data?.allowed ? <Finder/> : <aside className="member-panel locked" aria-label="Free price comparison">
+      <div className="eyebrow"><Lock size={14}/>Sign in required</div><h2>Compare prices for free</h2>
+      <p>Sign in to use price comparisons. No paid membership is required.</p>
+      {access.isPending ? <p role="status">Loading…</p> : access.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="editor-button">Sign in <ArrowUpRight size={15}/></Link>}
     </aside>}
   </main>;
 }
@@ -76,7 +72,7 @@ function Finder() {
     {run.isPending && <p role="status" className="compare-note">Looking up prices on each site. This usually takes up to half a minute.</p>}
     {run.isError && <p role="alert" className="editor-error compare-note">The search could not be run right now. Please try again in a moment.</p>}
     {result?.error && <p role="alert" className="editor-error compare-note">{result.error}</p>}
-    {result && !result.allowed && <p role="alert" className="editor-error compare-note">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
+    {result && !result.allowed && <p role="alert" className="editor-error compare-note">Your sign-in session may have expired. <Link to="/auth" search={{ next: "account" }} className="text-link">Sign in again</Link></p>}
     {result?.allowed && !result.error && <>
       <p className="compare-note">{found ? 'Prices were read from each site a moment ago and can change. Check what each price covers, and confirm the final price on the seller’s page before you pay.' : sources.length ? 'No prices could be read this time. You can still open each site below.' : 'No sellers were found for that search. Try a more specific name or place.'}</p>
       <div className="compare-results">{sources.map((s) => <SourceCard key={s.id} source={s} stays={kind === 'stays'}/>)}</div>

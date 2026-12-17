@@ -26,7 +26,7 @@ export const GUIDE_SECTION_KEYS = GUIDE_SECTIONS.map((s) => s.key) as [GuideSect
 export const SOURCE_LABEL: Record<SectionSource, string> = { personal: 'First-hand experience', researched: 'General research' };
 
 export function emptyPremium(): PremiumText {
-  return Object.fromEntries(GUIDE_SECTIONS.map((s) => [s.key, { text: '', source: 'personal' }])) as PremiumText;
+  return Object.fromEntries(GUIDE_SECTIONS.map((s) => [s.key, { text: '', source: s.personal ? 'personal' : 'researched' }])) as PremiumText;
 }
 // Reads stored sections, ignoring anything unknown or malformed.
 export function readPremium(stored: unknown): PremiumText {
