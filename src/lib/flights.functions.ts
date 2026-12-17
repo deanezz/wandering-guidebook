@@ -8,7 +8,7 @@ export const findFlights = createServerFn({ method: 'POST' })
   .handler(async ({ data }): Promise<FlightResult> => {
     const problem = flightDatesProblem(data, new Date());
     if (problem) return { allowed: true, error: problem, sources: [], estimates: null };
-    if (!process.env.DUFFEL_ACCESS_TOKEN) return { allowed: true, error: 'Duffel is not configured yet. Add DUFFEL_ACCESS_TOKEN in Lovable Secrets to enable live flight offers.', sources: [], estimates: null };
+    if (!process.env['DUFFEL_ACCESS_TOKEN']) return { allowed: true, error: 'Duffel is not configured yet. Add DUFFEL_ACCESS_TOKEN in Lovable Secrets to enable live flight offers.', sources: [], estimates: null };
     const { searchFlights } = await import('./flights.server');
     try { return { allowed: true, error: '', ...(await searchFlights(data)) }; }
     catch (error) { console.error('Flight search failed', error); return { allowed: true, error: 'The search could not be run right now. Please try again in a moment.', sources: [], estimates: null }; }
