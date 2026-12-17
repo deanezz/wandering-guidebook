@@ -91,7 +91,7 @@ export function cheaperWays(input: FlightSearch): CheaperWay[] {
   ];
 }
 
-export type FlightOffer = { airline: string; price: number; currency: string; note: string; outbound: string; inbound: string; duration: string; stops: number | null; stopover: string; baggage: string };
+export type FlightOffer = { id?: string; airline: string; price: number; currency: string; note: string; outbound: string; inbound: string; duration: string; stops: number | null; stopover: string; baggage: string; expiresAt?: string };
 // One site's prices, read for the exact trip at readAt. bagsFiltered says whether the bag choice was applied to them.
 export type FlightSource = { id: string; site: string; link: string; offers: FlightOffer[]; failed: boolean; readAt: string; bagsFiltered: boolean };
 export type DayEstimate = { date: string; price: number; url: string };
