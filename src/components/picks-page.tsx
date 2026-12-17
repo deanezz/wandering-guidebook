@@ -93,7 +93,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       <tr><th scope="row">{config.summaryLabel}</th>{compared.map((p) => <td key={p.id}>{p.summary || '—'}</td>)}</tr>
       {config.details.map((d) => <tr key={d.key}><th scope="row">{d.label}</th>{compared.map((p) => <td key={p.id}>{p.details[d.key] || '—'}</td>)}</tr>)}
     </tbody></table></div><button type="button" className="text-link" onClick={() => setCompare([])}>Clear comparison</button></section>}
-    {shown.length ? <div className="pick-grid">{shown.map((p) => <article key={p.id} className="pick-card">
+    {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className="pick-grid">{group.picks.map((p) => <article key={p.id} className="pick-card">
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
       <div className="pick-facts"><strong>{priceLabel(p, config.priceUnit)}</strong>{p.rating !== null && <span className="pick-rating"><Star size={14}/>My rating {p.rating} / 5</span>}</div>
@@ -102,7 +102,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       {p.experience && <blockquote className={`pick-note ${p.source}`}><span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span><p className="preserve-lines">{p.experience}</p></blockquote>}
       {!p.experience && <span className={`source-tag ${p.source}`}>{SOURCE[p.source]}</span>}
       <footer><SaveButton type={p.kind === 'activity' ? 'activity' : 'place'} id={p.id} name={p.name}/>{p.booking_url && <a className="cta-button" href={p.booking_url} target="_blank" rel="noopener noreferrer">{config.linkLabel} <ArrowUpRight size={15}/></a>}<label className="compare-tick"><input type="checkbox" checked={compare.includes(p.id)} disabled={!compare.includes(p.id) && compare.length >= 3} onChange={() => toggle(p.id)}/>Compare</label></footer>
-    </article>)}</div> : <div className="empty-state"><h2>Nothing matches those filters</h2><p>Try a wider budget or another group.</p><button type="button" className="ghost-button" onClick={() => onSearch({})}>Clear filters</button></div>}
+    </article>)}</div></section>)}</div> : <div className="empty-state"><h2>Nothing matches those filters</h2><p>Try a wider budget or another group.</p><button type="button" className="ghost-button" onClick={() => onSearch({})}>Clear filters</button></div>}
   </>;
 }
 
