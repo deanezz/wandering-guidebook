@@ -7,6 +7,7 @@ Status: **not executed**. This runbook is intentionally conservative. Do not run
 - File: `wandering-guidebook_261216.backup`
 - Format: PostgreSQL custom archive (magic `PGDMP`, archive version 1.16)
 - Size: 837,981 bytes
+- SHA-256: `83f6f2dfd6f005d0ef638013bc979788d2d1b01a4cbfaaf06906419a56a32a09`
 - A raw identifier scan found application objects including `travel_posts`, `travel_post_booking_details`, `user_roles`, `subscriptions`, `lifetime_memberships`, `club_countries`, and `destinations`.
 - A raw string scan is not an archive TOC, schema review, integrity check, or successful restore.
 
