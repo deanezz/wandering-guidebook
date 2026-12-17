@@ -5,7 +5,7 @@ import { filterStories } from '@/lib/travel';
 import { hasMemberAccess } from '@/lib/membership';
 import { emptyPremium, filledSections, memberSections, premiumPreview } from '@/lib/guide-sections';
 import { countryCards, countrySchema, destinationSchema, filterCountries, flagFromCode, ownsCover } from '@/lib/countries';
-import { searchPlaces } from '@/components/destination-search';
+import { searchPlaces } from '@/lib/universal-search';
 import { blankPick, filterPicks, passComparison, pickSchema, priceLabel, sortByValue } from '@/lib/picks';
 import { canComparePrices, cleanOffers, priceSearchSchema, stayDatesProblem } from '@/lib/price-search';
 import { cheaperWays, cleanDayEstimates, cleanFlights, flightDatesProblem, flightLinks, flightSearchSchema, type FlightSearch } from '@/lib/flights';

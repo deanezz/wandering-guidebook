@@ -52,14 +52,15 @@ export type FlightTrackingResult = {
   error: string;
 };
 
-const isoDay = /^\\d{4}-\\d{2}-\\d{2}$/;
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 const clean = (value: unknown) => typeof value === 'string' ? value.slice(0, 120) : '';
 const time = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? value : '';
 
 export async function lookupFlight(ident: string, date: string): Promise<FlightTrackingResult> {
   const apiKey = process.env['FLIGHTAWARE_API_KEY'];
   if (!apiKey) return { provider: 'FlightAware', checkedAt: new Date().toISOString(), flights: [], error: 'Live flight tracking is not connected yet. Add FLIGHTAWARE_API_KEY in Lovable Secrets to enable FlightAware tracking.' };
-  if (!isoDay.test(date) || Number.isNaN(Date.parse(date + 'T00:00:00Z'))) {
+  const parsedDay = new Date(date + 'T00:00:00.000Z');
+  if (!isoDay.test(date) || Number.isNaN(parsedDay.getTime()) || parsedDay.toISOString().slice(0, 10) !== date) {
     return { provider: 'FlightAware', checkedAt: new Date().toISOString(), flights: [], error: 'Choose a valid flight date.' };
   }
   const start = new Date(date + 'T00:00:00Z').toISOString();
