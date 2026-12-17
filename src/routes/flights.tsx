@@ -97,10 +97,8 @@ function TripForm({ search, urlProblem }: { search: FlightUrl; urlProblem: strin
 }
 
 function Results({ trip }: { trip: FlightSearch }) {
-  const { user, ready } = useSession();
   const loadAccess = useServerFn(getPriceAccess);
-  const access = useQuery({ queryKey: ['price-access', user?.id ?? ''], queryFn: () => loadAccess(), enabled: ready && !!user, staleTime: 60000 });
-  const checking = !ready || (!!user && access.isPending);
+  const access = useQuery({ queryKey: ['price-access'], queryFn: () => loadAccess(), staleTime: 60000 });
   const search = useServerFn(findFlights);
   const run = useMutation({ mutationFn: search });
   const result = run.data;
