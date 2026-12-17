@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as CreatorsRouteImport } from './routes/creators'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as HiddenGemsRouteImport } from './routes/hidden-gems'
@@ -26,6 +27,7 @@ import { Route as StaysRouteImport } from './routes/stays'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
 import { Route as TransportRouteImport } from './routes/transport'
+import { Route as TravelRouteImport } from './routes/travel'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedPicksRouteImport } from './routes/_authenticated/picks'
@@ -65,6 +67,11 @@ const AuthRoute = AuthRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreatorsRoute = CreatorsRouteImport.update({
+  id: '/creators',
+  path: '/creators',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinationsRoute = DestinationsRouteImport.update({
@@ -120,6 +127,11 @@ const TouristTrapsRoute = TouristTrapsRouteImport.update({
 const TransportRoute = TransportRouteImport.update({
   id: '/transport',
   path: '/transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TravelRoute = TravelRouteImport.update({
+  id: '/travel',
+  path: '/travel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -187,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
@@ -198,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/travel': typeof TravelRoute
   '/account': typeof AuthenticatedAccountRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
@@ -216,6 +230,7 @@ export interface FileRoutesByTo {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
@@ -227,6 +242,7 @@ export interface FileRoutesByTo {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/travel': typeof TravelRoute
   '/account': typeof AuthenticatedAccountRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
@@ -247,6 +263,7 @@ export interface FileRoutesById {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
   '/hidden-gems': typeof HiddenGemsRoute
@@ -258,6 +275,7 @@ export interface FileRoutesById {
   '/stories': typeof StoriesRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
+  '/travel': typeof TravelRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/picks': typeof AuthenticatedPicksRoute
@@ -278,6 +296,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/creators'
     | '/destinations'
     | '/flights'
     | '/hidden-gems'
@@ -289,6 +308,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/travel'
     | '/account'
     | '/checkout'
     | '/picks'
@@ -307,6 +327,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/creators'
     | '/destinations'
     | '/flights'
     | '/hidden-gems'
@@ -318,6 +339,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/travel'
     | '/account'
     | '/checkout'
     | '/picks'
@@ -337,6 +359,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/creators'
     | '/destinations'
     | '/flights'
     | '/hidden-gems'
@@ -348,6 +371,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/tourist-traps'
     | '/transport'
+    | '/travel'
     | '/_authenticated/account'
     | '/_authenticated/checkout'
     | '/_authenticated/picks'
@@ -368,6 +392,7 @@ export interface RootRouteChildren {
   ActivitiesRoute: typeof ActivitiesRoute
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
+  CreatorsRoute: typeof CreatorsRoute
   DestinationsRoute: typeof DestinationsRoute
   FlightsRoute: typeof FlightsRoute
   HiddenGemsRoute: typeof HiddenGemsRoute
@@ -379,6 +404,7 @@ export interface RootRouteChildren {
   StoriesRoute: typeof StoriesRoute
   TouristTrapsRoute: typeof TouristTrapsRoute
   TransportRoute: typeof TransportRoute
+  TravelRoute: typeof TravelRoute
   DestinationsCountryRoute: typeof DestinationsCountryRoute
   JournalSlugRoute: typeof JournalSlugRoute
   DestinationsCountryDestinationRoute: typeof DestinationsCountryDestinationRoute
@@ -427,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/creators': {
+      id: '/creators'
+      path: '/creators'
+      fullPath: '/creators'
+      preLoaderRoute: typeof CreatorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/destinations': {
@@ -504,6 +537,13 @@ declare module '@tanstack/react-router' {
       path: '/transport'
       fullPath: '/transport'
       preLoaderRoute: typeof TransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/travel': {
+      id: '/travel'
+      path: '/travel'
+      fullPath: '/travel'
+      preLoaderRoute: typeof TravelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -616,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesRoute: ActivitiesRoute,
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
+  CreatorsRoute: CreatorsRoute,
   DestinationsRoute: DestinationsRoute,
   FlightsRoute: FlightsRoute,
   HiddenGemsRoute: HiddenGemsRoute,
@@ -627,6 +668,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesRoute: StoriesRoute,
   TouristTrapsRoute: TouristTrapsRoute,
   TransportRoute: TransportRoute,
+  TravelRoute: TravelRoute,
   DestinationsCountryRoute: DestinationsCountryRoute,
   JournalSlugRoute: JournalSlugRoute,
   DestinationsCountryDestinationRoute: DestinationsCountryDestinationRoute,
