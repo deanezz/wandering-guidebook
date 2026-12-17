@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi } from 'lucide-react';
 import { DestinationSearch } from '@/components/destination-search';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
@@ -27,8 +27,8 @@ function Index() {
       <img src={travelImage(real && featured?.image ? featured.image : 'amalfi')} alt={real && featured ? featured.title : 'Pastel hillside houses overlooking the Amalfi Coast and the sea'} width={1792} height={1008} fetchPriority="high"/>
       <div className="hero-content"><div className="hero-text">
         <span className="hero-pill"><Globe2 size={14}/>First-hand trips across {COUNTRIES_TRAVELLED} countries</span>
-        <h1><span>Travel More.</span><span>Experience More.</span><span>Spend Smarter.</span></h1>
-        <p>Personal stories, complete city guides, best-value stays, tickets and nightlife — from someone who has already been.</p>
+        <h1><span>Find your</span><span>kind of</span><span>elsewhere.</span></h1>
+        <p>Discover places, plan your next escape and bring every part of your journey together.</p>
         <DestinationSearch countries={clubCountries}/>
         <div className="hero-links"><Link to="/destinations">Browse all destinations <ArrowRight size={14}/></Link><Link to="/membership">Go Premium <ArrowUpRight size={14}/></Link></div>
       </div></div>
@@ -58,6 +58,12 @@ function Index() {
           <Link to="/hidden-gems"><Gem size={22}/><strong>Hidden gems</strong><span>Places beyond the obvious</span></Link>
           <Link to="/tourist-traps"><BadgeCheck size={22}/><strong>Travel tips</strong><span>Avoid common mistakes</span></Link>
           <Link to="/transport"><ArrowUpRight size={22}/><strong>Transport</strong><span>Trains, transfers and local travel</span></Link>
+          <Link to="/transport"><Car size={22}/><strong>Car rental</strong><span>Road trips and car hire guidance</span></Link>
+          <Link to="/transport"><TrainFront size={22}/><strong>Trains & rail passes</strong><span>Rail routes and pass guidance</span></Link>
+          <Link to="/transport"><Bus size={22}/><strong>Bus & coach</strong><span>Intercity and local bus travel</span></Link>
+          <Link to="/transport"><Luggage size={22}/><strong>Airport transfers</strong><span>Plan airport connections</span></Link>
+          <Link to="/plan"><ShieldCheck size={22}/><strong>Travel insurance</strong><span>Understand cover and exclusions</span></Link>
+          <Link to="/plan"><Wifi size={22}/><strong>eSIM & connectivity</strong><span>Stay connected abroad</span></Link>
           <Link to="/plan"><CalendarDays size={22}/><strong>Plan your trip</strong><span>Build a checklist and trip draft</span></Link>
         </div>
       </section>
