@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
-import { BAG_CHOICES, cheaperWays, flightDatesProblem, flightLinks, flightSearchSchema, stopsLabel, type FlightEstimates, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
+import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
 import { getPriceAccess } from '@/lib/price-search.functions';
 import { formatPrice } from '@/lib/price-search';
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/flights')({
     if (raw['direct'] === true || raw['direct'] === 'true') out.direct = true;
     return out;
   },
-  head: () => pageMeta('Flights', 'Search a flight once and open it on Google Flights, Skyscanner, Kayak and Momondo. Premium members also see live prices and the cheapest days to fly, with estimates clearly marked.'),
+  head: () => pageMeta('Flights', 'Search live airline flight offers with Duffel.'),
   component: Flights,
 });
 
@@ -42,7 +42,7 @@ function Flights() {
   const search = Route.useSearch();
   const { trip, problem } = readTrip(search);
   return <main className="page-container compare flights">
-    <div className="article-title"><div className="eyebrow">Flights</div><h1>Find the cheapest way to get there.</h1><p>Enter your trip once and open it on the main flight comparison sites, already filled in. Premium members also see live prices read from those sites and the cheapest days to fly. Elsewhere never makes up a flight price: every figure is marked as a live search result or as an estimate.</p></div>
+    <div className="article-title"><div className="eyebrow">Flights</div><h1>Find the cheapest way to get there.</h1><p>Search current flight offers from airlines through Duffel. Prices and availability can change until confirmed.</p></div>
     <div className="compare-box">
       <TripForm key={JSON.stringify(search)} search={search} urlProblem={problem}/>
       {trip && <Results key={JSON.stringify(trip)} trip={trip}/>}
@@ -111,54 +111,39 @@ function Results({ trip }: { trip: FlightSearch }) {
   return <div className="flight-results">
     <p className="flight-trip" role="status"><strong>{route}</strong> · {when} · {trip.passengers === 1 ? '1 passenger' : `${trip.passengers} passengers`}{trip.direct && ' · direct only'}{trip.bags !== 'none' && ` · ${trip.bags} bag`}</p>
 
-    <section className="compare-source" aria-labelledby="flight-links-title">
-      <h2 id="flight-links-title">Compare on booking sites</h2>
-      <p>Each link opens that site already searched for this trip, so you see its current prices there. No prices are shown on this list.</p>
-      <ul className="compare-offers">{flightLinks(trip).map((link) => <li key={link.id}>
-        <a href={link.url} target="_blank" rel="noopener noreferrer"><span className="offer-name"><strong>{link.site}</strong>{link.note && <span className="offer-note">{link.note}</span>}</span><span className="flight-open">Open search<ArrowUpRight size={15}/></span></a>
-      </li>)}</ul>
-    </section>
-
     <section className="compare-source" aria-labelledby="flight-live-title">
       <h2 id="flight-live-title">Live prices for your dates</h2>
       {access.data?.allowed ? <>
-        <p>Kayak and Skyscanner are read for exactly this trip at the moment you press the button. It usually takes up to half a minute.</p>
-        <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Reading live prices…' : result ? 'Read live prices again' : 'Read live prices'}</button>
-        {run.isPending && <p role="status">Reading prices on each site now…</p>}
+        <p>Search airline offers through Duffel for these exact dates and passengers.</p>
+        <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Searching Duffel…' : result ? 'Search again' : 'Search flights'}</button>
+        {run.isPending && <p role="status">Searching airlines through Duffel…</p>}
         {run.isError && <p role="alert" className="editor-error">The search could not be run right now. Please try again in a moment.</p>}
         {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
         {result && !result.allowed && <p role="alert" className="editor-error">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
         {result?.allowed && !result.error && <>
-          <p>{found ? 'These prices were on each site when it was read. Fares change quickly and can sell out, so confirm the final price, bags and times on the site before you pay.' : 'No prices could be read this time. Use the booking-site links above to see them.'}</p>
+          <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
           {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
         </>}
       </> : <div className="flight-locked">
         <div className="eyebrow"><Lock size={14}/>Premium</div>
-        <p>Premium members see the prices found on Kayak and Skyscanner for their exact dates here, with airline, times, duration and stops — plus the cheapest days to fly that month.</p>
+        <p>Live airline flight search is available to Premium members. Sign in and activate Premium to search with Duffel.</p>
         {checking ? <p role="status">Checking your membership…</p> : access.isError ? <p role="alert" className="editor-error">Your membership could not be checked. Please reload the page.</p> : <Link to="/membership" className="editor-button">Go Premium — from €9.99 a month <ArrowUpRight size={15}/></Link>}
       </div>}
     </section>
 
-    <section aria-labelledby="flight-cheaper-title">
-      <h2 id="flight-cheaper-title" className="flight-section-title">Cheapest ways to get there</h2>
-      <div className="flight-ways">{cheaperWays(trip).map((way) => <article key={way.id} className="compare-source">
-        <h3>{way.title}</h3><p>{way.text}</p>
-        <ul className="flight-way-links">{way.links.map((link) => <li key={link.url}><a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<ArrowUpRight size={14}/></a></li>)}</ul>
-        {way.id === 'dates' && result?.allowed && result.estimates && <Estimates estimates={result.estimates} trip={trip}/>}
-      </article>)}</div>
-    </section>
+
   </div>;
 }
 
 function LiveSource({ source, trip }: { source: FlightSource; trip: FlightSearch }) {
   const time = new Date(source.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return <section className="flight-source" aria-label={`Live prices on ${source.site}`}>
-    <div className="compare-source-head"><h3>{source.site}</h3><a className="text-link" href={source.link} target="_blank" rel="noopener noreferrer">Open site <ArrowUpRight size={14}/></a></div>
-    {source.failed ? <p>Prices on this site could not be read just now. Open the site to see them.</p>
-      : source.offers.length === 0 ? <p>No prices were found on this site for this trip.</p>
+    <div className="compare-source-head"><h3>{source.site}</h3></div>
+    {source.failed ? <p>Duffel could not return offers just now. Please try again.</p>
+      : source.offers.length === 0 ? <p>Duffel returned no offers for this trip. Try different dates or airports.</p>
       : <>
-        <p><span className="tag vivid">Live search result</span> Read from {source.site} at {time}.{trip.bags !== 'none' && (source.bagsFiltered ? ` Only fares that include your ${trip.bags} bag.` : ` These fares may not include your ${trip.bags} bag — check on the site.`)}</p>
-        <ul className="compare-offers">{source.offers.map((offer, index) => <li key={index}><a href={source.link} target="_blank" rel="noopener noreferrer"><FlightRow offer={offer}/></a></li>)}</ul>
+        <p><span className="tag vivid">Live search result</span> Retrieved from {source.site} at {time}.{trip.bags !== 'none' && (source.bagsFiltered ? ` Only fares that include your ${trip.bags} bag.` : ` These fares may not include your ${trip.bags} bag — check on the site.`)}</p>
+        <ul className="compare-offers">{source.offers.map((offer, index) => <li key={offer.id ?? index}><FlightRow offer={offer}/></li>)}</ul>
       </>}
   </section>;
 }
@@ -168,19 +153,7 @@ function FlightRow({ offer }: { offer: FlightOffer }) {
   const facts = [offer.duration, stopsLabel(offer.stops), offer.stopover && `via ${offer.stopover}`, offer.baggage].filter(Boolean).join(' · ');
   return <>
     <span className="offer-name"><strong>{offer.airline}</strong>{times && <span className="offer-note">{times}</span>}{facts && <span className="offer-note">{facts}</span>}</span>
-    <span className="flight-price"><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span>{offer.note && <span className="offer-note">{offer.note}</span>}</span>
+    <span className="flight-price"><span className="offer-price">{formatPrice(offer)}</span>{offer.note && <span className="offer-note">{offer.note}</span>}</span>
   </>;
 }
 
-function Estimates({ estimates, trip }: { estimates: FlightEstimates; trip: FlightSearch }) {
-  const month = new Date(`${estimates.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  if (estimates.failed || estimates.days.length === 0) return <p className="flight-estimates">Estimated prices for other days in {month} could not be read just now. <a className="text-link" href={estimates.link} target="_blank" rel="noopener noreferrer">Open the month on {estimates.site}<ArrowUpRight size={14}/></a></p>;
-  return <div className="flight-estimates">
-    <h4>Cheapest days to fly out in {month}</h4>
-    <p><span className="tag">Estimate</span> {estimates.site}’s lowest recent fare per traveller for each departure day. These are not live prices and may no longer be available{trip.ret ? ', and the day you fly back changes the total' : ''} — open a day to check it.</p>
-    <ul className="compare-offers">{estimates.days.map((day) => <li key={day.date}><a href={day.url} target="_blank" rel="noopener noreferrer">
-      <span className="offer-name">{longDate(day.date)}{day.date === trip.depart && <span className="offer-note">Your departure day</span>}</span>
-      <span className="flight-price"><span className="offer-price">from {formatPrice({ price: day.price, currency: estimates.currency })}<ArrowUpRight size={15}/></span><span className="offer-note">Estimate</span></span>
-    </a></li>)}</ul>
-  </div>;
-}
