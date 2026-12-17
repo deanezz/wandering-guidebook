@@ -11,7 +11,6 @@ import { countriesOptions, publishedOptions } from '@/lib/post-queries';
 import { COUNTRIES_TRAVELLED, TRAVEL_STYLES, countryCards } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
-import './homepage.css';
 
 export const Route = createFileRoute('/')({
   loader: ({ context }) => Promise.all([
