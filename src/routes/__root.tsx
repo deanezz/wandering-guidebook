@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import "./homepage.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { JournalHeader, JournalFooter, PhoneNavigation } from "@/components/journal-layout";
 import { supabase } from "@/integrations/supabase/client";
