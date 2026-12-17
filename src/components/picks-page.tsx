@@ -53,7 +53,7 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
   return <>
     {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Free preview</div><h2>A taste of what’s inside</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
     <section className="picks-preview" aria-label="What is inside">
-      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Draft slot · add recommendations'}</p></article>; })}
+      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : `Draft slot · add ${category.toLowerCase()} picks`}</p></article>; })}
     </section>
     <aside className="premium-guide locked" aria-label="Premium members only">
       <div className="premium-badge"><Crown size={14}/>Premium preview</div>
