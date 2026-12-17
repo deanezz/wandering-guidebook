@@ -38,7 +38,7 @@ function Plan() {
   const clear = () => { if (window.confirm('Clear this trip draft from this device?')) { localStorage.removeItem('elsewhere-trip-draft-v1'); setDraft(EMPTY); setSaved(false); } };
   const completed = draft.tasks.filter((task) => task.done).length;
   return <main className="page-container plan-page">
-    <section className="collection-intro"><div className="eyebrow">Your trip workspace</div><h1>Plan the trip. Keep everything together.</h1><p>Create a working trip draft, track the essentials and jump straight into the right Elsewhere tools. Your draft is saved on this device, not sent to a server.</p></section>
+    <section className="collection-intro"><div className="eyebrow">Your trip workspace</div><h1>Plan the trip. Keep everything together.</h1><p>Create a working trip draft, track the essentials and jump straight into the right Elsewhere tools. Save your draft on this device; it is not sent to a server.</p></section>
     <section className="trip-draft-panel" aria-labelledby="trip-draft-title">
       <div className="trip-draft-heading"><div><div className="eyebrow"><ClipboardList size={14}/> Trip draft</div><h2 id="trip-draft-title">{draft.name || 'Your next trip'}</h2></div><span className="trip-progress">{completed} tasks done</span></div>
       <div className="trip-draft-fields">
@@ -50,7 +50,7 @@ function Plan() {
       </div>
       <label className="editor-label trip-notes">Notes<textarea rows={3} maxLength={2000} value={draft.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Ideas, booking references to add later, things to remember…"/></label>
       <div className="trip-checklist"><div className="section-heading"><div><div className="eyebrow">Before you go</div><h3>Trip checklist</h3></div><button type="button" className="text-link" onClick={addTask}>Add task <ArrowUpRight size={14}/></button></div>
-        {draft.tasks.map((task) => <label className={task.done ? "trip-check-item is-done" : "trip-check-item"} key={task.label}><input type="checkbox" checked={task.done} onChange={() => toggle(task.label)}/><span>{task.label}</span><button type="button" aria-label={`Remove ${task.label}`} onClick={() => { setDraft((current) => ({ ...current, tasks: current.tasks.filter((item) => item.label !== task.label) })); setSaved(false); }}><X size={14}/></button></label>)}
+        {draft.tasks.map((task) => <div className={task.done ? "trip-check-item is-done" : "trip-check-item"} key={task.label}><label><input type="checkbox" checked={task.done} onChange={() => toggle(task.label)}/><span>{task.label}</span></label><button type="button" aria-label={`Remove ${task.label}`} onClick={() => { setDraft((current) => ({ ...current, tasks: current.tasks.filter((item) => item.label !== task.label) })); setSaved(false); }}><X size={14}/></button></div>)}
         {draft.tasks.length === 0 && <p className="quiet">All tasks completed. Add another task if you need one.</p>}
         <div className="trip-draft-actions"><button type="button" className="cta-button" onClick={save} disabled={!loaded}><Check size={16}/> Save draft on this device</button><button type="button" className="ghost-button" onClick={clear}>Clear draft</button>{saved && <span role="status" className="trip-saved">Saved on this device</span>}</div>
       </div>
