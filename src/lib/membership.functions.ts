@@ -1,7 +1,7 @@
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { MEMBERSHIP_PRICES } from './paddle-env';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { MEMBERSHIP_PRICES, getPaddleEnvironment } from './paddle-env';
 import { memberSections, readPremium } from './guide-sections';
 
 export const getMembership = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
