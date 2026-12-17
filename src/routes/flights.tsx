@@ -79,19 +79,69 @@ function TripForm({ search, urlProblem }: { search: FlightUrl; urlProblem: strin
         <button type="button" className="editor-button secondary" aria-pressed={oneWay} onClick={() => setOneWay(true)}>One-way</button>
       </div>
       <div className="editor-fields">
-        <label className="editor-label">From<input value={from} onChange={(e) => setFrom(e.target.value)} list="airport-list" placeholder="City or airport code" maxLength={60} autoComplete="off"/></label>
-        <label className="editor-label">To<input value={to} onChange={(e) => setTo(e.target.value)} list="airport-list" placeholder="City or airport code" maxLength={60} autoComplete="off"/></label>
+        <AirportPicker label="From" value={from} onChange={setFrom} placeholder="Search departure airport" />
+        <AirportPicker label="To" value={to} onChange={setTo} placeholder="Search destination airport" />
         <label className="editor-label">Departure<input type="date" value={depart} onChange={(e) => setDepart(e.target.value)}/></label>
         {!oneWay && <label className="editor-label">Return<input type="date" value={ret} min={depart || undefined} onChange={(e) => setRet(e.target.value)}/></label>}
         <label className="editor-label">Passengers<select value={passengers} onChange={(e) => setPassengers(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
         <label className="editor-label">Baggage<select value={bags} onChange={(e) => setBags(e.target.value)}>{BAG_CHOICES.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}</select></label>
       </div>
-      <datalist id="airport-list">{AIRPORTS.map((a) => <option key={a.code} value={`${a.city} (${a.code})`}>{a.country}</option>)}</datalist>
       <label className="compare-tick flight-direct"><input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)}/>Direct flights only</label>
       <button className="editor-button">Show flight options</button>
     </form>
     {problem && <p role="alert" className="editor-error compare-note">{problem}</p>}
   </>;
+}
+
+
+function AirportPicker({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
+  const [open, setOpen] = useState(false);
+  const normalized = value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+  const matches = AIRPORTS.filter((airport) => {
+    if (!normalized) return true;
+    return [airport.city, airport.code, airport.country].some((part) =>
+      part.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().includes(normalized),
+    );
+  }).slice(0, 80);
+
+  return <div className="editor-label airport-picker">
+    <span>{label}</span>
+    <input
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={open}
+      aria-controls={`airport-options-${label.toLowerCase()}`}
+      aria-label={label}
+      value={value}
+      onFocus={() => setOpen(true)}
+      onChange={(event) => { onChange(event.target.value); setOpen(true); }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setOpen(false);
+        if (event.key === 'Enter' && open && matches.length) {
+          event.preventDefault();
+          const first = matches[0];
+          if (first) { onChange(`${first.city} (${first.code})`); setOpen(false); }
+        }
+      }}
+      placeholder={placeholder}
+      maxLength={60}
+      autoComplete="off"
+    />
+    {open && <div className="airport-picker-menu" id={`airport-options-${label.toLowerCase()}`} role="listbox" aria-label={`${label} airports`}>
+      {matches.length ? matches.map((airport) => <button
+        type="button"
+        role="option"
+        aria-selected={value === `${airport.city} (${airport.code})`}
+        className="airport-picker-option"
+        key={airport.code}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => { onChange(`${airport.city} (${airport.code})`); setOpen(false); }}
+      >
+        <span className="airport-picker-main"><strong>{airport.city}</strong><small>{airport.country}</small></span>
+        <span className="airport-picker-code">{airport.code}</span>
+      </button>) : <p className="airport-picker-empty">No matching airports. You can enter a 3-letter airport code.</p>}
+    </div>}
+  </div>;
 }
 
 function Results({ trip }: { trip: FlightSearch }) {
