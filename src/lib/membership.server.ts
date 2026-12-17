@@ -2,7 +2,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { getPaddleEnvironment } from './paddle-env';
 import { hasMemberAccess, subscriptionGivesAccess } from './membership';
-import { canComparePrices } from './price-search';
 
 // Reads the signed-in reader's own membership rows (RLS limits them to that reader).
 export async function loadMembership(client: SupabaseClient<Database>, userId: string) {
