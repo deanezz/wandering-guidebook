@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
-import { ArrowUpRight, Crown, Lock, MapPin, Star } from 'lucide-react';
+import { ArrowUpRight, Lock, MapPin, Star } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
@@ -27,7 +27,7 @@ export type PicksPlace = { id: string; name: string; country: string };
 export function PicksPage({ kind, search, onSearch }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void }) {
   const copy = COPY[kind];
   return <main className={`page-container picks picks-${kind}`}>
-    <section className="picks-hero"><div className="premium-badge"><Crown size={14}/>{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
+    <section className="picks-hero"><div className="eyebrow">{copy.eyebrow}</div><h1>{copy.title}</h1><p>{copy.intro}</p></section>
     <PicksContent kind={kind} search={search} onSearch={onSearch}/>
   </main>;
 }
