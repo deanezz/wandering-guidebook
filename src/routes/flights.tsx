@@ -96,11 +96,11 @@ function TripForm({ search, urlProblem }: { search: FlightUrl; urlProblem: strin
 
 function AirportPicker({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
   const [open, setOpen] = useState(false);
-  const normalized = value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+  const normalized = value.toLowerCase().trim();
   const matches = AIRPORTS.filter((airport) => {
     if (!normalized) return true;
     return [airport.city, airport.code, airport.country].some((part) =>
-      part.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().includes(normalized),
+      part.toLowerCase().includes(normalized),
     );
   }).slice(0, 80);
 
