@@ -2,8 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Lock } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
 import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
