@@ -2,8 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Lock } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
 import { comparePrices, getPriceAccess } from '@/lib/price-search.functions';
 import { formatPrice, priceSearchSchema, stayDatesProblem, type PriceSource } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
