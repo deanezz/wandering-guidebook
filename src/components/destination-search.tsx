@@ -1,41 +1,73 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, MapPin, Search } from 'lucide-react';
+import { inferSearchCategory, searchPlaces, type PlaceMatch, type Place, type SearchCategory } from '@/lib/universal-search';
 
-type Place = { slug: string; name: string; flag: string; destinations: { slug: string; name: string }[] };
-type Match = { key: string; label: string; note: string; country: string; destination: string };
-
-// Finds a country or one of its destinations by name; only places that exist in the club are offered.
-export function searchPlaces(countries: Place[], query: string): Match[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const all: Match[] = countries.flatMap((c) => [
-    { key: c.slug, label: `${c.flag} ${c.name}`.trim(), note: 'Country', country: c.slug, destination: '' },
-    ...c.destinations.map((d) => ({ key: `${c.slug}/${d.slug}`, label: d.name, note: c.name, country: c.slug, destination: d.slug })),
-  ]);
-  const starts = all.filter((m) => m.label.toLowerCase().replace(/^[^a-z0-9]+/, '').startsWith(q));
-  const contains = all.filter((m) => !starts.includes(m) && m.label.toLowerCase().includes(q));
-  return [...starts, ...contains].slice(0, 6);
-}
+const categoryOptions: { value: SearchCategory; label: string }[] = [
+  { value: 'all', label: 'Everything' },
+  { value: 'flights', label: 'Flights' },
+  { value: 'stays', label: 'Hotels & stays' },
+  { value: 'activities', label: 'Activities & tickets' },
+  { value: 'restaurants', label: 'Restaurants & food' },
+  { value: 'nightlife', label: 'Nightlife & events' },
+  { value: 'transport', label: 'Trains, buses & transfers' },
+  { value: 'guides', label: 'Guides & inspiration' },
+];
 
 export function DestinationSearch({ countries }: { countries: Place[] }) {
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<SearchCategory>('all');
   const navigate = useNavigate();
-  const matches = searchPlaces(countries, query);
-  const open = (m: Match) => m.destination
-    ? navigate({ to: '/destinations/$country/$destination', params: { country: m.country, destination: m.destination } })
-    : navigate({ to: '/destinations/$country', params: { country: m.country } });
-  return <div className="place-search">
-    <form role="search" onSubmit={(e) => { e.preventDefault(); const first = matches[0]; if (first) void open(first); else void navigate({ to: '/destinations' }); }}>
-      <Search size={18}/>
-      <input aria-label="Search destinations" placeholder="Where do you want to go?" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off"/>
-      <button type="submit">Search</button>
+  const inferred = inferSearchCategory(query);
+  const effectiveCategory = category === 'all' ? inferred.category : category;
+  const locationQuery = category === 'all' ? inferred.location : query.trim();
+  const matches = searchPlaces(countries, locationQuery);
+
+  const openPlace = (match: PlaceMatch) => match.destination
+    ? navigate({ to: '/destinations/$country/$destination', params: { country: match.country, destination: match.destination } })
+    : navigate({ to: '/destinations/$country', params: { country: match.country } });
+
+  function openCategory(event?: FormEvent) {
+    event?.preventDefault();
+    const city = locationQuery;
+    switch (effectiveCategory) {
+      case 'flights': void navigate({ to: '/flights' }); break;
+      case 'stays': void navigate({ to: '/stays', search: city ? { city } : {} }); break;
+      case 'activities': void navigate({ to: '/activities', search: city ? { city } : {} }); break;
+      case 'restaurants': void navigate({ to: '/restaurants', search: city ? { city } : {} }); break;
+      case 'nightlife': void navigate({ to: '/nightlife', search: city ? { city } : {} }); break;
+      case 'transport': void navigate({ to: '/transport', search: city ? { city } : {} }); break;
+      case 'guides': void navigate({ to: '/stories' }); break;
+      default: {
+        const first = matches[0];
+        if (first) void openPlace(first);
+        else void navigate({ to: '/destinations' });
+      }
+    }
+  }
+
+  const actionLabel = effectiveCategory === 'all' ? 'Explore'
+    : effectiveCategory === 'stays' ? 'Find stays'
+      : effectiveCategory === 'activities' ? 'Find activities'
+        : effectiveCategory === 'restaurants' ? 'Find food'
+          : effectiveCategory === 'nightlife' ? 'Explore nightlife'
+            : effectiveCategory === 'transport' ? 'Find transport'
+              : effectiveCategory === 'guides' ? 'Read guides' : 'Search flights';
+
+  return <div className="place-search universal-search">
+    <form role="search" onSubmit={openCategory}>
+      <Search size={18} aria-hidden="true"/>
+      <input aria-label="Search destinations and travel" placeholder="Try Lisbon, hotels in Rome, or flights to Tokyo" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" maxLength={100}/>
+      <label className="universal-search-category"><span className="sr-only">Travel category</span><select aria-label="Travel category" value={category} onChange={(event) => setCategory(event.target.value as SearchCategory)}>{categoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <button type="submit">{actionLabel} <ArrowRight size={15}/></button>
     </form>
-    {query.trim() && <div className="place-results" aria-label="Matching destinations">
-      {matches.length ? matches.map((m) => m.destination
-        ? <Link key={m.key} to="/destinations/$country/$destination" params={{ country: m.country, destination: m.destination }}>{m.label}<small>{m.note}</small></Link>
-        : <Link key={m.key} to="/destinations/$country" params={{ country: m.country }}>{m.label}<small>{m.note}</small></Link>)
-        : <p>No destination with that name yet. <Link to="/destinations" className="text-link">See all destinations</Link></p>}
+    {query.trim() && <div className="place-results" aria-label="Search suggestions">
+      {matches.length > 0 && <div className="universal-search-results-label"><MapPin size={13}/> Matching destinations</div>}
+      {matches.map((match) => match.destination
+        ? <Link key={match.key} to="/destinations/$country/$destination" params={{ country: match.country, destination: match.destination }} onClick={() => setQuery('')}>{match.label}<small>{match.note}</small></Link>
+        : <Link key={match.key} to="/destinations/$country" params={{ country: match.country }} onClick={() => setQuery('')}>{match.label}<small>{match.note}</small></Link>)}
+      {effectiveCategory !== 'all' && <button type="button" className="universal-search-submit" onClick={() => openCategory()}>{actionLabel}{locationQuery ? ` in ${locationQuery}` : ''} <ArrowRight size={14}/></button>}
+      {!matches.length && effectiveCategory === 'all' && <p>No matching destination yet. <Link to="/destinations" className="text-link">Browse all destinations</Link></p>}
     </div>}
   </div>;
 }
