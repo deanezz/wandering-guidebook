@@ -135,7 +135,8 @@ export function filterPicks<T extends Pick_<'city' | 'country' | 'category' | 'p
   const budget = Number(search.budget);
   const rating = Number(search.rating);
   const city = search.city?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-  return picks.filter((p) => (!city || p.city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(city))
+  const country = search.country?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  return picks.filter((p) => (!country || p.country.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase() === country) && (!city || p.city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(city))
     && (!search.category || p.category === search.category)
     && (!search.type || p.details['stay_type'] === search.type)
     && (!search.tag || p.tags.includes(search.tag))
