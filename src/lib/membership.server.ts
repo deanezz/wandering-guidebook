@@ -26,7 +26,8 @@ export async function loadMembership(client: SupabaseClient<Database>, userId: s
 }
 
 // Paid web lookups (price comparison, live flight prices) are for paying members and the owner.
-export async function mayUsePaidSearch(client: SupabaseClient<Database>, userId: string): Promise<boolean> {
-  const [membership, role] = await Promise.all([loadMembership(client, userId), client.rpc('has_role', { _user_id: userId, _role: 'admin' })]);
-  return canComparePrices({ member: membership.member, owner: role.data === true });
+// Temporary free-access mode: authenticated users can use paid-search features without a subscription.
+// Authentication middleware, per-user data policies and server-side provider secrets remain in force.
+export async function mayUsePaidSearch(_client: SupabaseClient<Database>, _userId: string): Promise<boolean> {
+  return true;
 }
