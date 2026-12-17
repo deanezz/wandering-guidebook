@@ -60,7 +60,7 @@ function CountryPage() {
     <section className="section"><div className="section-heading"><div><div className="premium-badge"><Crown size={14}/>Premium</div><h2>Plan the trip</h2></div><Link to="/membership" className="text-link">About Premium <ArrowUpRight size={14}/></Link></div>
       <div className="plan-tiles">
         {PREMIUM_LINKS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const city = picks.find((p) => p.kind === l.kind)?.city; return <Link key={l.kind} to={l.to} search={n && city && new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city)).size === 1 ? { city } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Draft slot · add recommendations'}</span></Link>; })}
-        <article className="plan-tile"><Crown size={22}/><h3>Travel budgets</h3><p>What a day really costs, inside the insider guides.</p><span>{budgets.length ? budgets.map((g) => g.destination || g.title).join(', ') : 'Draft slot · add recommendations'}</span></article>
+        <article className="plan-tile"><Crown size={22}/><h3>Travel budgets</h3><p>What a day really costs, inside the insider guides.</p><span>{budgets.length ? budgets.map((g) => g.destination || g.title).join(', ') : 'Draft slot · add daily costs, budgets and example spending'}</span></article>
         <article className="plan-tile"><Crown size={22}/><h3>Transport advice</h3><p>Flights, connections and getting around.</p><span>{transport.length ? transport.map((g) => g.destination || g.title).join(', ') : 'Draft slot · add airport transfers, local transport and route tips'}</span></article>
       </div>
     </section>
