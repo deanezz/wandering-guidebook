@@ -48,6 +48,20 @@ function Index() {
         <div className="style-tiles">{TRAVEL_STYLES.map((style) => { const Icon = STYLE_ICONS[style]; return <Link key={style} to="/destinations" search={{ style }} className="style-tile"><Icon size={22}/>{style}</Link>; })}</div>
       </section>
 
+      <section className="section reveal" aria-labelledby="discover-more-title">
+        <div className="section-heading"><div><div className="eyebrow">The whole journey</div><h2 id="discover-more-title">Explore more than destinations</h2><p>Find the right part of your trip, whether you are booking one experience or planning the whole journey.</p></div><Link to="/travel" className="text-link">Open travel marketplace <ArrowRight size={15}/></Link></div>
+        <div className="home-discovery-grid">
+          <Link to="/stays"><Building2 size={22}/><strong>Places to stay</strong><span>Hotels, hostels and apartments</span></Link>
+          <Link to="/restaurants"><Utensils size={22}/><strong>Food & restaurants</strong><span>Local favourites and dining</span></Link>
+          <Link to="/activities"><Ticket size={22}/><strong>Activities & tickets</strong><span>Attractions and experiences</span></Link>
+          <Link to="/nightlife"><Martini size={22}/><strong>Nightlife & events</strong><span>Clubs, bars and parties</span></Link>
+          <Link to="/hidden-gems"><Gem size={22}/><strong>Hidden gems</strong><span>Places beyond the obvious</span></Link>
+          <Link to="/tourist-traps"><BadgeCheck size={22}/><strong>Travel tips</strong><span>Avoid common mistakes</span></Link>
+          <Link to="/transport"><ArrowUpRight size={22}/><strong>Transport</strong><span>Trains, transfers and local travel</span></Link>
+          <Link to="/plan"><CalendarDays size={22}/><strong>Plan your trip</strong><span>Build a checklist and trip draft</span></Link>
+        </div>
+      </section>
+
       <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Personal travel stories</div><h2>From real trips</h2></div><Link to="/stories" className="text-link">View all <ArrowRight size={15}/></Link></div>
         <div className="story-grid">{(real ? visible.slice(0, 3) : stories.slice(1, 4)).map((story) => <StoryCard key={story.slug} story={story}/>)}</div>
         {!real && <p className="demo-disclaimer">Sample content: these example stories and generated photographs are placeholders until the first real guides are published.</p>}
