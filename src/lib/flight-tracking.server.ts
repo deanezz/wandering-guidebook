@@ -52,7 +52,7 @@ export type FlightTrackingResult = {
   error: string;
 };
 
-const isoDay = /^\\d{4}-\\d{2}-\\d{2}$/;
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 const clean = (value: unknown) => typeof value === 'string' ? value.slice(0, 120) : '';
 const time = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? value : '';
 
