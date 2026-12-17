@@ -18,7 +18,7 @@ export const Route = createFileRoute('/destinations_/$country')({
     return { name: country?.name ?? named ?? '' };
   },
   head: ({ loaderData }) => loaderData ? pageMeta(loaderData.name, `Explore ${loaderData.name} with Elsewhere: destinations, stories, insider guides, places to stay, things to do and nightlife.`) : { meta: [{ title: 'Destination | Elsewhere' }, { name: 'robots', content: 'noindex' }] },
-  component: CountryPage, errorComponent: LoadError, notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>It may be added soon.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
+  component: CountryPage, errorComponent: LoadError, notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>Draft page ready. Add the country overview, best season, places visited and practical tips when you are ready.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
 });
 
 const PREMIUM_LINKS = [
@@ -46,9 +46,9 @@ function CountryPage() {
   return <main className="page-container country-page">
     <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{country?.flag ? `${country.flag} ` : ''}{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
     <div className="country-facts">
-      <article><h2>Overview</h2><p className="preserve-lines">{country?.overview || 'The overview for this country is being written.'}</p></article>
-      <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{country?.best_time || 'Coming soon.'}</p></article>
-      <article><h2><MapPin size={18}/>Places I have visited</h2>{cities.length ? <ul className="city-list">{cities.map((c) => { const place = places.find((d) => sameCountry(d.name, c)); return <li key={c}>{place ? <Link to="/destinations/$country/$destination" params={{ country: slug, destination: place.slug }}>{c}</Link> : c}</li>; })}</ul> : <p>Coming soon.</p>}</article>
+      <article><h2>Overview</h2><p className="preserve-lines">{country?.overview || 'Draft: introduce the country, the places you know best and what makes each worth visiting.'}</p></article>
+      <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{country?.best_time || 'Draft: add the best months to visit, typical weather and any seasonal events.'}</p></article>
+      <article><h2><MapPin size={18}/>Places I have visited</h2>{cities.length ? <ul className="city-list">{cities.map((c) => { const place = places.find((d) => sameCountry(d.name, c)); return <li key={c}>{place ? <Link to="/destinations/$country/$destination" params={{ country: slug, destination: place.slug }}>{c}</Link> : c}</li>; })}</ul> : <p>Draft: add the cities, towns and regions you have personally visited.</p>}</article>
     </div>
     {places.length > 0 && <section className="section"><div className="section-heading"><div><div className="eyebrow">{places.length} {places.length === 1 ? 'destination' : 'destinations'}</div><h2>Where to go in {name}</h2></div></div>
       <div className="country-grid">{places.map((d) => <Link key={d.slug} to="/destinations/$country/$destination" params={{ country: slug, destination: d.slug }} className={`country-card ${d.image ? '' : 'plain'}`}>{d.image && <img src={d.image} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{d.name}</h3><p>{DESTINATION_TYPE_LABEL[DESTINATION_TYPES.find((t) => t === d.destination_type) ?? 'city']}</p></div><ArrowUpRight className="country-arrow" size={18}/></Link>)}</div>
@@ -59,9 +59,9 @@ function CountryPage() {
     </section>
     <section className="section"><div className="section-heading"><div><div className="premium-badge"><Crown size={14}/>Premium</div><h2>Plan the trip</h2></div><Link to="/membership" className="text-link">About Premium <ArrowUpRight size={14}/></Link></div>
       <div className="plan-tiles">
-        {PREMIUM_LINKS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const city = picks.find((p) => p.kind === l.kind)?.city; return <Link key={l.kind} to={l.to} search={n && city && new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city)).size === 1 ? { city } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Coming soon'}</span></Link>; })}
-        <article className="plan-tile"><Crown size={22}/><h3>Travel budgets</h3><p>What a day really costs, inside the insider guides.</p><span>{budgets.length ? budgets.map((g) => g.destination || g.title).join(', ') : 'Coming soon'}</span></article>
-        <article className="plan-tile"><Crown size={22}/><h3>Transport advice</h3><p>Flights, connections and getting around.</p><span>{transport.length ? transport.map((g) => g.destination || g.title).join(', ') : 'Coming soon'}</span></article>
+        {PREMIUM_LINKS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const city = picks.find((p) => p.kind === l.kind)?.city; return <Link key={l.kind} to={l.to} search={n && city && new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city)).size === 1 ? { city } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'}` : 'Draft slot · add recommendations'}</span></Link>; })}
+        <article className="plan-tile"><Crown size={22}/><h3>Travel budgets</h3><p>What a day really costs, inside the insider guides.</p><span>{budgets.length ? budgets.map((g) => g.destination || g.title).join(', ') : 'Draft slot · add recommendations'}</span></article>
+        <article className="plan-tile"><Crown size={22}/><h3>Transport advice</h3><p>Flights, connections and getting around.</p><span>{transport.length ? transport.map((g) => g.destination || g.title).join(', ') : 'Draft slot · add recommendations'}</span></article>
       </div>
     </section>
   </main>;
