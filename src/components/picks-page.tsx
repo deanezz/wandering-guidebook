@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
-import { ArrowUpRight, Lock, MapPin, Star } from 'lucide-react';
+import { ArrowUpRight, Crown, Lock, MapPin, Star } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';

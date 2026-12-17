@@ -71,12 +71,12 @@ function offerToFlight(offer: DuffelOffer): FlightOffer | null {
     stops,
     stopover,
     baggage,
-    expiresAt: offer.expires_at,
+    ...(offer.expires_at ? { expiresAt: offer.expires_at } : {}),
   };
 }
 
 export async function searchFlights(input: FlightSearch): Promise<{ sources: FlightSource[]; estimates: null }> {
-  const token = process.env.DUFFEL_ACCESS_TOKEN;
+  const token = process.env['DUFFEL_ACCESS_TOKEN'];
   if (!token) throw new Error('Duffel is not configured. Add DUFFEL_ACCESS_TOKEN in Lovable Secrets.');
   const slices = [{ origin: input.from, destination: input.to, departure_date: input.depart },
     ...(input.ret ? [{ origin: input.to, destination: input.from, departure_date: input.ret }] : [])];
