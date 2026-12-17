@@ -85,3 +85,7 @@
 
 - [x] Merged the owner's uploaded branch (16 Dec 2026): Travel marketplace and Creators & reviews preview pages, menu and footer links, planning documents in docs/. The search boxes that did nothing on the marketplace page were replaced by a working button.
 - [ ] Integrated marketplace MVP from docs/lovable-integrated-marketplace-mvp.md (creator profiles, reviews with evidence and disclosure labels, single-product discovery, trip workspace, partner operations): report the schema plan and conflicts first; needs the owner's go-ahead and partner approvals.
+- [x] Travel marketplace and Creators & reviews preview pages merged from the uploaded project copy, with working links only; checked on desktop and phone. No marketplace database work started.
+- [x] Researched guides: 55 published (every European capital incl. Warsaw, Ibiza, Greek Islands, Tomorrowland, Ultra Miami, European nightclubs, New York City, Dubai, Abu Dhabi, Morocco); editable in the Writing studio. Personal sections left blank for the owner.
+- [ ] Guides: owner to review named places and venues for accuracy; guides are shorter than the "extensive" brief (about 500 words free text plus 13 Premium sections) and can be expanded; destination currencies other than Warsaw still default to EUR.
+- [ ] Marketplace architecture plan from the uploaded planning documents — not started.
