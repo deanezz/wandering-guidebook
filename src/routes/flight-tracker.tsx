@@ -1,15 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
 import { trackFlight } from '@/lib/flight-tracking.functions';
 import type { TrackedFlight } from '@/lib/flight-tracking.server';
-import { pageMeta } from '@/lib/page-meta';
-
-export const Route = createFileRoute('/flight-tracker')({
-  head: () => pageMeta('Flight tracker', 'Check live flight status, departure and arrival updates.'),
-  component: FlightTracker,
-});
 
 function localDay() {
   const now = new Date();
@@ -21,7 +14,7 @@ function displayTime(value: string) {
   return Number.isNaN(date.getTime()) ? 'Not available' : date.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-function FlightTracker() {
+export function FlightTrackerPanel() {
   const [ident, setIdent] = useState('');
   const [date, setDate] = useState(localDay());
   const search = useServerFn(trackFlight);
@@ -31,7 +24,7 @@ function FlightTracker() {
     run.mutate({ data: { ident, date } });
   }
   const result = run.data;
-  return <main className="page-container compare flights">
+  return <section className="flight-tracker-panel">
     <div className="article-title">
       <div className="eyebrow">Flight status</div>
       <h1>Know before you go.</h1>
@@ -58,7 +51,7 @@ function FlightTracker() {
       </section>}
       <p className="compare-note">Tracking is separate from flight booking. This page does not change a reservation or replace airline notifications.</p>
     </section>
-  </main>;
+  </section>;
 }
 
 function FlightStatus({ flight }: { flight: TrackedFlight }) {
