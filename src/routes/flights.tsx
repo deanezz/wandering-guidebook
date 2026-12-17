@@ -7,7 +7,7 @@ import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type F
 import { findFlights } from '@/lib/flights.functions';
 import { formatPrice } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
-import { FlightTrackerPanel } from './flight-tracker';
+import { FlightTrackerPanel } from '@/components/flight-tracker-panel';
 
 type FlightUrl = { from?: string; to?: string; depart?: string; ret?: string; pax?: number; bags?: string; direct?: boolean; tracker?: boolean };
 
