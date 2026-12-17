@@ -54,11 +54,11 @@ function Plan() {
     setStop({ title: '', date: '', time: '', location: '', travel: '', notes: '' }); setStopForm(false); setSaved(false);
   };
   const moveStop = (index: number, direction: -1 | 1) => setDraft((currentState) => {
-    const next = [...current.stops]; const target = index + direction;
+    const next = [...currentState.stops]; const target = index + direction;
     if (target < 0 || target >= next.length) return currentState;
-    const current = next[index]; const adjacent = next[target];
-    if (!current || !adjacent) return currentState;
-    next[index] = adjacent; next[target] = current;
+    const movingStop = next[index]; const adjacentStop = next[target];
+    if (!movingStop || !adjacentStop) return currentState;
+    next[index] = adjacentStop; next[target] = movingStop;
     return { ...currentState, stops: next };
   });
   const addBooking = () => {
