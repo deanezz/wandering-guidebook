@@ -40,6 +40,7 @@ function Flights() {
   const { trip, problem } = readTrip(search);
   return <main className="page-container compare flights">
     <div className="article-title"><div className="eyebrow">Flights</div><h1>Find the cheapest way to get there.</h1><p>Search current flight offers from airlines through Duffel. Prices and availability can change until confirmed.</p></div>
+    <p className="compare-note"><Link to="/flight-tracker">Track an existing flight <span aria-hidden="true">→</span></Link> · Check departure, arrival and gate updates from FlightAware.</p>
     <div className="compare-box">
       <TripForm key={JSON.stringify(search)} search={search} urlProblem={problem}/>
       {trip && <Results key={JSON.stringify(trip)} trip={trip}/>}

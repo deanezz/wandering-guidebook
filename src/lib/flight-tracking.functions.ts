@@ -1,0 +1,19 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { lookupFlight } from './flight-tracking.server';
+
+const trackingInput = z.object({
+  ident: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,3}\\s?[-]?[0-9]{1,4}[A-Z]?$/, 'Enter a valid airline flight number, such as LX123 or BA 456.').transform((value) => value.replace(/[\\s-]/g, '')),
+  date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/, 'Choose the flight date.'),
+});
+
+export const trackFlight = createServerFn({ method: 'POST' })
+  .inputValidator((data) => trackingInput.parse(data))
+  .handler(async ({ data }) => {
+    try {
+      return await lookupFlight(data.ident, data.date);
+    } catch (error) {
+      console.error('Flight tracking request failed', error);
+      return { provider: 'FlightAware' as const, checkedAt: new Date().toISOString(), flights: [], error: 'The flight could not be checked right now. Please try again.' };
+    }
+  });
