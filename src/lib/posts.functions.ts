@@ -7,11 +7,24 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { filledSections, readPremium, sectionSource, GUIDE_SECTION_KEYS } from './guide-sections';
 
-// A post attached to a destination takes its place names from that destination, never from retyped text.
-type PlaceRef = { name: string; country: { name: string; continent: string } | null } | null;
-function placeNames(place: unknown, post: { destination: string; country: string; region: string }) {
-  const ref = (Array.isArray(place) ? place[0] : place) as PlaceRef | undefined;
-  return ref ? { destination: ref.name, country: ref.country?.name ?? post.country, region: ref.country?.continent ?? post.region } : { destination: post.destination, country: post.country, region: post.region };
+// Resolve destination labels separately instead of relying on nested PostgREST embeds.
+async function withPlaceNames<T extends { destination_id: string | null; destination: string; country: string; region: string }>(client: SupabaseClient<Database>, posts: T[]) {
+  const ids = [...new Set(posts.map(post => post.destination_id).filter((id): id is string => Boolean(id)))];
+  if (!ids.length) return posts;
+  const { data: places, error: placeError } = await client.from('destinations').select('id,name,country_id').in('id', ids);
+  if (placeError) throw new Error('The destination details for the journal could not be loaded.');
+  const countryIds = [...new Set((places ?? []).map(place => place.country_id))];
+  const { data: countries, error: countryError } = countryIds.length
+    ? await client.from('club_countries').select('id,name,continent').in('id', countryIds)
+    : { data: [], error: null };
+  if (countryError) throw new Error('The country details for the journal could not be loaded.');
+  const countryById = new Map((countries ?? []).map(country => [country.id, country]));
+  const placeById = new Map((places ?? []).map(place => [place.id, place]));
+  return posts.map(post => {
+    const place = post.destination_id ? placeById.get(post.destination_id) : undefined;
+    const country = place ? countryById.get(place.country_id) : undefined;
+    return place ? { ...post, destination: place.name, country: country?.name ?? post.country, region: country?.continent ?? post.region } : post;
+  });
 }
 // A published guide needs its destination and country visible too, or readers could not reach its place.
 async function showPlace(supabase: SupabaseClient<Database>, destinationId: string) {
@@ -24,24 +37,26 @@ async function showPlace(supabase: SupabaseClient<Database>, destinationId: stri
 export const listPublished = createServerFn({method:'GET'}).handler(async () => {
   const { publicClient } = await import('./posts.server');
   const client = publicClient();
-  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination_id,destination,country,region,category,excerpt,cover_path,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('status','published').order('created_at',{ascending:false}).limit(120);
+  const {data,error} = await client.from('travel_posts').select('id,slug,title,destination_id,destination,country,region,category,excerpt,cover_path,premium_sections,created_at').eq('status','published').order('created_at',{ascending:false}).limit(120);
   if(error) throw new Error('Your travel journal could not be loaded. Please try again.');
-  const paths = (data ?? []).map(p => p.cover_path).filter(Boolean);
+  const posts = await withPlaceNames(client, data ?? []);
+  const paths = posts.map(p => p.cover_path).filter(Boolean);
   const signed = paths.length ? await client.storage.from('travel-media').createSignedUrls(paths,MEDIA_LINK_SECONDS) : null;
   const urls = new Map((signed?.data ?? []).map(p => [p.path,p.signedUrl]));
-  return (data ?? []).map(({place,...p}) => ({...p,...placeNames(place,p),image:urls.get(p.cover_path) ?? ''}));
+  return posts.map(p => ({...p,image:urls.get(p.cover_path) ?? ''}));
 });
 export const readPublished = createServerFn({method:'GET'}).inputValidator(z.object({slug:z.string().max(250)})).handler(async ({data:input}) => {
   const {publicClient} = await import('./posts.server');
   const client = publicClient();
-  const {data,error} = await client.from('travel_posts').select('slug,title,destination_id,destination,country,region,category,excerpt,content,cover_path,media,premium_sections,created_at,place:destinations(name,country:club_countries(name,continent))').eq('slug',input.slug).eq('status','published').maybeSingle();
+  const {data,error} = await client.from('travel_posts').select('slug,title,destination_id,destination,country,region,category,excerpt,content,cover_path,media,premium_sections,created_at').eq('slug',input.slug).eq('status','published').maybeSingle();
   if(error) throw new Error('This travel story could not be loaded.');
   if(!data) return null;
+  const [post] = await withPlaceNames(client, [data]);
   const cover = data.cover_path ? await client.storage.from('travel-media').createSignedUrl(data.cover_path,MEDIA_LINK_SECONDS) : null;
-  const media = mediaSchema.array().parse(data.media);
-  const signed = await client.storage.from('travel-media').createSignedUrls(media.map(m => m.path),MEDIA_LINK_SECONDS);
-  const {place,...post} = data;
-  return {...post,...placeNames(place,post),image:cover?.data?.signedUrl ?? '',media:media.map((m,i) => ({...m,url:signed.data?.[i]?.signedUrl ?? ''}))};
+  const media = mediaSchema.array().parse(data.media ?? []);
+  const mediaPaths = media.map(m => m.path);
+  const signed = mediaPaths.length ? await client.storage.from('travel-media').createSignedUrls(mediaPaths,MEDIA_LINK_SECONDS) : null;
+  return {...post,image:cover?.data?.signedUrl ?? '',media:media.map((m,i) => ({...m,url:signed?.data?.[i]?.signedUrl ?? ''}))};
 });
 export const listOwnPosts = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const role = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
