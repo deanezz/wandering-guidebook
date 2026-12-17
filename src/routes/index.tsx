@@ -8,7 +8,7 @@ import { travelImage } from '@/lib/travel-images';
 import { StoryCard } from '@/components/story-card';
 import { AccessLevels } from '@/components/access-levels';
 import { countriesOptions, publishedOptions } from '@/lib/post-queries';
-import { COUNTRIES_TRAVELLED, TRAVEL_STYLES, countryCards } from '@/lib/countries';
+import { TRAVEL_STYLES, countryCards } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
 
