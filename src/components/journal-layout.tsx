@@ -16,7 +16,7 @@ export function JournalHeader() {
   const { user } = useSession();
   const close = () => setOpen(false);
   return <header className="site-header"><div className="header-inner">
-    <Link to="/" className="wordmark" aria-label="Elsewhere home">elsewhere<span className="wordmark-dot">.</span></Link>
+    <Link to="/" className="wordmark" aria-label="Elsewhere home"><span className="wordmark-symbol"><Compass size={19}/></span><span>elsewhere<span className="wordmark-dot">.</span><small>THE WORLD, WELL TRAVELLED</small></span></Link>
     <nav aria-label="Main navigation" className={open ? 'main-nav is-open' : 'main-nav'}>
       <button className="nav-menu-trigger" aria-expanded={megaOpen} onClick={() => setMegaOpen(!megaOpen)}>Explore <ChevronDown size={15}/></button>
       <Link to="/travel" onClick={close}>Marketplace</Link>
@@ -36,7 +36,7 @@ export function JournalHeader() {
 export function JournalFooter() {
   return <footer className="site-footer"><div className="footer-inner">
     <div className="footer-top">
-      <div><Link to="/" className="wordmark">elsewhere<span className="wordmark-dot">.</span></Link><p>Travel more. Experience more. Spend smarter. The travel club built on real trips.</p>
+      <div><Link to="/" className="wordmark"><span className="wordmark-symbol"><Compass size={19}/></span><span>elsewhere<span className="wordmark-dot">.</span><small>THE WORLD, WELL TRAVELLED</small></span></Link><p>Thoughtful discovery, smarter planning and more meaningful journeys.</p>
         {SOCIAL_LINKS.length > 0 && <div className="footer-social">{SOCIAL_LINKS.map((s) => <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{s.label.slice(0, 2)}</a>)}</div>}
       </div>
       <nav className="footer-cols" aria-label="Footer navigation">
@@ -45,7 +45,7 @@ export function JournalFooter() {
         <div><h2>The club</h2><ul><li><Link to="/membership">Billing & access</Link></li><li><Link to="/account">My account</Link></li><li><Link to="/saved">Saved</Link></li><li><Link to="/about">About the club</Link></li><li><Link to="/studio">Writing studio</Link></li></ul></div>
       </nav>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. All rights reserved.</span><span>Personal experiences and researched recommendations are always labelled.</span></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. Travel well, go further.</span><span>Personal experiences and researched recommendations are always labelled.</span></div>
   </div></footer>;
 }
 
