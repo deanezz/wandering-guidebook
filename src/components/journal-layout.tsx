@@ -1,13 +1,16 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart, Plane, BedDouble, Ticket, Utensils, Music2, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, MapPinned, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/hooks/use-session';
 
 // Social profiles shown in the footer; the row stays hidden until real links are added.
 const SOCIAL_LINKS: { label: string; href: string }[] = [];
+const megaItems = [{label:'Destinations',to:'/destinations',Icon:MapPinned},{label:'Flights',to:'/flights',Icon:Plane},{label:'Stays',to:'/stays',Icon:BedDouble},{label:'Things to do',to:'/activities',Icon:Ticket},{label:'Restaurants',to:'/restaurants',Icon:Utensils},{label:'Nightlife & events',to:'/nightlife',Icon:Music2}] as const;
+const extras = [{label:'Car rental',to:'/transport',Icon:Car},{label:'Trains & rail passes',to:'/transport',Icon:TrainFront},{label:'Bus & coach',to:'/transport',Icon:Bus},{label:'Airport transfers',to:'/transport',Icon:Luggage},{label:'Travel insurance',to:'/plan',Icon:ShieldCheck},{label:'eSIM & connectivity',to:'/plan',Icon:Wifi}] as const;
 
 export function JournalHeader() {
   const [open, setOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const { user } = useSession();
@@ -15,15 +18,17 @@ export function JournalHeader() {
   return <header className="site-header"><div className="header-inner">
     <Link to="/" className="wordmark" aria-label="Elsewhere home">elsewhere<span className="wordmark-dot">.</span></Link>
     <nav aria-label="Main navigation" className={open ? 'main-nav is-open' : 'main-nav'}>
-      <Link to="/travel" onClick={close}>Travel marketplace</Link>
-      <Link to="/destinations" onClick={close}>Destinations</Link>
+      <button className="nav-menu-trigger" aria-expanded={megaOpen} onClick={() => setMegaOpen(!megaOpen)}>Explore <ChevronDown size={15}/></button>
+      <Link to="/travel" onClick={close}>Marketplace</Link>
+      
       <Link to="/stories" onClick={close}>Guides</Link>
       <Link to="/creators" onClick={close}>Creators & reviews</Link>
-      <Link to="/stays" onClick={close}>Stays</Link>
-      <Link to="/restaurants" onClick={close}>Eat & drink</Link>
-      <Link to="/activities" onClick={close}>Things to do</Link>
+      
+      
+      
       <Link to="/plan" onClick={close}>Plan a trip</Link>
       <Link to="/membership" onClick={close}>Membership</Link>
+      {megaOpen && <div className="mega-menu"><div className="mega-menu-heading"><span className="eyebrow">Explore the world</span><Link to="/travel" onClick={close}>Open marketplace <ArrowUpRight size={14}/></Link></div><div className="mega-menu-grid">{megaItems.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={14}/></Link>)}</div><div className="mega-menu-extras"><span className="eyebrow">Travel essentials</span><div>{extras.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={15}/>{label}</Link>)}</div></div></div>}
     </nav>
     <div className="header-actions"><Link to="/destinations" className="search-link" aria-label="All destinations"><Search size={19}/></Link>{user ? <Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/destinations" className="small-cta">Explore free <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
   </div></header>;

@@ -17,6 +17,12 @@ const categories = [
   { title: 'Restaurants', description: 'Find local favourites, dining experiences and reservations.', href: '/restaurants', label: 'Explore restaurants', Icon: Utensils, state: 'Explore recommendations', value: 'restaurants' },
   { title: 'Car hire & road trips', description: 'Compare ways to get around, from a city rental to a longer road trip.', href: '/transport', label: 'Explore options', Icon: Car, state: 'Explore recommendations', value: 'transport' },
   { title: 'Travel essentials', description: 'Discover useful extras such as eSIMs, insurance and airport services.', href: '/plan', label: 'Explore planning', Icon: Wifi, state: 'Planning guide and useful links', value: 'essentials' },
+  { title: 'Car rental', description: 'Car hire guidance and road-trip planning by destination.', href: '/transport', label: 'Explore car rental', Icon: Car, state: 'Destination guidance', value: 'car-rental' },
+  { title: 'Trains & rail passes', description: 'Plan intercity rail journeys and understand pass options.', href: '/transport', label: 'Explore rail', Icon: TrainFront, state: 'Destination guidance', value: 'rail' },
+  { title: 'Bus & coach', description: 'Explore intercity coaches and local bus travel.', href: '/transport', label: 'Explore buses', Icon: Bus, state: 'Destination guidance', value: 'bus' },
+  { title: 'Airport transfers', description: 'Plan airport connections and onward journeys.', href: '/transport', label: 'Explore transfers', Icon: Luggage, state: 'Destination guidance', value: 'transfers' },
+  { title: 'Travel insurance', description: 'Understand cover types, exclusions and what to check.', href: '/plan', label: 'Read the guide', Icon: ShieldCheck, state: 'Planning guide', value: 'insurance' },
+  { title: 'eSIM & connectivity', description: 'Compare connectivity choices before departure.', href: '/plan', label: 'Read the guide', Icon: Wifi, state: 'Planning guide', value: 'esim' },
   { title: 'Creator reviews', description: 'Discover places and experiences through real travel stories and recommendations.', href: '/creators', label: 'Explore creators', Icon: Users, state: 'Creator programme information', value: 'creators' },
 ] as const;
 
@@ -35,10 +41,11 @@ function TravelMarketplace() {
       void navigate({ to: '/destinations' });
       return;
     }
-    if (category === 'flights' || category === 'essentials' || category === 'creators') {
+    if (category === 'flights' || category === 'essentials' || category === 'creators' || category === 'insurance' || category === 'esim') {
       void navigate({ to: selected.href });
       return;
     }
+    if (['car-rental', 'rail', 'bus', 'transfers'].includes(category)) { void navigate({ to: '/transport' }); return; }
     const search = {
       ...(destination.trim() ? { city: destination.trim() } : {}),
       ...(budget && Number(budget) > 0 ? { budget } : {}),
@@ -48,9 +55,9 @@ function TravelMarketplace() {
 
   return (
     <main className="page-container marketplace-page">
-      <section className="marketplace-hero">
+      <section className="marketplace-hero marketplace-hero-modern">
         <div className="eyebrow"><Sparkles size={14}/> One platform. Every kind of trip.</div>
-        <h1>Travel your way. Find more for less.</h1>
+        <h1>Make more of <em>everywhere.</em></h1>
         <p className="marketplace-lede">From one local tour or nightclub ticket to a complete luxury holiday, discover, compare and organise travel experiences for every budget.</p>
         <form className="marketplace-search-panel" onSubmit={submitSearch}>
           <label className="marketplace-search-field">
