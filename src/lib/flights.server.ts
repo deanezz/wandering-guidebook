@@ -1,38 +1,124 @@
-import { cleanDayEstimates, cleanFlights, flightLinks, monthLink, type FlightEstimates, type FlightSearch, type FlightSource } from './flights';
-import { firecrawl } from './price-search.server';
+import type { FlightSearch, FlightSource, FlightOffer } from './flights';
 
-const FLIGHT_SCHEMA = { type: 'object', properties: { flights: { type: 'array', items: { type: 'object', properties: { airline: { type: 'string' }, price: { type: 'number' }, currency: { type: 'string' }, priceNote: { type: 'string' }, outbound: { type: 'string' }, inbound: { type: 'string' }, duration: { type: 'string' }, stops: { type: 'number' }, stopover: { type: 'string' }, baggage: { type: 'string' } }, required: ['airline'] } } } };
-const FLIGHT_PROMPT = 'List up to 10 flight options shown in the search results on this page, cheapest first. For each: airline (every airline of the option), price as a number exactly as shown, currency as a 3-letter code, priceNote copying the words that say what the price covers (for example "per person" or "total for 2 travellers"), outbound as the departure and arrival times of the outbound flight (for example "18:25 - 21:10"), inbound the same for the return flight if there is one, duration of the outbound flight, stops as the number of stops on the outbound flight (0 for direct), stopover naming the stopover airports if any, and baggage copying any words on the option that say which bags are included (leave it empty when no such words are shown). Skip adverts and anything without a visible price. Do not invent or estimate anything that is not shown.';
-const MONTH_SCHEMA = { type: 'object', properties: { currency: { type: 'string' }, days: { type: 'array', items: { type: 'object', properties: { day: { type: 'number' }, price: { type: 'number' } }, required: ['day', 'price'] } } } };
-const MONTH_PROMPT = 'This page shows a monthly price calendar. From the Depart calendar only (not the Return calendar), list every day of the month that has a price next to it: day as the day number and price as the number shown. Also give the currency of the prices as a 3-letter code. Leave out days without a price. Do not invent prices.';
+type DuffelSegment = {
+  departing_at?: string;
+  arriving_at?: string;
+  origin?: { iata_code?: string };
+  destination?: { iata_code?: string };
+  operating_carrier?: { name?: string; iata_code?: string };
+  marketing_carrier?: { name?: string; iata_code?: string };
+  marketing_carrier_flight_number?: string;
+  duration?: string;
+};
+type DuffelOffer = {
+  id?: string;
+  total_amount?: string;
+  total_currency?: string;
+  expires_at?: string;
+  owner?: { name?: string };
+  slices?: Array<{ segments?: DuffelSegment[] }>;
+  passengers?: Array<{ 
+    cabin?: { name?: string };
+    baggages?: Array<{ type?: string; quantity?: number }>;
+  }>;
+};
+type DuffelResponse = { data?: { offers?: DuffelOffer[] } };
 
-// maxAge 0 makes the site be read again now, so a result is never an older saved copy.
-async function readPage<T>(url: string, schema: unknown, prompt: string): Promise<T | undefined> {
-  const result = (await firecrawl('scrape', { url, onlyMainContent: true, timeout: 50000, maxAge: 0, waitFor: 4000, formats: [{ type: 'json', schema, prompt }] })) as { data?: { json?: T } };
-  return result.data?.json;
+const DUFFEL_URL = 'https://api.duffel.com/air/offer_requests?return_offers=true&supplier_timeout=20000';
+
+function clock(value?: string): string {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+}
+function durationLabel(value?: string): string {
+  if (!value) return '';
+  const match = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
+  return match ? [match[1] ? `${match[1]}h` : '', match[2] ? `${match[2]}m` : ''].filter(Boolean).join(' ') : value;
+}
+function offerToFlight(offer: DuffelOffer): FlightOffer | null {
+  const slices = offer.slices ?? [];
+  const outbound = slices[0]?.segments ?? [];
+  const inbound = slices[1]?.segments ?? [];
+  const first = outbound[0];
+  const last = outbound[outbound.length - 1];
+  const amount = Number(offer.total_amount);
+  if (!offer.id || !Number.isFinite(amount) || amount <= 0 || !first || !last) return null;
+  const carriers = [...new Set(outbound.map((s) => s.operating_carrier?.name || s.marketing_carrier?.name).filter((v): v is string => !!v))];
+  const baggageItems = offer.passengers?.[0]?.baggages ?? [];
+  const baggage = baggageItems.map((b) => {
+    const type = b.type === 'checked' ? 'checked bag' : b.type === 'carry_on' ? 'cabin bag' : b.type ?? 'bag';
+    return b.quantity ? `${b.quantity} ${type}${b.quantity > 1 ? 's' : ''}` : type;
+  }).join(', ');
+  const stops = Math.max(0, outbound.length - 1);
+  const stopover = stops ? outbound.slice(0, -1).map((s) => s.destination?.iata_code).filter(Boolean).join(', ') : '';
+  const returnFirst = inbound[0], returnLast = inbound[inbound.length - 1];
+  const totalMinutes = (() => {
+    const start = Date.parse(first.departing_at ?? '');
+    const end = Date.parse(last.arriving_at ?? '');
+    return Number.isFinite(start) && Number.isFinite(end) && end > start ? Math.round((end - start) / 60000) : 0;
+  })();
+  const duration = totalMinutes ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m` : durationLabel(first.duration);
+  return {
+    id: offer.id,
+    airline: carriers.join(' + ') || offer.owner?.name || 'Airline',
+    price: amount,
+    currency: offer.total_currency ?? '',
+    note: 'Total price for all selected passengers',
+    outbound: [clock(first.departing_at), clock(last.arriving_at)].filter(Boolean).join(' – '),
+    inbound: returnFirst && returnLast ? [clock(returnFirst.departing_at), clock(returnLast.arriving_at)].filter(Boolean).join(' – ') : '',
+    duration,
+    stops,
+    stopover,
+    baggage,
+    expiresAt: offer.expires_at,
+  };
 }
 
-async function liveSource(id: string, input: FlightSearch, bagsFiltered: boolean): Promise<FlightSource> {
-  const link = flightLinks(input).find((l) => l.id === id);
-  if (!link) throw new Error(`Unknown flight site ${id}`);
-  const base = { id, site: link.site, link: link.url, bagsFiltered };
-  try {
-    const found = await readPage<{ flights?: unknown }>(link.url, FLIGHT_SCHEMA, FLIGHT_PROMPT);
-    return { ...base, offers: cleanFlights(found?.flights, { directOnly: input.direct }), failed: false, readAt: new Date().toISOString() };
-  } catch (error) { console.error(`Flight lookup failed for ${link.site}`, error); return { ...base, offers: [], failed: true, readAt: new Date().toISOString() }; }
-}
-
-async function monthEstimates(input: FlightSearch): Promise<FlightEstimates> {
-  const link = monthLink(input);
-  const base = { site: 'Skyscanner', link, month: input.depart.slice(0, 7) };
-  try {
-    const found = await readPage<{ currency?: unknown; days?: unknown }>(link, MONTH_SCHEMA, MONTH_PROMPT);
-    return { ...base, currency: typeof found?.currency === 'string' ? found.currency.trim().slice(0, 4) : '', days: cleanDayEstimates(found?.days, input, new Date()), failed: false };
-  } catch (error) { console.error('Flight estimate lookup failed', error); return { ...base, currency: '', days: [], failed: true }; }
-}
-
-// Each site is read on its own, so one blocked site never hides the others.
-export async function searchFlights(input: FlightSearch): Promise<{ sources: FlightSource[]; estimates: FlightEstimates }> {
-  const [kayak, skyscanner, estimates] = await Promise.all([liveSource('kayak', input, input.bags !== 'none'), liveSource('skyscanner', input, false), monthEstimates(input)]);
-  return { sources: [kayak, skyscanner], estimates };
+export async function searchFlights(input: FlightSearch): Promise<{ sources: FlightSource[]; estimates: null }> {
+  const token = process.env.DUFFEL_ACCESS_TOKEN;
+  if (!token) throw new Error('Duffel is not configured. Add DUFFEL_ACCESS_TOKEN in Lovable Secrets.');
+  const slices = [{ origin: input.from, destination: input.to, departure_date: input.depart },
+    ...(input.ret ? [{ origin: input.to, destination: input.from, departure_date: input.ret }] : [])];
+  const response = await fetch(DUFFEL_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Duffel-Version': 'v2',
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      data: {
+        slices,
+        passengers: Array.from({ length: input.passengers }, () => ({ type: 'adult' })),
+        cabin_class: 'economy',
+        ...(input.direct ? { max_connections: 0 } : {}),
+      },
+    }),
+    signal: AbortSignal.timeout(65000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    console.error('Duffel flight search failed', response.status, detail.slice(0, 1000));
+    throw new Error(response.status === 401 || response.status === 403
+      ? 'Duffel authentication failed. Check the server-side API token.'
+      : 'Duffel could not return flights for this search. Please try again.');
+  }
+  const payload = await response.json() as DuffelResponse;
+  const offers = (payload.data?.offers ?? [])
+    .map(offerToFlight)
+    .filter((offer): offer is FlightOffer => !!offer)
+    .sort((a, b) => a.price - b.price)
+    .slice(0, 30);
+  const source: FlightSource = {
+    id: 'duffel',
+    site: 'Duffel',
+    link: '',
+    offers,
+    failed: false,
+    readAt: new Date().toISOString(),
+    bagsFiltered: false,
+  };
+  return { sources: [source], estimates: null };
 }
