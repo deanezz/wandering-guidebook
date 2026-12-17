@@ -706,3 +706,12 @@ a.plan-tile:hover { transform:translateY(-2px); }
 .creator-bottom p { max-width:740px; margin-top:7px; color:var(--muted-foreground); font-size:14px; }
 @media(max-width:900px) { .creator-principles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .creator-page { padding-top:16px; } .creator-hero { padding:26px 18px; border-radius:20px; } .creator-hero-actions { flex-direction:column; } .creator-hero-actions > * { width:100%; } .creator-principles { grid-template-columns:1fr; } .creator-labels-section { grid-template-columns:1fr; gap:22px; padding:22px; } .creator-bottom { grid-template-columns:auto minmax(0,1fr); padding:20px; } .creator-bottom .ghost-button { grid-column:1 / -1; width:100%; } }
+
+
+/* Shared country → city hierarchy for every recommendation section. */
+.pick-location-groups { display: grid; gap: clamp(2rem, 5vw, 3.5rem); }
+.pick-location-group { min-width: 0; }
+.pick-location-heading { margin: 0 0 1rem; }
+.pick-location-heading .eyebrow { color: var(--muted-foreground); margin-bottom: .25rem; }
+.pick-location-heading h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
+.pick-location-group .pick-grid { margin-top: 1rem; }
