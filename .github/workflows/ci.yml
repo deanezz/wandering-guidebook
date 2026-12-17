@@ -25,8 +25,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
-      - name: Run lint on reviewed payment files
-        run: 'npx eslint src/lib/paddle-env.ts src/lib/payments-webhook.server.ts --rule "prettier/prettier: off"'
+      - name: Run full-project lint
+        run: npm run lint
+      - name: Type-check the full project
+        run: npx tsc --noEmit
       - name: Run tests
         run: npm test
       - name: Build production app
