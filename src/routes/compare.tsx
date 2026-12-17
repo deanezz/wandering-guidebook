@@ -14,16 +14,14 @@ export const Route = createFileRoute('/compare')({
 });
 
 function Compare() {
-  const { user, ready } = useSession();
   const loadAccess = useServerFn(getPriceAccess);
-  const access = useQuery({ queryKey: ['price-access', user?.id ?? ''], queryFn: () => loadAccess(), enabled: ready && !!user, staleTime: 60000 });
-  const checking = !ready || (!!user && access.isPending);
+  const access = useQuery({ queryKey: ['price-access'], queryFn: () => loadAccess(), staleTime: 60000 });
   return <main className="page-container compare">
     <div className="article-title"><div className="eyebrow">Free while you travel</div><h1>Compare prices before you book.</h1><p>Enter a place and your dates, and see the prices found on Booking.com, Airbnb and Hostelworld side by side — or look up tickets for experiences, parties and festivals, with a link to each seller.</p></div>
-    {access.data?.allowed ? <Finder/> : <aside className="member-panel locked" aria-label="Price comparison for members">
+    {access.data?.allowed ? <Finder/> : <aside className="member-panel locked" aria-label="Free price comparison">
       <div className="eyebrow"><Lock size={14}/>Sign in required</div><h2>Compare prices for free</h2>
       <p>Sign in to use price comparisons. No paid membership is required.</p>
-      {checking ? <p role="status">Checking your sign-in…</p> : access.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="editor-button">Sign in <ArrowUpRight size={15}/></Link>}
+      {access.isPending ? <p role="status">Loading…</p> : access.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="editor-button">Sign in <ArrowUpRight size={15}/></Link>}
     </aside>}
   </main>;
 }
