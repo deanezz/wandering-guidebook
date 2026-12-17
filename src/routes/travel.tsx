@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, ArrowUpRight, BedDouble, Bus, Car, Compass, MapPin, Music2, Plane, Ship, Sparkles, Utensils, Ticket, TrainFront, Wifi, ShieldCheck, Users, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BedDouble, Bus, Car, Compass, Luggage, MapPin, Music2, Plane, Ship, Sparkles, Utensils, Ticket, TrainFront, Wifi, ShieldCheck, Users, Search } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
 
 export const Route = createFileRoute('/travel')({
