@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users } from 'lucide-react';
 import { DestinationSearch } from '@/components/destination-search';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
