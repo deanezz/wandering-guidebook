@@ -121,7 +121,7 @@ function Results({ trip }: { trip: FlightSearch }) {
         {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
         {result && !result.allowed && <p role="alert" className="editor-error">Your membership is no longer active. <Link to="/membership" className="text-link">See membership</Link></p>}
         {result?.allowed && !result.error && <>
-          <p>{found ? 'These are current airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
+          <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>
           {result.sources.map((source) => <LiveSource key={source.id} source={source} trip={trip}/>)}
         </>}
       </> : <div className="flight-locked">
@@ -153,7 +153,7 @@ function FlightRow({ offer }: { offer: FlightOffer }) {
   const facts = [offer.duration, stopsLabel(offer.stops), offer.stopover && `via ${offer.stopover}`, offer.baggage].filter(Boolean).join(' · ');
   return <>
     <span className="offer-name"><strong>{offer.airline}</strong>{times && <span className="offer-note">{times}</span>}{facts && <span className="offer-note">{facts}</span>}</span>
-    <span className="flight-price"><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span>{offer.note && <span className="offer-note">{offer.note}</span>}</span>
+    <span className="flight-price"><span className="offer-price">{formatPrice(offer)}</span>{offer.note && <span className="offer-note">{offer.note}</span>}</span>
   </>;
 }
 
