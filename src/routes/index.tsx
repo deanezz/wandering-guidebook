@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, Compass, Sparkles, MapPinned } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Building2, CalendarDays, Check, Gem, Globe2, Heart, Martini, Mountain, Palmtree, PiggyBank, Ticket, Utensils, Users, Car, ShieldCheck, Compass, Sparkles, MapPinned, Plane } from 'lucide-react';
 import { DestinationSearch } from '@/components/destination-search';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
@@ -80,7 +80,7 @@ function Index() {
       <section className="home-pillars section reveal">
         <div className="section-heading"><div><div className="eyebrow">The whole journey</div><h2>Everything that makes a trip.</h2><p>From the first idea to the details that make it memorable.</p></div><Link to="/travel" className="text-link">Explore marketplace <ArrowRight size={15}/></Link></div>
         <div className="home-pillar-grid">
-          <Link to="/flights" className="home-pillar home-pillar-feature"><img src={travelImage('mountains')} alt="" loading="lazy"/><span className="home-pillar-number">01 / GET THERE</span><div><PlaneIcon/><h3>Make the journey part of it.</h3><p>Explore flights, routes and the ways to get around.</p><span className="home-pillar-link">Explore transport <ArrowUpRight size={15}/></span></div></Link>
+          <Link to="/flights" className="home-pillar home-pillar-feature"><img src={travelImage('mountains')} alt="" loading="lazy"/><span className="home-pillar-number">01 / GET THERE</span><div><Plane size={22}/><h3>Make the journey part of it.</h3><p>Explore flights, routes and the ways to get around.</p><span className="home-pillar-link">Explore transport <ArrowUpRight size={15}/></span></div></Link>
           <Link to="/stays" className="home-pillar"><span className="home-pillar-number">02 / STAY WELL</span><Building2 size={22}/><h3>Somewhere worth coming back to.</h3><p>Hotels, hostels and places to stay, chosen for more than a nightly rate.</p><span className="home-pillar-link">Find your stay <ArrowUpRight size={15}/></span></Link>
           <Link to="/activities" className="home-pillar"><span className="home-pillar-number">03 / DO MORE</span><Ticket size={22}/><h3>Make room for the unexpected.</h3><p>Experiences, tickets and the places you will talk about afterwards.</p><span className="home-pillar-link">Find experiences <ArrowUpRight size={15}/></span></Link>
           <Link to="/plan" className="home-pillar"><span className="home-pillar-number">04 / BRING IT TOGETHER</span><MapPinned size={22}/><h3>A plan that moves with you.</h3><p>Shape your itinerary, organise the details and keep your trip in view.</p><span className="home-pillar-link">Build your trip <ArrowUpRight size={15}/></span></Link>
@@ -121,8 +121,4 @@ function Index() {
       <NewsletterForm/>
     </div>
   </main>;
-}
-
-function PlaneIcon() {
-  return <Compass size={22}/>;
 }
