@@ -53,11 +53,13 @@ function Plan() {
     setDraft((current) => ({ ...current, stops: [...current.stops, { ...stop, id: crypto.randomUUID(), title: stop.title.trim() }] }));
     setStop({ title: '', date: '', time: '', location: '', travel: '', notes: '' }); setStopForm(false); setSaved(false);
   };
-  const moveStop = (index: number, direction: -1 | 1) => setDraft((current) => {
+  const moveStop = (index: number, direction: -1 | 1) => setDraft((currentState) => {
     const next = [...current.stops]; const target = index + direction;
-    if (target < 0 || target >= next.length) return current;
-    [next[index], next[target]] = [next[target], next[index]];
-    return { ...current, stops: next };
+    if (target < 0 || target >= next.length) return currentState;
+    const current = next[index]; const adjacent = next[target];
+    if (!current || !adjacent) return currentState;
+    next[index] = adjacent; next[target] = current;
+    return { ...currentState, stops: next };
   });
   const addBooking = () => {
     if (!booking.provider.trim() && !booking.reference.trim()) return;
