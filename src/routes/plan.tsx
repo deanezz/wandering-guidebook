@@ -13,8 +13,9 @@ const TOOLS = [
 ] as const;
 const DEFAULT_TASKS = ['Choose destination and dates', 'Check passport and entry requirements', 'Compare and book transport', 'Save accommodation options', 'Plan activities and restaurants', 'Arrange airport transfer', 'Check travel insurance and connectivity'];
 
-type Draft = { name: string; destination: string; start: string; end: string; budget: string; notes: string; tasks: string[] };
-const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', notes: '', tasks: DEFAULT_TASKS };
+type Task = { label: string; done: boolean };
+type Draft = { name: string; destination: string; start: string; end: string; budget: string; notes: string; tasks: Task[] };
+const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', notes: '', tasks: DEFAULT_TASKS.map((label) => ({ label, done: false })) };
 
 function Plan() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -25,17 +26,17 @@ function Plan() {
       const raw = localStorage.getItem('elsewhere-trip-draft-v1');
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Draft>;
-        setDraft({ ...EMPTY, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_TASKS });
+        setDraft({ ...EMPTY, ...parsed, tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map((task) => typeof task === 'string' ? ({ label: task, done: false }) : task) : EMPTY.tasks });
       }
     } catch { /* A corrupt local draft should never block trip planning. */ }
     setLoaded(true);
   }, []);
   const update = (key: keyof Omit<Draft, 'tasks'>, value: string) => { setDraft((current) => ({ ...current, [key]: value })); setSaved(false); };
-  const toggle = (task: string) => { setDraft((current) => ({ ...current, tasks: current.tasks.includes(task) ? current.tasks.filter((item) => item !== task) : [...current.tasks, task] })); setSaved(false); };
-  const addTask = () => { const task = window.prompt('Add a trip task'); if (task?.trim()) { setDraft((current) => ({ ...current, tasks: [...current.tasks, task.trim().slice(0, 100)] })); setSaved(false); } };
+  const toggle = (label: string) => { setDraft((current) => ({ ...current, tasks: current.tasks.map((task) => task.label === label ? { ...task, done: !task.done } : task) })); setSaved(false); };
+  const addTask = () => { const task = window.prompt('Add a trip task'); if (task?.trim()) { setDraft((current) => ({ ...current, tasks: [...current.tasks, { label: task.trim().slice(0, 100), done: false }] })); setSaved(false); } };
   const save = () => { try { localStorage.setItem('elsewhere-trip-draft-v1', JSON.stringify(draft)); setSaved(true); } catch { setSaved(false); } };
   const clear = () => { if (window.confirm('Clear this trip draft from this device?')) { localStorage.removeItem('elsewhere-trip-draft-v1'); setDraft(EMPTY); setSaved(false); } };
-  const completed = DEFAULT_TASKS.filter((task) => !draft.tasks.includes(task)).length + draft.tasks.filter((task) => !DEFAULT_TASKS.includes(task)).length;
+  const completed = draft.tasks.filter((task) => task.done).length;
   return <main className="page-container plan-page">
     <section className="collection-intro"><div className="eyebrow">Your trip workspace</div><h1>Plan the trip. Keep everything together.</h1><p>Create a working trip draft, track the essentials and jump straight into the right Elsewhere tools. Your draft is saved on this device, not sent to a server.</p></section>
     <section className="trip-draft-panel" aria-labelledby="trip-draft-title">
@@ -49,7 +50,7 @@ function Plan() {
       </div>
       <label className="editor-label trip-notes">Notes<textarea rows={3} maxLength={2000} value={draft.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Ideas, booking references to add later, things to remember…"/></label>
       <div className="trip-checklist"><div className="section-heading"><div><div className="eyebrow">Before you go</div><h3>Trip checklist</h3></div><button type="button" className="text-link" onClick={addTask}>Add task <ArrowUpRight size={14}/></button></div>
-        {draft.tasks.map((task) => <label className="trip-check-item" key={task}><input type="checkbox" checked={false} onChange={() => toggle(task)}/><span>{task}</span><button type="button" aria-label={`Remove ${task}`} onClick={() => { setDraft((current) => ({ ...current, tasks: current.tasks.filter((item) => item !== task) })); setSaved(false); }}><X size={14}/></button></label>)}
+        {draft.tasks.map((task) => <label className={task.done ? "trip-check-item is-done" : "trip-check-item"} key={task.label}><input type="checkbox" checked={task.done} onChange={() => toggle(task.label)}/><span>{task.label}</span><button type="button" aria-label={`Remove ${task.label}`} onClick={() => { setDraft((current) => ({ ...current, tasks: current.tasks.filter((item) => item.label !== task.label) })); setSaved(false); }}><X size={14}/></button></label>)}
         {draft.tasks.length === 0 && <p className="quiet">All tasks completed. Add another task if you need one.</p>}
         <div className="trip-draft-actions"><button type="button" className="cta-button" onClick={save} disabled={!loaded}><Check size={16}/> Save draft on this device</button><button type="button" className="ghost-button" onClick={clear}>Clear draft</button>{saved && <span role="status" className="trip-saved">Saved on this device</span>}</div>
       </div>
