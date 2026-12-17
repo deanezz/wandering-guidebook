@@ -1,3 +1,4 @@
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { MEMBERSHIP_PRICES, getPaddleEnvironment } from './paddle-env';
@@ -27,14 +28,8 @@ export const readPremiumGuide = createServerFn({ method: 'GET' }).inputValidator
   return { access: true as const, sections: details.data ? toSections(details.data) : [] };
 });
 
-export const resolveMembershipPrice = createServerFn({ method: 'GET' }).inputValidator(z.object({ priceId: z.enum(MEMBERSHIP_PRICES) })).handler(async ({ data }) => {
-  const { gatewayFetch } = await import('./paddle.server');
-  const response = await gatewayFetch(getPaddleEnvironment(), `/prices?external_id=${encodeURIComponent(data.priceId)}`);
-  if (!response.ok) { console.error(`Price lookup failed [${response.status}]: ${await response.text()}`); throw new Error('Checkout is unavailable right now. Please try again.'); }
-  const result = (await response.json()) as { data?: { id: string }[] };
-  const id = result.data?.[0]?.id;
-  if (!id) throw new Error('Checkout is unavailable right now. Please try again.');
-  return id;
+export const resolveMembershipPrice = createServerFn({ method: 'GET' }).inputValidator(z.object({ priceId: z.enum(MEMBERSHIP_PRICES) })).handler(async () => {
+  throw new Error('Elsewhere is free. New memberships and subscription checkouts are no longer available.');
 });
 
 export const openMembershipPortal = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
