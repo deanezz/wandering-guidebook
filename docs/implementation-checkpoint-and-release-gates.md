@@ -87,3 +87,13 @@ Until the database export is inspected and the destination database is prepared,
 - Added `src/lib/member-story-schema.ts` as a non-wired, strict member-input boundary. It only accepts community story categories and draft status, rejects unknown/injected editorial and Premium fields, forces server-derived owner/story/draft values, and checks media ownership.
 - Added tests to `src/test/travel-publishing.test.ts` for that boundary. Tests have not been executed in this environment.
 - This helper is intentionally not wired into `posts.functions.ts`: the current database/RLS schema has no moderation queue and remains admin-only. Wiring it before a reviewed database migration would either fail or create an unsafe publishing path.
+
+
+## Update — 17 December 2026 (continued)
+
+- The user has deferred the database restore. The original Lovable backend and production project remain untouched.
+- The connected Supabase project `iywfqenpfjamqexjsuzs` in Frankfurt is healthy on PostgreSQL 17.12. Its `public` schema currently has zero application tables and zero views, and no recorded migrations. This is an empty destination, not a restored copy.
+- The marketplace budget field was corrected to describe its currency as the listing currency rather than euros, and its example no longer implies a universal EUR price. Commit: `3a712b247806bad22dee90b8dc8ba6cf83822d99`.
+- The branch remains `travel-marketplace-foundation`; PR #2 remains open, draft and unmerged. No GitHub Actions run was returned for the latest commit.
+- Remaining creator/review schema, community publishing RLS, trip persistence, supplier integrations, campaign operations and payout features require the approved Lovable/database workflow and/or external supplier contracts and credentials. They are not represented as live features.
+- Do not merge, deploy, cut over, alter Paddle/payment logic, or disable Lovable as part of this deferred phase.
