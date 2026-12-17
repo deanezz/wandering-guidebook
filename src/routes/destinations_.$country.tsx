@@ -63,7 +63,7 @@ function CountryPage() {
     </section>
     <section className="section"><div className="section-heading"><div><div className="eyebrow">Explore {name}</div><h2>Recommendations by category</h2><p>Choose a section to explore recommendations across the country and its cities.</p></div></div>
       <div className="plan-tiles">
-        {COUNTRY_SECTIONS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const cities = Array.from(new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city).filter(Boolean))); return <Link key={l.kind} to={l.to} search={n && cities.length === 1 ? { city: cities[0] } : {}} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? "recommendation" : "recommendations"} · ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : "Recommendations coming soon"}</span></Link>; })}
+        {COUNTRY_SECTIONS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const cities = Array.from(new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city).filter(Boolean))); return <Link key={l.kind} to={l.to} search={{ country: name }} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? "recommendation" : "recommendations"} · ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : "Recommendations coming soon"}</span></Link>; })}
       </div>
     </section>
   </main>;
