@@ -119,3 +119,20 @@
 .wordmark > span:last-child { display:flex; flex-direction:column; gap:3px; }
 .wordmark small { color:var(--muted-foreground); font-family:var(--font-sans); font-size:7px; font-weight:800; letter-spacing:.18em; line-height:1; }
 .home-pillar-feature { isolation:isolate; }
+
+
+/* Universal search: one entry point for destinations and travel categories. */
+.universal-search form { grid-template-columns:auto minmax(0,1fr) minmax(130px,auto) auto; gap:8px; }
+.universal-search-category select { max-width:165px; border:0; border-left:1px solid var(--border); padding:10px 8px 10px 13px; background:transparent; color:var(--foreground); font:inherit; font-size:12px; cursor:pointer; }
+.universal-search-category select:focus-visible { outline:2px solid var(--premium); outline-offset:2px; border-radius:6px; }
+.universal-search form > button { display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
+.universal-search-results-label { display:flex; align-items:center; gap:7px; padding:8px 12px 5px; color:var(--muted-foreground); font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.universal-search-results-label svg { color:var(--accent); }
+.universal-search .universal-search-submit { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; border-radius:10px; padding:11px 12px; background:var(--secondary); color:var(--foreground); font-size:13px; font-weight:750; text-align:left; }
+.universal-search .universal-search-submit:hover { background:var(--sand); }
+@media(max-width:680px) {
+ .universal-search form { grid-template-columns:auto minmax(0,1fr); padding:11px 12px; }
+ .universal-search-category { grid-column:1/-1; }
+ .universal-search-category select { width:100%; max-width:none; border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background); font-size:14px; }
+ .universal-search form > button { grid-column:1/-1; width:100%; }
+}
