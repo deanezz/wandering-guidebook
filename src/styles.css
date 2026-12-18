@@ -993,3 +993,5 @@ input, select, textarea { accent-color:#a78348; }
 .dashboard-recommend-links a strong { font-family:var(--font-display); font-size:17px; }
 .dashboard-recommend-links a span { display:flex; align-items:center; gap:5px; color:#856638; font-size:12px; font-weight:700; }
 @media(max-width:700px) { .dashboard-recommend-links { grid-template-columns:minmax(0,1fr); } }
+
+.wallet-doc-actions { display:flex; align-items:center; gap:7px; flex:none; }
