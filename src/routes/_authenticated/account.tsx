@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Bell, CalendarDays, Crown, Heart, Plane, UserRound, Wallet } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Crown, Heart, Plane, UserRound } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { getAccount, getReceipt, saveProfile } from '@/lib/account.functions';
@@ -50,7 +50,7 @@ function Account() {
       : !data || !user ? <div className="account-panel" role="status" aria-label="Loading your account"><span className="skeleton-line wide"/><span className="skeleton-line wide"/><span className="skeleton-line"/></div>
       : tab === 'dashboard' ? <Dashboard data={data}/>
       : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>
-      : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
+       : tab === 'dashboard' ? <Dashboard data={data}/>\n      : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>\n      : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
       : tab === 'membership' ? <MembershipPanel data={data}/>
       : tab === 'billing' ? <Billing data={data}/>
       : <SavedPanel/>}
