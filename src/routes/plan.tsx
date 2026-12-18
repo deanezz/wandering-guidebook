@@ -32,6 +32,7 @@ function Plan() {
   const [booking, setBooking] = useState({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
   const [taskText, setTaskText] = useState('');
   const [saved, setSaved] = useState(false);
+  const [draggedStop, setDraggedStop] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -85,6 +86,26 @@ function Plan() {
     setBooking({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
     setShowBooking(false);
   }
+  function reorderStops(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    setTrip((current) => {
+      const day = current.stops.filter((item) => item.date === selectedDate);
+      const from = day.findIndex((item) => item.id === fromId);
+      const to = day.findIndex((item) => item.id === toId);
+      if (from < 0 || to < 0) return current;
+      const reordered = [...day];
+      const [moved] = reordered.splice(from, 1);
+      if (!moved) return current;
+      reordered.splice(to, 0, moved);
+      let index = 0;
+      const stops = current.stops.map((item) => item.date === selectedDate ? reordered[index++]! : item);
+      return { ...current, stops };
+    });
+  }
+  const routeStops = visibleStops.map((item) => item.location.trim()).filter(Boolean);
+  const dayRouteUrl = routeStops.length > 1
+    ? 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(routeStops[0] ?? '') + '&destination=' + encodeURIComponent(routeStops[routeStops.length - 1] ?? '') + (routeStops.length > 2 ? '&waypoints=' + encodeURIComponent(routeStops.slice(1, -1).join('|')) : '') + '&travelmode=transit'
+    : '';
   function moveStop(id: string, direction: -1 | 1) {
     setTrip((t) => {
       const items = [...t.stops];
@@ -160,7 +181,7 @@ function Plan() {
             <label>Notes<textarea rows={2} value={stop.notes} onChange={(e) => setStop({ ...stop, notes: e.target.value })} placeholder="Anything to remember…"/></label>
             <div className="trip-form-actions"><button type="button" className="trip-quiet-button" onClick={() => setShowStop(false)}>Cancel</button><button className="trip-primary-button">Save to itinerary <ArrowRight size={15}/></button></div>
           </form>}
-          {visibleStops.length ? <div className="trip-timeline">{visibleStops.map((item, index) => { const Icon = ICONS[item.category as keyof typeof ICONS] ?? MapPin; return <article className="trip-stop-card" key={item.id}>
+          {visibleStops.length ? <div className="trip-timeline">{visibleStops.map((item, index) => { const Icon = ICONS[item.category as keyof typeof ICONS] ?? MapPin; return <article className={draggedStop === item.id ? 'trip-stop-card is-dragging' : 'trip-stop-card'} key={item.id} draggable onDragStart={(event) => { setDraggedStop(item.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id); }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const source = event.dataTransfer.getData('text/plain') || draggedStop; if (source) reorderStops(source, item.id); setDraggedStop(null); }} onDragEnd={() => setDraggedStop(null)}>
             <div className="trip-stop-time">{item.time || '—'}<span>{item.duration}</span></div><div className="trip-timeline-line"><span className="trip-timeline-dot"/></div>
             <div className="trip-stop-body"><div className="trip-stop-top"><span className="trip-stop-category"><Icon size={13}/>{item.category}</span><div className="trip-stop-actions"><button aria-label="Move stop up" onClick={() => moveStop(item.id, -1)}><ArrowUpRight size={15}/></button><button aria-label="Move stop down" onClick={() => moveStop(item.id, 1)}><ArrowDown size={15}/></button><button aria-label="Delete stop" onClick={() => setTrip((t) => ({ ...t, stops: t.stops.filter((s) => s.id !== item.id) }))}><Trash2 size={15}/></button></div></div><h3>{item.title}</h3>{item.location && <p className="trip-stop-location"><MapPin size={14}/>{item.location}</p>}{item.notes && <p className="trip-stop-notes">{item.notes}</p>}</div>
           </article>; })}</div> : <div className="trip-empty-state"><span><Compass size={24}/></span><h3>Your day is yours to discover.</h3><p>Add a place, experience or reservation and it will appear here in your itinerary.</p><button className="trip-quiet-button" onClick={() => setShowStop(true)}><Plus size={15}/> Add your first stop</button></div>}
@@ -175,7 +196,7 @@ function Plan() {
       </section>
 
       <aside className="trip-sidebar">
-        <section className="trip-map-card"><div className="trip-sidebar-heading"><div><span className="trip-section-kicker">GET YOUR BEARINGS</span><h2>Explore the map</h2></div><MapPin size={18}/></div><iframe title="Map of trip destination" src={'https://www.google.com/maps?q=' + mapQuery + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><a href={'https://www.google.com/maps/search/?api=1&query=' + mapQuery} target="_blank" rel="noreferrer">Open full map <ArrowUpRight size={14}/></a><p>Map search based on your destination and first planned stop.</p></section>
+        <section className="trip-map-card"><div className="trip-sidebar-heading"><div><span className="trip-section-kicker">GET YOUR BEARINGS</span><h2>{selectedDate ? 'Your day on the map' : 'Explore the map'}</h2></div><MapPin size={18}/></div><iframe title="Map of trip destination" src={'https://www.google.com/maps?q=' + mapQuery + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><a href={dayRouteUrl || 'https://www.google.com/maps/search/?api=1&query=' + mapQuery} target="_blank" rel="noreferrer">{dayRouteUrl ? 'Get directions between today’s stops' : 'Open full map'} <ArrowUpRight size={14}/></a><p>{routeStops.length > 1 ? routeStops.length + ' located stops · route opens in Google Maps. Journey times and traffic are calculated by Google Maps.' : 'Map search based on your destination and first planned stop. Add at least two located stops to create a route.'}</p></section>
         <section className="trip-side-card"><div className="trip-sidebar-heading"><div><span className="trip-section-kicker">KEEP IT IN VIEW</span><h2>Trip at a glance</h2></div><MoreHorizontal size={18}/></div><div className="trip-side-metric"><span>Planned stops</span><strong>{trip.stops.length}</strong></div><div className="trip-side-metric"><span>Saved references</span><strong>{trip.bookings.length}</strong></div><div className="trip-side-metric"><span>Preparation</span><strong>{progress}%</strong></div><div className="trip-progress-track"><span style={{ width: progress + '%' }}/></div><Link to="/account" className="trip-side-link">Open traveller dashboard <ArrowUpRight size={14}/></Link></section>
         <section className="trip-side-note"><Sparkles size={18}/><div><strong>Leave room for the unexpected.</strong><p>The best moments don't always make it onto the itinerary.</p></div></section>
       </aside>
