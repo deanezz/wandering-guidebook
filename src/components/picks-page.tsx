@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
+import './unified-search.css';
 import { ArrowUpRight, Crown, Lock, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
@@ -124,6 +125,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
     {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className={'pick-grid unified-' + view}>{group.picks.map((p) => <article key={p.id} className="pick-card">
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
+      {view === "map" && (p.latitude === null || p.longitude === null) && <p className="unified-map-unavailable">Map location has not been supplied for this recommendation.</p>}
       {p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
         <iframe title={`Map showing ${p.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.longitude - 0.006}%2C${p.latitude - 0.004}%2C${p.longitude + 0.006}%2C${p.latitude + 0.004}&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`} />
         <a href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=16/${p.latitude}/${p.longitude}`} target="_blank" rel="noopener noreferrer" className="text-link">Open map <ArrowUpRight size={14}/></a>
