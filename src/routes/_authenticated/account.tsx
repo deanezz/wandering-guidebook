@@ -58,7 +58,7 @@ function Account() {
 }
 
 
-function Dashboard({ data, userId }: { data: AccountData; userId: string }) {
+function Dashboard({ data }: { data: AccountData }) {
   const saved = useQuery({ ...savedDetailsOptions(), enabled: true });
   const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string } | null>(null);
   useEffect(() => {
