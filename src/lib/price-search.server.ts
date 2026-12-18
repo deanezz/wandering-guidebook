@@ -61,12 +61,103 @@ async function searchHostels(input: StaySearch): Promise<PriceSource> {
   } catch (error) { console.error('Price lookup failed for Hostelworld', error); return { ...base, link: home, offers: [], failed: true }; }
 }
 
+
+type DuffelStayResult = {
+  id?: string;
+  cheapest_rate_total_amount?: string;
+  cheapest_rate_currency?: string;
+  accommodation?: {
+    name?: string;
+    rating?: number;
+    review_score?: number;
+    review_count?: number;
+    location?: { address?: { line_one?: string; city_name?: string; region?: string; country_code?: string }; geographic_coordinates?: { latitude?: number; longitude?: number } };
+  };
+};
+type DuffelStayResponse = { data?: { results?: DuffelStayResult[] } };
+
+const geocodeCache = new Map<string, { latitude: number; longitude: number }>();
+async function geocodeStayPlace(place: string): Promise<{ latitude: number; longitude: number }> {
+  const key = place.trim().toLocaleLowerCase();
+  const cached = geocodeCache.get(key);
+  if (cached) return cached;
+  const url = new URL('https://photon.komoot.io/api/');
+  url.searchParams.set('q', place);
+  url.searchParams.set('limit', '1');
+  const response = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'WanderingGuidebook/1.0' }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error('The destination could not be located. Please try a more specific city or region.');
+  const payload = await response.json() as { features?: Array<{ geometry?: { coordinates?: [number, number] } }> };
+  const coordinates = payload.features?.[0]?.geometry?.coordinates;
+  if (!coordinates || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) throw new Error('We could not find that destination. Try adding the country name.');
+  const result = { longitude: coordinates[0], latitude: coordinates[1] };
+  geocodeCache.set(key, result);
+  return result;
+}
+
+async function searchDuffelStays(input: StaySearch): Promise<PriceSource> {
+  const base = { id: 'duffel-stays', site: 'Duffel Stays', link: '', exactDates: true };
+  const token = process.env['DUFFEL_ACCESS_TOKEN'];
+  if (!token) return { ...base, offers: [], failed: true };
+  try {
+    const location = await geocodeStayPlace(input.place);
+    const response = await fetch('https://api.duffel.com/stays/search', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Duffel-Version': 'v2',
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ data: {
+        check_in_date: input.checkIn,
+        check_out_date: input.checkOut,
+        guests: Array.from({ length: input.guests }, () => ({ type: 'adult' })),
+        rooms: input.rooms,
+        location: { radius: 5, geographic_coordinates: location },
+        accommodation_type_includes: ['hotel', 'apartment', 'hostel', 'guest_house'],
+        free_cancellation_only: false,
+      } }),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('Duffel Stays search failed', response.status, detail.slice(0, 800));
+      if (response.status === 401 || response.status === 403) throw new Error('Duffel Stays is not enabled for this API account yet. Request Stays access in your Duffel dashboard, then retry.');
+      throw new Error('Duffel could not return live accommodation for those dates. Please try again.');
+    }
+    const payload = await response.json() as DuffelStayResponse;
+    const nights = Math.max(1, Math.round((Date.parse(input.checkOut + 'T00:00:00Z') - Date.parse(input.checkIn + 'T00:00:00Z')) / 86400000));
+    const offers = (payload.data?.results ?? []).flatMap((result) => {
+      const name = result.accommodation?.name?.trim();
+      const amount = Number(result.cheapest_rate_total_amount);
+      const currency = result.cheapest_rate_currency ?? '';
+      if (!name || !Number.isFinite(amount) || amount <= 0 || !/^[A-Z]{3}$/.test(currency)) return [];
+      const address = result.accommodation?.location?.address;
+      const placeLabel = [address?.line_one, address?.city_name, address?.region, address?.country_code].filter(Boolean).join(', ');
+      const score = typeof result.accommodation?.review_score === 'number' ? ` · Guest score ${result.accommodation.review_score}/10` : '';
+      const stars = typeof result.accommodation?.rating === 'number' ? ` · ${result.accommodation.rating}-star` : '';
+      return [{
+        name,
+        price: amount,
+        currency,
+        note: `Total for ${nights} nights · ${input.guests} guests · ${input.rooms} room(s)${stars}${score}${placeLabel ? ` · ${placeLabel}` : ''}`,
+        url: '',
+      }];
+    }).sort((a, b) => a.price - b.price).slice(0, 20);
+    return { ...base, offers, failed: false };
+  } catch (error) {
+    console.error('Duffel Stays lookup failed', error);
+    return { ...base, offers: [], failed: true };
+  }
+}
+
 export async function searchStays(input: StaySearch): Promise<PriceSource[]> {
   const links = staySearchLinks(input);
   return Promise.all([
     source({ id: 'booking', site: 'Booking.com', link: links.booking, exactDates: true }, async () => cleanOffers(await readOffers(links.booking, stayPrompt), links.booking, 'booking.com').map((offer) => ({ ...offer, url: withStayDates(offer.url, input) }))),
     source({ id: 'airbnb', site: 'Airbnb', link: links.airbnb, exactDates: true }, async () => cleanOffers(await readOffers(links.airbnb, stayPrompt), links.airbnb, 'airbnb.com')),
     searchHostels(input),
+    searchDuffelStays(input),
   ]);
 }
 
