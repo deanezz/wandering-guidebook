@@ -43,12 +43,29 @@ function ActivityFinder() {
     {run.isPending && <p role="status" className="live-activities-note">Checking current seller pages. This can take up to a minute.</p>}
     {run.isError && <p role="alert" className="editor-error">The search could not be completed. Please try again.</p>}
     {run.data?.error && <p role="alert" className="editor-error">{run.data.error}</p>}
-    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Prices were read from seller pages just now. They may change; confirm availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-results">{sources.map((source) => <ActivitySource key={source.id} source={source}/>)}</div></>}
+    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Displayed prices were read from seller pages just now. They may change; this search does not confirm remaining inventory. Confirm availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-results">{sources.map((source) => <ActivitySource key={source.id} source={source} date={date}/>)}</div></>}
   </div>;
 }
 
-function ActivitySource({ source }: { source: PriceSource }) {
+function saveActivityToTrip(offer: PriceSource['offers'][number], source: PriceSource, date: string) {
+  try {
+    const key = 'elsewhere-trip-draft-v2';
+    const current = JSON.parse(localStorage.getItem(key) ?? '{}') as { stops?: Array<Record<string, unknown>> };
+    const stops = Array.isArray(current.stops) ? current.stops : [];
+    const stop = { id: crypto.randomUUID(), title: offer.name, date, time: '', location: '', category: 'Activity', notes: ['Found via ' + source.site, offer.note, 'Displayed price: ' + formatPrice(offer), offer.url].filter(Boolean).join(' · '), duration: '1 hour' };
+    localStorage.setItem(key, JSON.stringify({ ...current, stops: [...stops, stop] }));
+    return true;
+  } catch { return false; }
+}
+
+function ActivitySource({ source, date }: { source: PriceSource; date: string }) {
+  const [saved, setSaved] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState('');
+  function save(offer: PriceSource['offers'][number]) {
+    if (saveActivityToTrip(offer, source, date)) { setSaved((items) => [...items, offer.name]); setSaveError(''); }
+    else setSaveError('Could not save this activity. Open your trip workspace and try again.');
+  }
   return <article className="live-activity-source"><header><strong>{source.site}</strong>{source.link && <a href={source.link} target="_blank" rel="noopener noreferrer">Open seller <ArrowUpRight size={14}/></a>}</header>
-    {source.failed ? <p>Could not read this seller just now.</p> : source.offers.length === 0 ? <p>No priced offers found on this page.</p> : <ul>{source.offers.map((offer, index) => <li key={offer.name + index}><a href={offer.url} target="_blank" rel="noopener noreferrer"><span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small></span><b>{formatPrice(offer)} <ArrowUpRight size={14}/></b></a></li>)}</ul>}
+    {source.failed ? <p>Could not read this seller just now.</p> : source.offers.length === 0 ? <p>No priced offers found on this page.</p> : <ul>{source.offers.map((offer, index) => <li key={offer.name + index}><a href={offer.url} target="_blank" rel="noopener noreferrer"><span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small></span><b>{formatPrice(offer)} <ArrowUpRight size={14}/></b></a><button type="button" className="live-activity-save" onClick={() => save(offer)} disabled={saved.includes(offer.name)}>{saved.includes(offer.name) ? 'Added to trip' : 'Add to trip'}</button></li>)}</ul>}{saveError && <p role="alert" className="editor-error">{saveError}</p>}
   </article>;
 }
