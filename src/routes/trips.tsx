@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowLeft, Copy, Link2, LoaderCircle, MapPin, Plus, RefreshCw, Shield, Users, X } from 'lucide-react';
+import { ArrowLeft, Copy, Link2, MapPin, Plus, RefreshCw, Shield, Users, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { pageMeta } from '@/lib/page-meta';
@@ -112,7 +112,7 @@ function CollaborativeTrips() {
 
   async function saveTripField(field: 'name' | 'destination' | 'notes' | 'start_date' | 'end_date', value: string) {
     if (!selected || !canEdit) return;
-    const { error: updateError } = await supabase.from('trips').update({ [field]: value || null }).eq('id', selected.id).eq('version', selected.version);
+    const patch = field === 'start_date' || field === 'end_date' ? { [field]: value || null } : { [field]: value };\n    const { error: updateError } = await supabase.from('trips').update(patch).eq('id', selected.id).eq('version', selected.version);
     if (updateError) setError(updateError.message);
     else await loadTrips();
   }
