@@ -5,7 +5,7 @@
 .trip-save-state{display:flex;align-items:center;gap:8px;color:var(--muted-foreground);font-size:12px}
 .trip-save-dot{width:7px;height:7px;border-radius:50%;background:#4f9678}.trip-save-dot.pending{background:#bd9654}
 .trip-cover{position:relative;isolation:isolate;overflow:hidden;min-height:340px;border-radius:24px;background:#293d3b;color:#fff;display:flex;align-items:flex-end;padding:clamp(24px,5vw,52px)}
-.trip-cover-image{position:absolute;inset:0;z-index:-2;background-image:url('/src/assets/amalfi.asset.json');background-image:linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url('/src/assets/amalfi.asset.json');background-size:cover;background-position:center 48%;background-color:#45615d}
+.trip-cover-image{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center 48%;background-color:#45615d}
 .trip-cover-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,26,25,.78),rgba(12,26,25,.34) 68%,rgba(12,26,25,.15)),linear-gradient(0deg,rgba(12,26,25,.42),transparent 70%)}
 .trip-cover-content{width:min(760px,100%)}.trip-overline,.trip-section-kicker{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.16em}
 .trip-overline{color:rgba(255,255,255,.8);margin-bottom:15px}
