@@ -818,3 +818,15 @@ a.plan-tile:hover { transform:translateY(-2px); }
 .trip-booking-list li { align-items:center; flex-wrap:wrap; }
 .trip-booking-list .status-pill { flex:0 0 auto; }
 @media(min-width:640px) { .trip-entry-form { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* Mobile flight tracker: keep the page heading clear of the sticky header and content clear of phone navigation. */
+.flight-tracker-page { scroll-margin-top: 88px; padding-bottom: 36px; }
+@media(max-width:767px) {
+  body { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  .flight-tracker-page { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
+  .flight-tracker-page > .article-title { padding-top: 28px; scroll-margin-top: 88px; }
+  .flight-tracker-page .flight-tracker-panel { min-width: 0; }
+  .flight-tracker-page .compare-box { margin-bottom: 20px; }
+  .phone-navigation { min-height: 72px; padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
