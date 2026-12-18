@@ -60,13 +60,13 @@ function Account() {
 
 function Dashboard({ data }: { data: AccountData }) {
   const saved = useQuery({ ...savedDetailsOptions(), enabled: true });
-  const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string; stops: number; bookings: number } | null>(null);
+  const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string; stops: number; bookings: number; tasksRemaining: number } | null>(null);
   useEffect(() => {
     try {
       const raw = localStorage.getItem('elsewhere-trip-draft-v2') ?? localStorage.getItem('elsewhere-trip-draft-v1');
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { name?: unknown; destination?: unknown; start?: unknown; end?: unknown; stops?: unknown; bookings?: unknown };
-      setTrip({ name: typeof parsed.name === 'string' ? parsed.name : '', destination: typeof parsed.destination === 'string' ? parsed.destination : '', start: typeof parsed.start === 'string' ? parsed.start : '', end: typeof parsed.end === 'string' ? parsed.end : '', stops: Array.isArray(parsed.stops) ? parsed.stops.length : 0, bookings: Array.isArray(parsed.bookings) ? parsed.bookings.length : 0 });
+      const parsed = JSON.parse(raw) as { name?: unknown; destination?: unknown; start?: unknown; end?: unknown; stops?: unknown; bookings?: unknown; tasks?: unknown };
+      setTrip({ name: typeof parsed.name === 'string' ? parsed.name : '', destination: typeof parsed.destination === 'string' ? parsed.destination : '', start: typeof parsed.start === 'string' ? parsed.start : '', end: typeof parsed.end === 'string' ? parsed.end : '', stops: Array.isArray(parsed.stops) ? parsed.stops.length : 0, bookings: Array.isArray(parsed.bookings) ? parsed.bookings.length : 0, tasksRemaining: Array.isArray(parsed.tasks) ? parsed.tasks.filter((task) => typeof task === 'string' || (task && typeof task === 'object' && 'done' in task && !task.done)).length : 0 });
     } catch { setTrip(null); }
   }, []);
   const paid = data.orders.filter((order) => order.status === 'paid' || order.status === 'refunded');
@@ -92,6 +92,7 @@ function Dashboard({ data }: { data: AccountData }) {
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Bell size={14}/> Account activity</div><h2>Notifications</h2></div></div>
         {data.membership.monthly?.status === 'past_due' ? <p className="dashboard-notice">Your membership payment needs attention. <Link to="/account" search={{ tab: 'membership' }}>Review membership</Link></p> : null}
+        {hasTrip && trip?.start && trip.start >= new Date().toISOString().slice(0, 10) && trip.tasksRemaining > 0 ? <p className="dashboard-notice">Trip preparation: {trip.tasksRemaining} checklist {trip.tasksRemaining === 1 ? 'item remains' : 'items remain'}. <Link to="/plan">Review your trip checklist</Link></p> : null}
         {paid.length ? <ul className="dashboard-activity">{paid.slice(0,3).map((order) => <li key={order.id}><span>{order.plan} · {ORDER_STATUS_LABEL[order.status]}</span><small>{formatDay(order.date)} · {formatMinor(order.total, order.currency)}</small></li>)}</ul> : <p className="quiet">No account notifications yet. Confirmed membership payments will appear here.</p>}
       </section>
     </div>
