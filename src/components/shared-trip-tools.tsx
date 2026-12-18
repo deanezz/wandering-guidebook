@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CalendarDays, Check, Download, FileText, Plus, Receipt, Trash2, Upload, Users, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import './shared-trip-tools.css';
 
 type Person = { trip_id: string; user_id: string; role: string; display_name: string };
 type Expense = { id: string; trip_id: string; description: string; amount_minor: number; paid_by: string; split_between: string[]; spent_on: string | null; version: number; created_at: string };
@@ -33,7 +34,7 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
     if(e.error || b.error || d.error) setError(e.error?.message || b.error?.message || d.error?.message || 'Could not load shared trip details.');
     else {setExpenses((e.data??[]) as Expense[]);setBookings((b.data??[]) as Booking[]);setDocuments((d.data??[]) as DocumentRow[]);}
   }
-  useEffect(()=>{void refresh();},[tripId]);
+  useEffect(()=>{void refresh();const channel=supabase.channel('shared-trip-tools-'+tripId).on('postgres_changes',{event:'*',schema:'public',table:'trip_expenses',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).on('postgres_changes',{event:'*',schema:'public',table:'trip_bookings',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).on('postgres_changes',{event:'*',schema:'public',table:'trip_documents',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).subscribe();return()=>{void supabase.removeChannel(channel);};},[tripId]);
   useEffect(()=>{setExpenseDraft(v=>({...v,paid_by:userId,split_between:members.map(m=>m.user_id)}));},[userId,members.length]);
 
   const totals = useMemo(()=>{
