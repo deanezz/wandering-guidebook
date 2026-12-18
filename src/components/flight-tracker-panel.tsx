@@ -25,11 +25,6 @@ export function FlightTrackerPanel() {
   }
   const result = run.data;
   return <section className="flight-tracker-panel">
-    <div className="article-title">
-      <div className="eyebrow">Flight status</div>
-      <h1>Know before you go.</h1>
-      <p>Check a specific flight against live operational data from FlightAware. Gate and timing information can change; always follow airport and airline instructions.</p>
-    </div>
     <section className="compare-box">
       <form className="compare-form" onSubmit={submit}>
         <div className="editor-fields">
