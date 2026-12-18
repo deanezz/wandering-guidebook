@@ -136,3 +136,19 @@
  .universal-search-category select { width:100%; max-width:none; border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background); font-size:14px; }
  .universal-search form > button { grid-column:1/-1; width:100%; }
 }
+
+
+/* Luxury editorial treatment */
+.home-hero::after { background:linear-gradient(90deg,rgba(12,11,9,.88) 0%,rgba(12,11,9,.62) 48%,rgba(12,11,9,.12) 100%),linear-gradient(0deg,rgba(12,11,9,.42),transparent 52%); }
+.home-hero h1 em { color:#e3c58c; }
+.home-hero-topline svg, .home-proof-index, .home-intro-copy h2 em { color:#b18b4e; }
+.home-hero .hero-pill { border-color:rgba(227,197,140,.45); }
+.home-hero .place-search form { border-color:rgba(227,197,140,.58); }
+.home-hero .hero-links a { border-color:rgba(227,197,140,.6); }
+.home-page .section-heading .eyebrow { color:#947344; }
+.home-destinations .country-card { border-radius:8px; }
+.home-page .icon-tile, .home-page .home-pillar { border-color:#ded0b4; box-shadow:0 12px 34px -30px #1a160e70; }
+.home-page .home-pillar-feature { border:1px solid rgba(215,184,121,.55); }
+.home-page .home-editorial-banner { border-color:#d8c8a8; }
+.home-page .home-proof-strip { border-color:#d9c9a8; }
+@media(max-width:600px) { .home-hero { border-radius:14px; } }
