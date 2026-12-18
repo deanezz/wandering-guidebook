@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart, Plane, BedDouble, Ticket, Utensils, Music2, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, MapPinned, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart, Plane, BedDouble, Ticket, Utensils, Music2, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, MapPinned, ChevronDown, CalendarDays } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/hooks/use-session';
 
@@ -52,6 +52,7 @@ export function JournalFooter() {
 export function PhoneNavigation() {
   return <nav className="phone-navigation" aria-label="Phone navigation">
     <Link to="/destinations"><Compass size={21} aria-hidden="true"/><span>Explore</span></Link>
+    <Link to="/plan"><CalendarDays size={21} aria-hidden="true"/><span>My trip</span></Link>
     <Link to="/saved"><Heart size={21} aria-hidden="true"/><span>Saved</span></Link>
     <Link to="/account"><UserRound size={21} aria-hidden="true"/><span>Account</span></Link>
   </nav>;
