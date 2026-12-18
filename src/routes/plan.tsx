@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Clock3, Compass, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
+import { travelImage } from '@/lib/travel-images';
 import './trip-workspace.css';
 
 export const Route = createFileRoute('/plan')({
@@ -94,8 +95,11 @@ function Plan() {
       const a = ordered[index]; const b = ordered[target];
       if (!a || !b) return t;
       const originalA = items.findIndex((s) => s.id === a.id); const originalB = items.findIndex((s) => s.id === b.id);
-      [items[originalA], items[originalB]] = [items[originalB]!, items[originalA]!];
-      return { ...t, stops: items.map((s, i) => s.date === selectedDate ? { ...s, time: String(i).padStart(2, '0') + ':00' } : s) };
+      const first = items[originalA]; const second = items[originalB];
+      if (!first || !second) return t;
+      items[originalA] = { ...first, time: second.time };
+      items[originalB] = { ...second, time: first.time };
+      return { ...t, stops: items };
     });
   }
   function addTask(event: FormEvent) {
@@ -109,7 +113,7 @@ function Plan() {
   return <main className="page-container trip-workspace">
     <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
     <section className="trip-cover">
-      <div className="trip-cover-image" role="img" aria-label="Travel landscape"/>
+      <div className="trip-cover-image" role="img" aria-label="Travel landscape" style={{ backgroundImage: `linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url(\"${travelImage('amalfi')}\")` }}/>
       <div className="trip-cover-shade"/>
       <div className="trip-cover-content">
         <span className="trip-overline"><Compass size={14}/> YOUR TRAVEL JOURNAL</span>
