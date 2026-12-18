@@ -880,6 +880,352 @@ export type Database = {
           },
         ]
       }
+      trip_bookings: {
+        Row: {
+          booking_date: string | null
+          created_at: string
+          created_by: string
+          id: string
+          link: string
+          notes: string
+          provider: string
+          reference: string
+          status: string
+          trip_id: string
+          type: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          booking_date?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          link?: string
+          notes?: string
+          provider?: string
+          reference?: string
+          status?: string
+          trip_id: string
+          type: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          booking_date?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          link?: string
+          notes?: string
+          provider?: string
+          reference?: string
+          status?: string
+          trip_id?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_bookings_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_documents: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string
+          name: string
+          path: string
+          size_bytes: number
+          trip_id: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type: string
+          name: string
+          path: string
+          size_bytes: number
+          trip_id: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          path?: string
+          size_bytes?: number
+          trip_id?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_documents_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_expenses: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          paid_by: string
+          spent_on: string | null
+          split_between: string[]
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          created_by: string
+          description: string
+          id?: string
+          paid_by: string
+          spent_on?: string | null
+          split_between: string[]
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          paid_by?: string
+          spent_on?: string | null
+          split_between?: string[]
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_expenses_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_invites: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          role: string
+          token_hash: string
+          trip_id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          role: string
+          token_hash: string
+          trip_id: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          role?: string
+          token_hash?: string
+          trip_id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_invites_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          day: string | null
+          done: boolean
+          id: string
+          kind: string
+          link: string
+          location: string
+          notes: string
+          position: number
+          start_time: string | null
+          title: string
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          day?: string | null
+          done?: boolean
+          id?: string
+          kind: string
+          link?: string
+          location?: string
+          notes?: string
+          position?: number
+          start_time?: string | null
+          title: string
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          day?: string | null
+          done?: boolean
+          id?: string
+          kind?: string
+          link?: string
+          location?: string
+          notes?: string
+          position?: number
+          start_time?: string | null
+          title?: string
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_members: {
+        Row: {
+          display_name: string
+          joined_at: string
+          role: string
+          trip_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string
+          joined_at?: string
+          role: string
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string
+          joined_at?: string
+          role?: string
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_members_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          created_at: string
+          currency: string
+          destination: string
+          end_date: string | null
+          id: string
+          name: string
+          notes: string
+          owner_id: string
+          start_date: string | null
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          destination?: string
+          end_date?: string | null
+          id?: string
+          name: string
+          notes?: string
+          owner_id: string
+          start_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          destination?: string
+          end_date?: string | null
+          id?: string
+          name?: string
+          notes?: string
+          owner_id?: string
+          start_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -904,6 +1250,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_trip_invite: { Args: { _token: string }; Returns: string }
       club_pick_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -914,6 +1261,10 @@ export type Database = {
           picks: number
         }[]
       }
+      create_trip_invite: {
+        Args: { _role: string; _trip: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -921,6 +1272,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      trip_member_name: { Args: { _uid: string }; Returns: string }
+      user_editable_trip_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_owned_trip_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_trip_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin"
