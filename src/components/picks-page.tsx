@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import './unified-search.css';
+import { PicksResultsMap } from '@/components/picks-results-map';
 import { ArrowUpRight, Crown, Lock, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
@@ -114,6 +115,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
     </form>
     <div className="unified-results-toolbar"><p className="compare-note">{shown.length} of {picks.length} recommendations · prices are shown as entered and estimates are labelled. Availability is not live-verified unless explicitly stated.</p><div className="unified-results-actions"><label className="unified-sort">Sort <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Highest rated</option></select></label><div className="unified-view-toggle" role="group" aria-label="Results layout"><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={16}/>Grid</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><List size={16}/>List</button><button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon size={16}/>Maps</button></div></div></div>
     {kind === 'activity' && <PassCheck picks={picks} city={search.city ?? ''}/>}
+    {view === 'map' && <PicksResultsMap picks={shown}/>}
     {compared.length >= 2 && <section className="picks-compare" aria-label="Side-by-side comparison"><h2>Side by side</h2><div className="compare-scroll"><table><thead><tr><th scope="col">&nbsp;</th>{compared.map((p) => <th scope="col" key={p.id}>{p.name}</th>)}</tr></thead><tbody>
       <tr><th scope="row">{config.priceLabel}</th>{compared.map((p) => <td key={p.id}>{priceLabel(p, config.priceUnit)}</td>)}</tr>
       <tr><th scope="row">My rating</th>{compared.map((p) => <td key={p.id}>{p.rating === null ? 'Not rated' : `${p.rating} / 5`}</td>)}</tr>
@@ -126,7 +128,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
       {view === "map" && (p.latitude === null || p.longitude === null) && <p className="unified-map-unavailable">Map location has not been supplied for this recommendation.</p>}
-      {p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
+      {view !== 'map' && p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
         <iframe title={`Map showing ${p.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.longitude - 0.006}%2C${p.latitude - 0.004}%2C${p.longitude + 0.006}%2C${p.latitude + 0.004}&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`} />
         <a href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=16/${p.latitude}/${p.longitude}`} target="_blank" rel="noopener noreferrer" className="text-link">Open map <ArrowUpRight size={14}/></a>
       </div>}
