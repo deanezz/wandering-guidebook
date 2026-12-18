@@ -55,6 +55,25 @@ function Plan() {
     try { localStorage.setItem(KEY, JSON.stringify(trip)); setSaved(true); } catch { setSaved(false); }
   }, [trip, ready]);
 
+  // Activity search can add a stop from another component in this tab. Refresh the workspace immediately.
+  useEffect(() => {
+    const refreshFromActivitySearch = () => {
+      try {
+        const raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Partial<Draft> & { tasks?: Array<Task | string> };
+        setTrip((current) => ({
+          ...current, ...parsed,
+          stops: Array.isArray(parsed.stops) ? parsed.stops as Stop[] : current.stops,
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings as Booking[] : current.bookings,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map((task) => typeof task === 'string' ? { id: crypto.randomUUID(), label: task, done: false } : task) : current.tasks,
+        }));
+      } catch { /* Keep the current workspace intact if an activity draft is damaged. */ }
+    };
+    window.addEventListener('trip-draft-updated', refreshFromActivitySearch);
+    return () => window.removeEventListener('trip-draft-updated', refreshFromActivitySearch);
+  }, []);
+
   const dates = useMemo(() => {
     const all = trip.stops.map((s) => s.date).filter(Boolean);
     if (trip.start && trip.end) {
