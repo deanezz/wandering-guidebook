@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
-import { ArrowUpRight, Crown, Lock, MapPin, Star } from 'lucide-react';
+import { ArrowUpRight, Crown, Lock, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { listPicks } from '@/lib/picks.functions';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
@@ -78,14 +78,31 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
 function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { kind: PickKind; picks: Pick[]; search: PickSearch; onSearch: (next: PickSearch) => void; empty: string; fixed?: boolean }) {
   const config = kindConfig(kind);
   const [compare, setCompare] = useState<string[]>([]);
+  const [keyword, setKeyword] = useState('');
+  const [sort, setSort] = useState<'recommended' | 'price-low' | 'price-high' | 'rating'>('recommended');
+  const [view, setView] = useState<'grid' | 'list' | 'map'>('grid');
   const cities = Array.from(new Set(picks.map((p) => p.city))).sort();
   const types = Array.from(new Set(picks.map((p) => p.details['stay_type']).filter((t): t is string => !!t))).sort();
-  const shown = sortByValue(filterPicks(picks, search));
+  const filtered = filterPicks(picks, search).filter((p) => {
+    const term = keyword.trim().toLocaleLowerCase();
+    if (!term) return true;
+    return [p.name, p.area, p.city, p.country, p.category, p.summary, ...p.tags].filter(Boolean).join(' ').toLocaleLowerCase().includes(term);
+  });
+  const shown = sort === 'recommended' ? sortByValue(filtered) : [...filtered].sort((a, b) => {
+    if (sort === 'rating') return (b.rating ?? -1) - (a.rating ?? -1);
+    if (sort === 'price-high') return (b.price ?? -1) - (a.price ?? -1);
+    return (a.price ?? Infinity) - (b.price ?? Infinity);
+  });
   const compared = picks.filter((p) => compare.includes(p.id));
   const set = (key: keyof PickSearch, value: string) => onSearch({ ...search, [key]: value });
   const toggle = (id: string) => setCompare((ids) => ids.includes(id) ? ids.filter((i) => i !== id) : ids.length < 3 ? [...ids, id] : ids);
   if (!picks.length) return <div className="empty-state"><h2>{empty}</h2><p>{categoryGuidance(kind, config.categories[0] ?? config.label)} Browse the category ideas above, or clear your filters to see all available recommendations.</p></div>;
   return <>
+    <section className="unified-search-panel" aria-label="Search and browse travel recommendations">
+      <div className="unified-search-heading"><div><div className="eyebrow">Explore & compare</div><h2>Find the right place for your trip.</h2></div><span className="unified-result-count">{shown.length} results</span></div>
+      <label className="unified-keyword"><Search size={17}/><input type="search" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Search names, areas, descriptions…" aria-label="Search recommendations"/></label>
+      <nav className="unified-category-nav" aria-label="Browse travel categories"><a href="/flights">Flights</a><a href="/stays">Stays</a><a href="/activities">Activities</a><a href="/restaurants">Restaurants</a><a href="/nightlife">Nightlife</a><a href="/transport">Transport</a><a href="/compare">Price comparison</a></nav>
+    </section>
     <form className="picks-filters" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
       {!fixed && <label className="editor-label">Destination<input type="search" value={search.city ?? ''} onChange={(e) => set('city', e.target.value)} placeholder="Any destination" maxLength={80} list={`pick-cities-${kind}`}/><datalist id={`pick-cities-${kind}`}>{cities.map((c) => <option key={c} value={c}/>)}</datalist></label>}
       <label className="editor-label">Group<select value={search.category ?? ''} onChange={(e) => set('category', e.target.value)}><option value="">All groups</option>{config.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -94,7 +111,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       <label className="editor-label">{kind === 'stay' ? 'Maximum per night' : 'Maximum budget'}<input type="number" min="1" max="100000" step="1" inputMode="numeric" value={search.budget ?? ''} onChange={(e) => set('budget', e.target.value)} placeholder="Any budget"/></label>
       <label className="editor-label">My rating<select value={search.rating ?? ''} onChange={(e) => set('rating', e.target.value)}><option value="">Any rating</option><option value="3">3 and up</option><option value="4">4 and up</option><option value="4.5">4.5 and up</option></select></label>
     </form>
-    <p className="compare-note">{shown.length} of {picks.length} shown, best rated first — price only decides between equally rated places. Tick up to three to compare them side by side.</p>
+    <div className="unified-results-toolbar"><p className="compare-note">{shown.length} of {picks.length} recommendations · prices are shown as entered and estimates are labelled. Availability is not live-verified unless explicitly stated.</p><div className="unified-results-actions"><label className="unified-sort">Sort <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Highest rated</option></select></label><div className="unified-view-toggle" role="group" aria-label="Results layout"><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={16}/>Grid</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><List size={16}/>List</button><button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon size={16}/>Maps</button></div></div></div>
     {kind === 'activity' && <PassCheck picks={picks} city={search.city ?? ''}/>}
     {compared.length >= 2 && <section className="picks-compare" aria-label="Side-by-side comparison"><h2>Side by side</h2><div className="compare-scroll"><table><thead><tr><th scope="col">&nbsp;</th>{compared.map((p) => <th scope="col" key={p.id}>{p.name}</th>)}</tr></thead><tbody>
       <tr><th scope="row">{config.priceLabel}</th>{compared.map((p) => <td key={p.id}>{priceLabel(p, config.priceUnit)}</td>)}</tr>
@@ -104,7 +121,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
       <tr><th scope="row">{config.summaryLabel}</th>{compared.map((p) => <td key={p.id}>{p.summary || '—'}</td>)}</tr>
       {config.details.map((d) => <tr key={d.key}><th scope="row">{d.label}</th>{compared.map((p) => <td key={p.id}>{p.details[d.key] || '—'}</td>)}</tr>)}
     </tbody></table></div><button type="button" className="text-link" onClick={() => setCompare([])}>Clear comparison</button></section>}
-    {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className="pick-grid">{group.picks.map((p) => <article key={p.id} className="pick-card">
+    {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className={'pick-grid unified-' + view}>{group.picks.map((p) => <article key={p.id} className="pick-card">
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
       <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
       {p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
