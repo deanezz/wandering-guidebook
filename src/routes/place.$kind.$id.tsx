@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { ArrowLeft, ArrowUpRight, CalendarDays, Clock3, MapPin, Star } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, MapPin, Star } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { pageMeta } from '@/lib/page-meta';
 import { listFreePicks, listPicks } from '@/lib/picks.functions';
