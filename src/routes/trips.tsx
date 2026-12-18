@@ -112,7 +112,8 @@ function CollaborativeTrips() {
 
   async function saveTripField(field: 'name' | 'destination' | 'notes' | 'start_date' | 'end_date', value: string) {
     if (!selected || !canEdit) return;
-    const patch = field === 'start_date' || field === 'end_date' ? { [field]: value || null } : { [field]: value };\n    const { error: updateError } = await supabase.from('trips').update(patch).eq('id', selected.id).eq('version', selected.version);
+    const patch = field === 'start_date' || field === 'end_date' ? { [field]: value || null } : { [field]: value };
+    const { error: updateError } = await supabase.from('trips').update(patch).eq('id', selected.id).eq('version', selected.version);
     if (updateError) setError(updateError.message);
     else await loadTrips();
   }
