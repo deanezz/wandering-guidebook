@@ -1,129 +1,185 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Bus, CalendarDays, Check, ChevronDown, ChevronUp, ClipboardList, MapPin, Plane, Plus, Scale, Ticket, Trash2, Wallet, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
+import { travelImage } from '@/lib/travel-images';
+import './trip-workspace.css';
 
-export const Route = createFileRoute('/plan')({ head: () => pageMeta('Plan a trip', 'Build an itinerary, organise travel bookings and keep your trip checklist together.'), component: Plan });
+export const Route = createFileRoute('/plan')({
+  head: () => pageMeta('Your trip workspace', 'Plan each day, organise your bookings and keep every travel detail together.'),
+  component: Plan,
+});
 
-const TOOLS = [
-  { to: '/flights', icon: Plane, title: 'Flights', text: 'Search flight options and follow your flight journey.' },
-  { to: '/compare', icon: Scale, title: 'Compare prices', text: 'Compare available travel prices before you book.' },
-  { to: '/transport', icon: Bus, title: 'Getting around', text: 'Airport transfers, public transport, taxis, trains and ferries.' },
-  { to: '/destinations', icon: CalendarDays, title: 'Destination guides', text: 'Explore city guides, recommendations and suggested itineraries.' },
-] as const;
-const DEFAULT_TASKS = ['Choose destination and dates', 'Check passport and entry requirements', 'Compare and book transport', 'Save accommodation options', 'Plan activities and restaurants', 'Arrange airport transfer', 'Check travel insurance and connectivity'];
-
-type Task = { label: string; done: boolean };
-type Stop = { id: string; title: string; date: string; time: string; location: string; travel: string; notes: string };
-type Booking = { id: string; type: string; provider: string; reference: string; status: string; date: string; link: string };
-type Draft = { name: string; destination: string; start: string; end: string; budget: string; notes: string; tasks: Task[]; stops: Stop[]; bookings: Booking[] };
-const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', notes: '', tasks: DEFAULT_TASKS.map((label) => ({ label, done: false })), stops: [], bookings: [] };
-const STORAGE_KEY = 'elsewhere-trip-draft-v2';
+type Stop = { id: string; title: string; date: string; time: string; location: string; category: string; notes: string; duration: string };
+type Booking = { id: string; type: string; provider: string; reference: string; date: string; status: string };
+type Task = { id: string; label: string; done: boolean };
+type Draft = { name: string; destination: string; start: string; end: string; budget: string; notes: string; stops: Stop[]; bookings: Booking[]; tasks: Task[] };
+const DEFAULT_TASKS = ['Check passport and entry requirements', 'Arrange travel insurance', 'Confirm transport', 'Save accommodation details', 'Plan activities and dining', 'Arrange airport transfer', 'Download offline essentials'];
+const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', notes: '', stops: [], bookings: [], tasks: DEFAULT_TASKS.map((label) => ({ id: crypto.randomUUID(), label, done: false })) };
+const KEY = 'elsewhere-trip-draft-v2';
+const TYPES = ['Activity', 'Restaurant', 'Hotel', 'Flight', 'Transport', 'Other'];
+const ICONS = { Activity: Ticket, Restaurant: Utensils, Hotel: BedDouble, Flight: Plane, Transport: Bus, Other: MapPin } as const;
+const fmt = (date: string) => date ? new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Unscheduled';
 
 function Plan() {
-  const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+  const [trip, setTrip] = useState<Draft>(EMPTY);
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState<'itinerary' | 'bookings' | 'checklist'>('itinerary');
+  const [showStop, setShowStop] = useState(false);
+  const [showBooking, setShowBooking] = useState(false);
+  const [activeDate, setActiveDate] = useState('');
+  const [stop, setStop] = useState({ title: '', date: '', time: '', location: '', category: 'Activity', notes: '', duration: '1 hour' });
+  const [booking, setBooking] = useState({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
+  const [taskText, setTaskText] = useState('');
   const [saved, setSaved] = useState(false);
-  const [stopForm, setStopForm] = useState(false);
-  const [bookingForm, setBookingForm] = useState(false);
-  const [stop, setStop] = useState<Omit<Stop, 'id'>>({ title: '', date: '', time: '', location: '', travel: '', notes: '' });
-  const [booking, setBooking] = useState<Omit<Booking, 'id'>>({ type: 'Flight', provider: '', reference: '', status: 'Confirmed', date: '', link: '' });
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
+      const raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Draft>;
-        setDraft({
+        const parsed = JSON.parse(raw) as Partial<Draft> & { tasks?: Array<Task | string> };
+        setTrip({
           ...EMPTY, ...parsed,
-          tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map((task) => typeof task === 'string' ? ({ label: task, done: false }) : task) : EMPTY.tasks,
           stops: Array.isArray(parsed.stops) ? parsed.stops : [],
           bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map((t) => typeof t === 'string' ? { id: crypto.randomUUID(), label: t, done: false } : t) : EMPTY.tasks,
         });
       }
-    } catch { /* A corrupt local draft should never block trip planning. */ }
-    setLoaded(true);
+    } catch { /* Keep the empty workspace usable if a local draft is damaged. */ }
+    setReady(true);
   }, []);
 
-  const update = (key: keyof Pick<Draft, 'name' | 'destination' | 'start' | 'end' | 'budget' | 'notes'>, value: string) => { setDraft((current) => ({ ...current, [key]: value })); setSaved(false); };
-  const toggle = (label: string) => { setDraft((current) => ({ ...current, tasks: current.tasks.map((task) => task.label === label ? { ...task, done: !task.done } : task) })); setSaved(false); };
-  const addTask = () => { const task = window.prompt('Add a trip task'); if (task?.trim()) { setDraft((current) => ({ ...current, tasks: [...current.tasks, { label: task.trim().slice(0, 100), done: false }] })); setSaved(false); } };
-  const addStop = () => {
+  useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem(KEY, JSON.stringify(trip)); setSaved(true); } catch { setSaved(false); }
+  }, [trip, ready]);
+
+  const dates = useMemo(() => {
+    const all = trip.stops.map((s) => s.date).filter(Boolean);
+    if (trip.start && trip.end) {
+      const cursor = new Date(trip.start + 'T12:00:00');
+      const last = new Date(trip.end + 'T12:00:00');
+      for (let guard = 0; cursor <= last && guard < 45; guard++, cursor.setDate(cursor.getDate() + 1)) all.push(cursor.toISOString().slice(0, 10));
+    }
+    return [...new Set(all)].sort();
+  }, [trip.start, trip.end, trip.stops]);
+  const selectedDate = activeDate && dates.includes(activeDate) ? activeDate : dates[0] ?? '';
+  const visibleStops = trip.stops.filter((s) => !selectedDate || s.date === selectedDate).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const completed = trip.tasks.filter((t) => t.done).length;
+  const progress = trip.tasks.length ? Math.round(completed / trip.tasks.length * 100) : 0;
+  const mapQuery = encodeURIComponent([visibleStops[0]?.location, trip.destination].filter(Boolean).join(', ') || trip.destination || 'World');
+  const setField = (field: 'name' | 'destination' | 'start' | 'end' | 'budget' | 'notes', value: string) => setTrip((t) => ({ ...t, [field]: value }));
+
+  function addStop(event: FormEvent) {
+    event.preventDefault();
     if (!stop.title.trim()) return;
-    setDraft((current) => ({ ...current, stops: [...current.stops, { ...stop, id: crypto.randomUUID(), title: stop.title.trim() }] }));
-    setStop({ title: '', date: '', time: '', location: '', travel: '', notes: '' }); setStopForm(false); setSaved(false);
-  };
-  const moveStop = (index: number, direction: -1 | 1) => setDraft((currentState) => {
-    const next = [...currentState.stops]; const target = index + direction;
-    if (target < 0 || target >= next.length) return currentState;
-    const movingStop = next[index]; const adjacentStop = next[target];
-    if (!movingStop || !adjacentStop) return currentState;
-    next[index] = adjacentStop; next[target] = movingStop;
-    return { ...currentState, stops: next };
-  });
-  const addBooking = () => {
+    setTrip((t) => ({ ...t, stops: [...t.stops, { ...stop, id: crypto.randomUUID(), title: stop.title.trim() }] }));
+    if (stop.date) setActiveDate(stop.date);
+    setStop({ title: '', date: selectedDate, time: '', location: '', category: 'Activity', notes: '', duration: '1 hour' });
+    setShowStop(false);
+  }
+  function addBooking(event: FormEvent) {
+    event.preventDefault();
     if (!booking.provider.trim() && !booking.reference.trim()) return;
-    setDraft((current) => ({ ...current, bookings: [...current.bookings, { ...booking, id: crypto.randomUUID() }] }));
-    setBooking({ type: 'Flight', provider: '', reference: '', status: 'Confirmed', date: '', link: '' }); setBookingForm(false); setSaved(false);
-  };
-  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); localStorage.removeItem('elsewhere-trip-draft-v1'); setSaved(true); } catch { setSaved(false); } };
-  const clear = () => { if (window.confirm('Clear this trip draft from this device?')) { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('elsewhere-trip-draft-v1'); setDraft(EMPTY); setSaved(false); } };
-  const completed = draft.tasks.filter((task) => task.done).length;
+    setTrip((t) => ({ ...t, bookings: [...t.bookings, { ...booking, id: crypto.randomUUID() }] }));
+    setBooking({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
+    setShowBooking(false);
+  }
+  function moveStop(id: string, direction: -1 | 1) {
+    setTrip((t) => {
+      const items = [...t.stops];
+      const ordered = items.filter((s) => s.date === selectedDate).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+      const index = ordered.findIndex((s) => s.id === id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= ordered.length) return t;
+      const a = ordered[index]; const b = ordered[target];
+      if (!a || !b) return t;
+      const originalA = items.findIndex((s) => s.id === a.id); const originalB = items.findIndex((s) => s.id === b.id);
+      const first = items[originalA]; const second = items[originalB];
+      if (!first || !second) return t;
+      items[originalA] = { ...first, time: second.time };
+      items[originalB] = { ...second, time: first.time };
+      return { ...t, stops: items };
+    });
+  }
+  function addTask(event: FormEvent) {
+    event.preventDefault();
+    if (!taskText.trim()) return;
+    setTrip((t) => ({ ...t, tasks: [...t.tasks, { id: crypto.randomUUID(), label: taskText.trim(), done: false }] }));
+    setTaskText('');
+  }
+  const updateTask = (id: string) => setTrip((t) => ({ ...t, tasks: t.tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task) }));
 
-  return <main className="page-container plan-page">
-    <section className="collection-intro"><div className="eyebrow">Your trip workspace</div><h1>Plan the trip. Keep everything together.</h1><p>Create an itinerary, keep booking references in one dashboard and track the essentials. Your draft is saved only on this device; it is not synced to an account or booking provider.</p></section>
-    <section className="trip-draft-panel" aria-labelledby="trip-draft-title">
-      <div className="trip-draft-heading"><div><div className="eyebrow"><ClipboardList size={14}/> Trip overview</div><h2 id="trip-draft-title">{draft.name || 'Your next trip'}</h2></div><span className="trip-progress">{completed}/{draft.tasks.length} tasks done</span></div>
-      <div className="trip-draft-fields">
-        <label className="editor-label">Trip name<input value={draft.name} maxLength={100} onChange={(e) => update('name', e.target.value)} placeholder="e.g. Summer in Italy"/></label>
-        <label className="editor-label">Destination<input value={draft.destination} maxLength={100} onChange={(e) => update('destination', e.target.value)} placeholder="e.g. Rome and Florence"/></label>
-        <label className="editor-label">Start date<input type="date" value={draft.start} onChange={(e) => update('start', e.target.value)}/></label>
-        <label className="editor-label">End date<input type="date" min={draft.start || undefined} value={draft.end} onChange={(e) => update('end', e.target.value)}/></label>
-        <label className="editor-label">Budget (optional)<input value={draft.budget} maxLength={40} onChange={(e) => update('budget', e.target.value)} placeholder="e.g. €800 per person"/></label>
+  return <main className="page-container trip-workspace">
+    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
+    <section className="trip-cover">
+      <div className="trip-cover-image" role="img" aria-label="Travel landscape" style={{ backgroundImage: `linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url(\"${travelImage('amalfi')}\")` }}/>
+      <div className="trip-cover-shade"/>
+      <div className="trip-cover-content">
+        <span className="trip-overline"><Compass size={14}/> YOUR TRAVEL JOURNAL</span>
+        <label className="trip-title-edit"><span className="sr-only">Trip name</span><input value={trip.name} onChange={(e) => setField('name', e.target.value)} placeholder="Give this journey a name"/></label>
+        <label className="trip-destination-edit"><MapPin size={16}/><input value={trip.destination} onChange={(e) => setField('destination', e.target.value)} placeholder="Where are you going?"/></label>
+        <div className="trip-cover-meta">
+          <label><CalendarDays size={15}/><input aria-label="Start date" type="date" value={trip.start} onChange={(e) => setField('start', e.target.value)}/></label>
+          <span className="trip-date-divider">—</span>
+          <label><CalendarDays size={15}/><input aria-label="End date" type="date" min={trip.start || undefined} value={trip.end} onChange={(e) => setField('end', e.target.value)}/></label>
+          <span className="trip-meta-separator"/>
+          <label><Wallet size={15}/><input aria-label="Trip budget" value={trip.budget} onChange={(e) => setField('budget', e.target.value)} placeholder="Set a budget"/></label>
+        </div>
       </div>
-      <label className="editor-label trip-notes">General notes<textarea rows={3} maxLength={2000} value={draft.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Ideas, reminders and important details…"/></label>
+      <div className="trip-cover-actions"><span className="trip-draft-label">PERSONAL TRIP DRAFT</span><button type="button" onClick={() => { if (navigator.share) void navigator.share({ title: trip.name || 'My trip', text: [trip.destination, trip.start, trip.end].filter(Boolean).join(' · ') }).catch(() => undefined); else void navigator.clipboard?.writeText(window.location.href); }} aria-label="Share trip"><Share2 size={17}/></button></div>
     </section>
 
-    <section className="trip-draft-panel trip-itinerary" aria-labelledby="itinerary-title">
-      <div className="section-heading"><div><div className="eyebrow"><MapPin size={14}/> Your route</div><h2 id="itinerary-title">Itinerary</h2><p>Add stops in visit order. Use the arrows to rearrange them.</p></div><button type="button" className="text-link" onClick={() => setStopForm((v) => !v)}><Plus size={15}/> Add stop</button></div>
-      {stopForm && <div className="trip-entry-form">
-        <label className="editor-label">Stop or activity<input autoFocus value={stop.title} maxLength={120} onChange={(e) => setStop({ ...stop, title: e.target.value })} placeholder="e.g. Visit the old town"/></label>
-        <label className="editor-label">Date<input type="date" value={stop.date} onChange={(e) => setStop({ ...stop, date: e.target.value })}/></label>
-        <label className="editor-label">Time<input type="time" value={stop.time} onChange={(e) => setStop({ ...stop, time: e.target.value })}/></label>
-        <label className="editor-label">Address / area<input value={stop.location} maxLength={160} onChange={(e) => setStop({ ...stop, location: e.target.value })} placeholder="Street, neighbourhood or venue"/></label>
-        <label className="editor-label">Travel to next stop<input value={stop.travel} maxLength={80} onChange={(e) => setStop({ ...stop, travel: e.target.value })} placeholder="e.g. 20 min by train"/></label>
-        <label className="editor-label">Notes<input value={stop.notes} maxLength={240} onChange={(e) => setStop({ ...stop, notes: e.target.value })} placeholder="Tickets, opening hours, reminders"/></label>
-        <div className="trip-draft-actions"><button type="button" className="cta-button" onClick={addStop} disabled={!stop.title.trim()}>Add to itinerary</button><button type="button" className="ghost-button" onClick={() => setStopForm(false)}>Cancel</button></div>
-      </div>}
-      {draft.stops.length ? <ol className="trip-stop-list">{draft.stops.map((item, index) => <li key={item.id} className="trip-stop">
-        <span className="trip-stop-number">{index + 1}</span><div className="trip-stop-main"><strong>{item.title}</strong><small>{[item.date, item.time, item.location].filter(Boolean).join(' · ') || 'Details not added'}</small>{item.notes && <p>{item.notes}</p>}{item.travel && <span className="trip-travel-time">Next: {item.travel}</span>}{item.location && <a className="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`} target="_blank" rel="noopener noreferrer">Open map <ArrowUpRight size={13}/></a>}</div>
-        <div className="trip-stop-actions"><button type="button" aria-label={`Move ${item.title} up`} disabled={index === 0} onClick={() => moveStop(index, -1)}><ChevronUp size={17}/></button><button type="button" aria-label={`Move ${item.title} down`} disabled={index === draft.stops.length - 1} onClick={() => moveStop(index, 1)}><ChevronDown size={17}/></button><button type="button" aria-label={`Remove ${item.title}`} onClick={() => { setDraft((current) => ({ ...current, stops: current.stops.filter((s) => s.id !== item.id) })); setSaved(false); }}><Trash2 size={15}/></button></div>
-      </li>)}</ol> : <p className="quiet">No stops yet. Add places, activities and appointments to build your route.</p>}
+    <section className="trip-overview-strip">
+      <div className="trip-overview-stat"><span className="trip-stat-icon"><MapPin size={17}/></span><div><small>DESTINATION</small><strong>{trip.destination || 'Not set yet'}</strong></div></div>
+      <div className="trip-overview-stat"><span className="trip-stat-icon"><CalendarDays size={17}/></span><div><small>TRAVEL DATES</small><strong>{trip.start ? new Date(trip.start + 'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Dates flexible'}{trip.end ? ' – ' + new Date(trip.end + 'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : ''}</strong></div></div>
+      <div className="trip-overview-stat"><span className="trip-stat-icon"><Ticket size={17}/></span><div><small>ITINERARY</small><strong>{trip.stops.length} {trip.stops.length === 1 ? 'stop' : 'stops'}</strong></div></div>
+      <div className="trip-overview-stat"><span className="trip-stat-icon"><CheckCircle2 size={17}/></span><div><small>PREPARATION</small><strong>{progress}% complete</strong></div></div>
     </section>
 
-    <section className="trip-draft-panel" aria-labelledby="booking-title">
-      <div className="section-heading"><div><div className="eyebrow"><Ticket size={14}/> Trip dashboard</div><h2 id="booking-title">Bookings & confirmations</h2><p>Keep your booking references together. These are personal notes, not live booking status updates.</p></div><button type="button" className="text-link" onClick={() => setBookingForm((v) => !v)}><Plus size={15}/> Add booking</button></div>
-      {bookingForm && <div className="trip-entry-form">
-        <label className="editor-label">Type<select value={booking.type} onChange={(e) => setBooking({ ...booking, type: e.target.value })}>{['Flight', 'Accommodation', 'Train', 'Ferry', 'Car rental', 'Activity', 'Other'].map((v) => <option key={v}>{v}</option>)}</select></label>
-        <label className="editor-label">Provider<input value={booking.provider} maxLength={100} onChange={(e) => setBooking({ ...booking, provider: e.target.value })} placeholder="Airline, hotel or seller"/></label>
-        <label className="editor-label">Booking reference<input value={booking.reference} maxLength={100} onChange={(e) => setBooking({ ...booking, reference: e.target.value })} placeholder="Confirmation number"/></label>
-        <label className="editor-label">Date<input type="date" value={booking.date} onChange={(e) => setBooking({ ...booking, date: e.target.value })}/></label>
-        <label className="editor-label">Status<select value={booking.status} onChange={(e) => setBooking({ ...booking, status: e.target.value })}>{['Pending', 'Confirmed', 'Cancelled', 'Refunded'].map((v) => <option key={v}>{v}</option>)}</select></label>
-        <label className="editor-label">Confirmation link (optional)<input type="url" value={booking.link} maxLength={500} onChange={(e) => setBooking({ ...booking, link: e.target.value })} placeholder="https://…"/></label>
-        <div className="trip-draft-actions"><button type="button" className="cta-button" onClick={addBooking} disabled={!booking.provider.trim() && !booking.reference.trim()}>Save booking details</button><button type="button" className="ghost-button" onClick={() => setBookingForm(false)}>Cancel</button></div>
-      </div>}
-      {draft.bookings.length ? <ul className="trip-booking-list">{draft.bookings.map((item) => <li key={item.id}><div><strong>{item.type}{item.provider ? ` · ${item.provider}` : ''}</strong><small>{[item.date, item.reference && `Ref: ${item.reference}`].filter(Boolean).join(' · ')}</small></div><span className={`status-pill ${item.status.toLowerCase()}`}>{item.status}</span>{item.link && /^https:\/\//i.test(item.link) && <a className="text-link" href={item.link} target="_blank" rel="noopener noreferrer">Open <ArrowUpRight size={13}/></a>}<button type="button" aria-label={`Remove booking ${item.provider || item.type}`} onClick={() => { setDraft((current) => ({ ...current, bookings: current.bookings.filter((b) => b.id !== item.id) })); setSaved(false); }}><Trash2 size={15}/></button></li>)}</ul> : <p className="quiet">No booking details added yet.</p>}
-    </section>
+    <div className="trip-main-grid">
+      <section className="trip-main-column">
+        <div className="trip-section-heading">
+          <div><span className="trip-section-kicker">MAKE IT YOURS</span><h1>Your journey, thoughtfully planned.</h1><p>Shape each day, keep the details close and leave room for discovery.</p></div>
+          <button className="trip-primary-button" onClick={() => { setStop({ title: '', date: selectedDate, time: '', location: '', category: 'Activity', notes: '', duration: '1 hour' }); setShowStop(true); }}><Plus size={17}/> Add to itinerary</button>
+        </div>
+        <div className="trip-tabs" role="tablist" aria-label="Trip workspace">
+          <button role="tab" aria-selected={tab === 'itinerary'} className={tab === 'itinerary' ? 'active' : ''} onClick={() => setTab('itinerary')}>Itinerary <span>{trip.stops.length}</span></button>
+          <button role="tab" aria-selected={tab === 'bookings'} className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}>Bookings <span>{trip.bookings.length}</span></button>
+          <button role="tab" aria-selected={tab === 'checklist'} className={tab === 'checklist' ? 'active' : ''} onClick={() => setTab('checklist')}>Checklist <span>{completed}/{trip.tasks.length}</span></button>
+        </div>
 
-    <section className="trip-draft-panel" aria-labelledby="checklist-title">
-      <div className="section-heading"><div><div className="eyebrow">Before you go</div><h2 id="checklist-title">Trip checklist</h2></div><button type="button" className="text-link" onClick={addTask}>Add task <ArrowUpRight size={14}/></button></div>
-      <div className="trip-checklist">
-        {draft.tasks.map((task, index) => <div className={task.done ? 'trip-check-item is-done' : 'trip-check-item'} key={`${task.label}-${index}`}><label><input type="checkbox" checked={task.done} onChange={() => toggle(task.label)}/><span>{task.label}</span></label><button type="button" aria-label={`Remove ${task.label}`} onClick={() => { setDraft((current) => ({ ...current, tasks: current.tasks.filter((_, i) => i !== index) })); setSaved(false); }}><X size={14}/></button></div>)}
-        {draft.tasks.length === 0 && <p className="quiet">No tasks yet. Add one when you need it.</p>}
-      </div>
-      <div className="trip-draft-actions"><button type="button" className="cta-button" onClick={save} disabled={!loaded}><Check size={16}/> Save trip on this device</button><button type="button" className="ghost-button" onClick={clear}>Clear trip</button>{saved && <span role="status" className="trip-saved">Saved on this device</span>}</div>
-    </section>
-    <section className="section"><div className="section-heading"><div><div className="eyebrow">Plan with Elsewhere</div><h2>Tools for every stage</h2></div></div><div className="hub-tiles">{TOOLS.map((t) => <Link key={t.to} to={t.to} className="hub-tile"><t.icon size={26}/><h2>{t.title}</h2><p>{t.text}</p><span className="text-link">Open <ArrowUpRight size={14}/></span></Link>)}</div></section>
-    <section className="section"><div className="section-heading"><div><div className="eyebrow">Keep exploring</div><h2>Save ideas for later</h2><p>Browse destinations and save places you want to include in your trip.</p></div><Link to="/saved" className="text-link">View saved places <ArrowUpRight size={14}/></Link></div></section>
+        {tab === 'itinerary' && <div className="trip-itinerary-panel">
+          {dates.length > 0 && <div className="trip-day-selector">{dates.map((date, i) => <button key={date} className={selectedDate === date ? 'selected' : ''} onClick={() => setActiveDate(date)}><small>DAY {i + 1}</small><strong>{new Date(date + 'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</strong></button>)}</div>}
+          <div className="trip-day-heading"><div><span className="trip-section-kicker">YOUR PLAN</span><h2>{selectedDate ? fmt(selectedDate) : 'Start with your first stop'}</h2></div><button className="trip-quiet-button" onClick={() => { setStop({ title: '', date: selectedDate, time: '', location: '', category: 'Activity', notes: '', duration: '1 hour' }); setShowStop(true); }}><Plus size={15}/> Add stop</button></div>
+          {showStop && <form className="trip-form-card" onSubmit={addStop}>
+            <div className="trip-form-head"><strong>Add to your day</strong><button type="button" onClick={() => setShowStop(false)} aria-label="Close"><X size={17}/></button></div>
+            <label>What are you planning?<input autoFocus required value={stop.title} onChange={(e) => setStop({ ...stop, title: e.target.value })} placeholder="e.g. Explore the old town"/></label>
+            <div className="trip-form-grid"><label>Category<select value={stop.category} onChange={(e) => setStop({ ...stop, category: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label><label>Date<input type="date" value={stop.date} onChange={(e) => setStop({ ...stop, date: e.target.value })}/></label><label>Time<input type="time" value={stop.time} onChange={(e) => setStop({ ...stop, time: e.target.value })}/></label><label>Duration<select value={stop.duration} onChange={(e) => setStop({ ...stop, duration: e.target.value })}>{['30 minutes','1 hour','2 hours','Half day','Full day','Overnight'].map((v) => <option key={v}>{v}</option>)}</select></label></div>
+            <label>Location<input value={stop.location} onChange={(e) => setStop({ ...stop, location: e.target.value })} placeholder="Venue, address or neighbourhood"/></label>
+            <label>Notes<textarea rows={2} value={stop.notes} onChange={(e) => setStop({ ...stop, notes: e.target.value })} placeholder="Anything to remember…"/></label>
+            <div className="trip-form-actions"><button type="button" className="trip-quiet-button" onClick={() => setShowStop(false)}>Cancel</button><button className="trip-primary-button">Save to itinerary <ArrowRight size={15}/></button></div>
+          </form>}
+          {visibleStops.length ? <div className="trip-timeline">{visibleStops.map((item, index) => { const Icon = ICONS[item.category as keyof typeof ICONS] ?? MapPin; return <article className="trip-stop-card" key={item.id}>
+            <div className="trip-stop-time">{item.time || '—'}<span>{item.duration}</span></div><div className="trip-timeline-line"><span className="trip-timeline-dot"/></div>
+            <div className="trip-stop-body"><div className="trip-stop-top"><span className="trip-stop-category"><Icon size={13}/>{item.category}</span><div className="trip-stop-actions"><button aria-label="Move stop up" onClick={() => moveStop(item.id, -1)}><ArrowUpRight size={15}/></button><button aria-label="Move stop down" onClick={() => moveStop(item.id, 1)}><ArrowDown size={15}/></button><button aria-label="Delete stop" onClick={() => setTrip((t) => ({ ...t, stops: t.stops.filter((s) => s.id !== item.id) }))}><Trash2 size={15}/></button></div></div><h3>{item.title}</h3>{item.location && <p className="trip-stop-location"><MapPin size={14}/>{item.location}</p>}{item.notes && <p className="trip-stop-notes">{item.notes}</p>}</div>
+          </article>; })}</div> : <div className="trip-empty-state"><span><Compass size={24}/></span><h3>Your day is yours to discover.</h3><p>Add a place, experience or reservation and it will appear here in your itinerary.</p><button className="trip-quiet-button" onClick={() => setShowStop(true)}><Plus size={15}/> Add your first stop</button></div>}
+        </div>}
+
+        {tab === 'bookings' && <div className="trip-content-panel"><div className="trip-day-heading"><div><span className="trip-section-kicker">ALL IN ONE PLACE</span><h2>Travel arrangements</h2><p>Keep references together. Entries are manually added, not supplier confirmations.</p></div><button className="trip-primary-button" onClick={() => setShowBooking(true)}><Plus size={16}/> Add booking</button></div>
+          {showBooking && <form className="trip-form-card" onSubmit={addBooking}><div className="trip-form-head"><strong>Add a booking reference</strong><button type="button" onClick={() => setShowBooking(false)}><X size={17}/></button></div><div className="trip-form-grid"><label>Type<select value={booking.type} onChange={(e) => setBooking({ ...booking, type: e.target.value })}>{['Flight','Hotel','Train','Bus','Activity','Restaurant','Other'].map((v) => <option key={v}>{v}</option>)}</select></label><label>Date<input type="date" value={booking.date} onChange={(e) => setBooking({ ...booking, date: e.target.value })}/></label><label>Provider<input value={booking.provider} onChange={(e) => setBooking({ ...booking, provider: e.target.value })} placeholder="Airline or hotel"/></label><label>Reference<input value={booking.reference} onChange={(e) => setBooking({ ...booking, reference: e.target.value })} placeholder="Confirmation code"/></label></div><div className="trip-form-actions"><button type="button" className="trip-quiet-button" onClick={() => setShowBooking(false)}>Cancel</button><button className="trip-primary-button">Save reference</button></div></form>}
+          {trip.bookings.length ? <div className="trip-booking-list">{trip.bookings.map((b) => <div className="trip-booking-card" key={b.id}><span className="trip-booking-icon"><FileText size={18}/></span><div><strong>{b.provider || b.type}</strong><p>{b.type} · {b.date || 'Date not set'}{b.reference ? ' · ' + b.reference : ''}</p><small>Manually recorded · not independently verified</small></div><button aria-label="Remove booking" onClick={() => setTrip((t) => ({ ...t, bookings: t.bookings.filter((x) => x.id !== b.id) }))}><Trash2 size={16}/></button></div>)}</div> : <div className="trip-empty-state"><span><FileText size={24}/></span><h3>Your travel details, together.</h3><p>Add a flight, stay or reservation reference to keep it close at hand.</p></div>}
+        </div>}
+
+        {tab === 'checklist' && <div className="trip-content-panel"><div className="trip-day-heading"><div><span className="trip-section-kicker">FEEL READY TO GO</span><h2>Before you go</h2><p>A few essentials to make the journey smoother.</p></div><strong className="trip-check-progress">{completed} of {trip.tasks.length} done</strong></div><div className="trip-progress-track"><span style={{ width: progress + '%' }}/></div><div className="trip-checklist">{trip.tasks.map((task) => <label key={task.id} className={task.done ? 'done' : ''}><input type="checkbox" checked={task.done} onChange={() => updateTask(task.id)}/><span className="trip-custom-check"><Check size={13}/></span><span>{task.label}</span><button type="button" aria-label="Remove task" onClick={(e) => { e.preventDefault(); setTrip((t) => ({ ...t, tasks: t.tasks.filter((x) => x.id !== task.id) })); }}><X size={15}/></button></label>)}</div><form className="trip-add-task" onSubmit={addTask}><input value={taskText} onChange={(e) => setTaskText(e.target.value)} placeholder="Add your own reminder…"/><button aria-label="Add task"><Plus size={17}/></button></form></div>}
+      </section>
+
+      <aside className="trip-sidebar">
+        <section className="trip-map-card"><div className="trip-sidebar-heading"><div><span className="trip-section-kicker">GET YOUR BEARINGS</span><h2>Explore the map</h2></div><MapPin size={18}/></div><iframe title="Map of trip destination" src={'https://www.google.com/maps?q=' + mapQuery + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><a href={'https://www.google.com/maps/search/?api=1&query=' + mapQuery} target="_blank" rel="noreferrer">Open full map <ArrowUpRight size={14}/></a><p>Map search based on your destination and first planned stop.</p></section>
+        <section className="trip-side-card"><div className="trip-sidebar-heading"><div><span className="trip-section-kicker">KEEP IT IN VIEW</span><h2>Trip at a glance</h2></div><MoreHorizontal size={18}/></div><div className="trip-side-metric"><span>Planned stops</span><strong>{trip.stops.length}</strong></div><div className="trip-side-metric"><span>Saved references</span><strong>{trip.bookings.length}</strong></div><div className="trip-side-metric"><span>Preparation</span><strong>{progress}%</strong></div><div className="trip-progress-track"><span style={{ width: progress + '%' }}/></div><Link to="/account" className="trip-side-link">Open traveller dashboard <ArrowUpRight size={14}/></Link></section>
+        <section className="trip-side-note"><Sparkles size={18}/><div><strong>Leave room for the unexpected.</strong><p>The best moments don't always make it onto the itinerary.</p></div></section>
+      </aside>
+    </div>
+    <p className="trip-storage-note"><Circle size={8}/> This is a personal draft saved on this device. It is not a confirmed booking or a shared cloud trip.</p>
   </main>;
 }
