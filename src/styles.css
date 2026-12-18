@@ -987,3 +987,9 @@ input, select, textarea { accent-color:#a78348; }
  .wallet-unlock-form,.wallet-booking-form { grid-template-columns:minmax(0,1fr); }
  .wallet-heading { align-items:flex-start; }
 }
+
+.dashboard-recommend-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
+.dashboard-recommend-links a { display:grid; gap:8px; padding:15px; border:1px solid #e2d4ba; border-radius:12px; background:#f7f2e8; }
+.dashboard-recommend-links a strong { font-family:var(--font-display); font-size:17px; }
+.dashboard-recommend-links a span { display:flex; align-items:center; gap:5px; color:#856638; font-size:12px; font-weight:700; }
+@media(max-width:700px) { .dashboard-recommend-links { grid-template-columns:minmax(0,1fr); } }
