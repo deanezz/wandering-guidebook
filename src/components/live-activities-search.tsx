@@ -43,7 +43,7 @@ function ActivityFinder() {
     {run.isPending && <p role="status" className="live-activities-note">Checking current seller pages. This can take up to a minute.</p>}
     {run.isError && <p role="alert" className="editor-error">The search could not be completed. Please try again.</p>}
     {run.data?.error && <p role="alert" className="editor-error">{run.data.error}</p>}
-    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Prices were read from seller pages just now. They may change; confirm availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-results">{sources.map((source) => <ActivitySource key={source.id} source={source} date={date}/>)}</div></>}
+    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Displayed prices were read from seller pages just now. They may change; this search does not confirm remaining inventory. Confirm availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-results">{sources.map((source) => <ActivitySource key={source.id} source={source} date={date}/>)}</div></>}
   </div>;
 }
 
