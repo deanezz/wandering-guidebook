@@ -909,3 +909,89 @@ input, select, textarea { accent-color:#a78348; }
   .account > .collection-intro { margin-top:18px; border-radius:18px; }
   .phone-navigation { box-shadow:0 -10px 30px #0002; }
 }
+
+/* Premium traveller dashboard and encrypted wallet */
+.member-dashboard { display:grid; gap:20px; margin:8px 0 48px; }
+.dashboard-welcome { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:clamp(26px,5vw,46px); border:1px solid rgba(215,184,121,.4); border-radius:22px; color:#f6f0e5; background:radial-gradient(circle at 90% 15%,rgba(215,184,121,.2),transparent 30%),linear-gradient(125deg,#171613,#29241b); }
+.dashboard-welcome .eyebrow { color:#d9bc82; }
+.dashboard-welcome h2 { margin:10px 0; color:#f8f2e7; font-size:clamp(30px,4vw,46px); }
+.dashboard-welcome p { max-width:560px; color:#d1c7b6; }
+.dashboard-monogram { color:#d9bc82; font-family:var(--font-display); font-size:clamp(64px,10vw,112px); line-height:1; }
+.dashboard-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.dashboard-stat { display:grid; gap:8px; align-content:start; min-width:0; padding:20px; border:1px solid #dfd1b7; border-radius:16px; background:#fbf8f0; color:#211d16; }
+.dashboard-stat svg { color:#a8844b; }
+.dashboard-stat strong { font-family:var(--font-display); font-size:clamp(17px,2.2vw,24px); overflow-wrap:anywhere; }
+.dashboard-stat span { color:#756b5b; font-size:12px; }
+.dashboard-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:stretch; }
+.dashboard-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.dashboard-panel-heading h2 { margin-top:6px; }
+.dashboard-panel-heading .eyebrow { display:flex; align-items:center; gap:7px; }
+.dashboard-trip-card { display:grid; gap:7px; padding:18px; border:1px solid #e2d4ba; border-radius:14px; background:#f5efe3; }
+.dashboard-trip-card strong { font-family:var(--font-display); font-size:23px; }
+.dashboard-trip-card>span { font-weight:650; }
+.dashboard-trip-card small { color:#766b5a; }
+.dashboard-empty { display:grid; justify-items:start; gap:9px; color:#756b5b; }
+.dashboard-empty svg { color:#aa874f; }
+.dashboard-empty strong { color:#211d16; }
+.dashboard-notice { padding:12px 14px; border:1px solid #c69a59; border-radius:10px; background:#fbf1dc; }
+.dashboard-notice a { text-decoration:underline; font-weight:700; }
+.dashboard-activity { display:grid; gap:10px; }
+.dashboard-activity li { display:grid; gap:3px; padding:10px 0; border-bottom:1px solid #e6dbc7; font-size:13px; }
+.dashboard-activity small { color:#786f60; }
+.dashboard-saved-list { display:grid; gap:9px; }
+.dashboard-saved-list a,.dashboard-saved-list>span { display:grid; gap:3px; padding:10px 0; border-bottom:1px solid #e6dbc7; }
+.dashboard-saved-list strong { font-family:var(--font-display); font-size:18px; }
+.dashboard-saved-list small { color:#786f60; }
+.dashboard-spend { display:flex; align-items:baseline; gap:10px; margin:10px 0; }
+.dashboard-spend strong { font-family:var(--font-display); font-size:32px; }
+.dashboard-spend span { color:#756b5b; font-size:13px; }
+.dashboard-wallet-promo { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px; border:1px solid rgba(215,184,121,.4); border-radius:18px; background:#191815; color:#f6f0e5; }
+.dashboard-wallet-promo .eyebrow { display:flex; align-items:center; gap:7px; color:#d9bc82; }
+.dashboard-wallet-promo h2 { margin:7px 0; color:#f6f0e5; }
+.dashboard-wallet-promo p { max-width:650px; color:#d1c7b6; font-size:14px; }
+.dashboard-wallet-promo .editor-button { flex:none; background:#d7b879; color:#17140e; border-color:#d7b879; }
+.travel-wallet { display:grid; gap:16px; }
+.wallet-heading,.wallet-actions,.wallet-summary,.wallet-security-note { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wallet-heading h2 { margin-top:5px; }
+.wallet-unlock-form,.wallet-booking-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:18px; border:1px solid #e2d4ba; border-radius:14px; background:#f7f2e8; }
+.wallet-unlock-form .editor-label,.wallet-booking-form .editor-label { display:grid; gap:6px; min-width:0; }
+.wallet-unlock-form input,.wallet-booking-form input,.wallet-booking-form select,.wallet-booking-form textarea { width:100%; min-width:0; padding:11px 12px; border:1px solid #d8c9aa; border-radius:10px; background:#fffdf8; color:#211d16; }
+.wallet-unlock-form>button,.wallet-unlock-form>.quiet,.wallet-booking-form .wallet-actions { grid-column:1/-1; }
+.wallet-security-note { justify-content:flex-start; padding:13px 15px; border:1px solid #d8c49b; border-radius:12px; background:#f6efdf; color:#4d3c1e; }
+.wallet-security-note span { display:grid; gap:2px; }
+.wallet-security-note small { color:#786b55; }
+.wallet-summary { justify-content:flex-start; gap:32px; padding:14px 0; }
+.wallet-summary div { display:grid; gap:1px; }
+.wallet-summary strong { font-family:var(--font-display); font-size:26px; }
+.wallet-summary span { color:#756b5b; font-size:12px; }
+.wallet-upload { position:relative; overflow:hidden; cursor:pointer; }
+.wallet-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.wallet-content { display:grid; gap:22px; }
+.wallet-content h3 { margin-bottom:10px; font-size:20px; }
+.wallet-list { display:grid; gap:9px; }
+.wallet-list li { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 14px; border:1px solid #e2d4ba; border-radius:12px; background:#fbf8f0; }
+.wallet-list li>div { display:grid; gap:3px; min-width:0; }
+.wallet-list strong { overflow-wrap:anywhere; }
+.wallet-list small { color:#786f60; font-size:12px; }
+.wallet-list p { margin-top:4px; color:#6e6557; font-size:13px; }
+.wallet-icon-button { display:grid; place-items:center; width:40px; height:40px; flex:none; border:1px solid #d8c49b; border-radius:50%; background:transparent; color:#856638; }
+.wallet-erase { display:inline-flex; align-items:center; gap:7px; width:fit-content; border:0; background:transparent; color:#8a3d30; font-size:12px; font-weight:700; }
+@media(max-width:700px) {
+ .dashboard-columns { grid-template-columns:minmax(0,1fr); }
+ .dashboard-stats { gap:8px; }
+ .dashboard-stat { padding:13px 10px; }
+ .dashboard-stat span { font-size:11px; }
+ .dashboard-welcome { border-radius:16px; }
+ .dashboard-monogram { font-size:64px; }
+ .dashboard-wallet-promo { align-items:flex-start; flex-direction:column; }
+ .wallet-unlock-form,.wallet-booking-form { grid-template-columns:minmax(0,1fr); }
+ .wallet-heading { align-items:flex-start; }
+}
+
+.dashboard-recommend-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
+.dashboard-recommend-links a { display:grid; gap:8px; padding:15px; border:1px solid #e2d4ba; border-radius:12px; background:#f7f2e8; }
+.dashboard-recommend-links a strong { font-family:var(--font-display); font-size:17px; }
+.dashboard-recommend-links a span { display:flex; align-items:center; gap:5px; color:#856638; font-size:12px; font-weight:700; }
+@media(max-width:700px) { .dashboard-recommend-links { grid-template-columns:minmax(0,1fr); } }
+
+.wallet-doc-actions { display:flex; align-items:center; gap:7px; flex:none; }

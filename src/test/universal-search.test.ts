@@ -12,9 +12,9 @@ describe('universal travel search', () => {
     expect(searchPlaces(countries, 'italy')[0]).toMatchObject({ label: '🇮🇹 Italy', destination: '' });
   });
 
-  it('keeps country suggestions first and caps partial matches', () => {
+  it('keeps country suggestions first and returns all matching partial places', () => {
     expect(searchPlaces(countries, 'o').slice(0, 2).map((place) => place.label)).toEqual(['🇵🇹 Portugal', 'Lisbon']);
-    expect(searchPlaces(countries, 'o')).toHaveLength(3);
+    expect(searchPlaces(countries, 'o')).toHaveLength(4);
   });
 
   it('infers a category and extracts the destination from natural language', () => {

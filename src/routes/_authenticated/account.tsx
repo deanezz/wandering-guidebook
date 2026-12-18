@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Crown, UserRound } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Crown, Heart, Plane, UserRound, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { getAccount, getReceipt, saveProfile } from '@/lib/account.functions';
@@ -12,14 +12,14 @@ import { savedDetailsOptions } from '@/lib/post-queries';
 import { KIND_TAB, kindConfig } from '@/lib/picks';
 import { SaveButton } from '@/components/save-button';
 import { pageMeta } from '@/lib/page-meta';
+import { TravelWalletPanel } from '@/components/travel-wallet-panel';
 
-const TABS = [{ key: 'profile', label: 'Personal details' }, { key: 'membership', label: 'Membership' }, { key: 'billing', label: 'Payments & receipts' }, { key: 'bookings', label: 'Travel bookings' }, { key: 'saved', label: 'Saved' }] as const;
+const TABS = [{ key: 'dashboard', label: 'Overview' }, { key: 'wallet', label: 'Travel wallet' }, { key: 'profile', label: 'Personal details' }, { key: 'membership', label: 'Membership' }, { key: 'billing', label: 'Payments & receipts' }, { key: 'saved', label: 'Saved' }] as const;
 type TabKey = (typeof TABS)[number]['key'];
-const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Cancelled', 'Refunded', 'Failed'];
 const PROVIDER_NAME: Record<string, string> = { google: 'Google', lovable: 'Lovable' };
 
 export const Route = createFileRoute('/_authenticated/account')({
-  validateSearch: (search): { tab?: TabKey } => { const tab = TABS.find((t) => t.key === search['tab'])?.key; return tab && tab !== 'profile' ? { tab } : {}; },
+  validateSearch: (search): { tab?: TabKey } => { const tab = TABS.find((t) => t.key === search['tab'])?.key; return tab ? { tab } : {}; },
   head: () => ({ meta: [...pageMeta('My account', 'Your details, membership, receipts and saved places.').meta, { name: 'robots', content: 'noindex' }] }),
   component: Account,
 });
@@ -38,22 +38,78 @@ async function openWhenReady(fetchUrl: () => Promise<{ url: string }>): Promise<
 }
 
 function Account() {
-  const { tab = 'profile' } = Route.useSearch();
+  const { tab = 'dashboard' } = Route.useSearch();
   const { user } = useSession();
   const load = useServerFn(getAccount);
   const account = useQuery({ queryKey: ['account', user?.id ?? ''], queryFn: () => load(), enabled: !!user });
   const data = account.data;
   return <main className="page-container account">
-    <section className="collection-intro"><div className="eyebrow"><UserRound size={14}/>My account</div><h1>{data?.displayName ? `Hello, ${data.displayName}.` : 'Your account'}</h1><p>Your details, membership, receipts and saved places. Only you can see this page.</p></section>
-    <nav className="account-tabs" aria-label="Account sections">{TABS.map((t) => <Link key={t.key} to="/account" search={t.key === 'profile' ? {} : { tab: t.key }} activeProps={{ className: '' }} aria-current={t.key === tab ? 'page' : undefined} className={t.key === tab ? 'is-current' : ''}>{t.label}</Link>)}</nav>
+    <section className="collection-intro"><div className="eyebrow"><UserRound size={14}/>My account</div><h1>{data?.displayName ? `Hello, ${data.displayName}.` : 'Your account'}</h1><p>Your journeys, saved places, membership and travel essentials in one private space.</p></section>
+    <nav className="account-tabs" aria-label="Account sections">{TABS.map((t) => <Link key={t.key} to="/account" search={{ tab: t.key }} activeProps={{ className: '' }} aria-current={t.key === tab ? 'page' : undefined} className={t.key === tab ? 'is-current' : ''}>{t.label}</Link>)}</nav>
     {account.isError ? <div className="empty-state"><h2>Your account could not be loaded</h2><p>Please check your connection and try again.</p><button className="light-button" onClick={() => account.refetch()}>Try again</button></div>
       : !data || !user ? <div className="account-panel" role="status" aria-label="Loading your account"><span className="skeleton-line wide"/><span className="skeleton-line wide"/><span className="skeleton-line"/></div>
+      : tab === 'dashboard' ? <Dashboard data={data}/>
+      : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>
       : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
       : tab === 'membership' ? <MembershipPanel data={data}/>
       : tab === 'billing' ? <Billing data={data}/>
-      : tab === 'bookings' ? <Bookings/>
       : <SavedPanel/>}
   </main>;
+}
+
+
+function Dashboard({ data }: { data: AccountData }) {
+  const saved = useQuery({ ...savedDetailsOptions(), enabled: true });
+  const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string } | null>(null);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('elsewhere-trip-draft-v2') ?? localStorage.getItem('elsewhere-trip-draft-v1');
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { name?: unknown; destination?: unknown; start?: unknown; end?: unknown };
+      setTrip({ name: typeof parsed.name === 'string' ? parsed.name : '', destination: typeof parsed.destination === 'string' ? parsed.destination : '', start: typeof parsed.start === 'string' ? parsed.start : '', end: typeof parsed.end === 'string' ? parsed.end : '' });
+    } catch { setTrip(null); }
+  }, []);
+  const paid = data.orders.filter((order) => order.status === 'paid' || order.status === 'refunded');
+  const totals = paid.reduce<Record<string, number>>((all, order) => {
+    if (typeof order.total === 'number') all[order.currency] = (all[order.currency] ?? 0) + order.total;
+    return all;
+  }, {});
+  const savedCount = (saved.data?.destinations.length ?? 0) + (saved.data?.recommendations.length ?? 0);
+  const preferredKinds = Array.from(new Set((saved.data?.recommendations ?? []).map((item) => item.kind))).slice(0, 3);
+  const hasTrip = !!(trip?.name || trip?.destination);
+  const upcoming = hasTrip && (!trip?.start || trip.start >= new Date().toISOString().slice(0, 10));
+  return <div className="member-dashboard">
+    <section className="dashboard-welcome"><div><div className="eyebrow">Your Elsewhere</div><h2>Your world, in one place.</h2><p>Trips, travel essentials and the places you want to discover next.</p></div><span className="dashboard-monogram">e.</span></section>
+    <div className="dashboard-stats">
+      <Link to="/account" search={{ tab: 'wallet' }} className="dashboard-stat"><Wallet/><strong>Travel wallet</strong><span>Bookings & documents</span></Link>
+      <Link to="/account" search={{ tab: 'saved' }} className="dashboard-stat"><Heart/><strong>{saved.isLoading ? '…' : savedCount}</strong><span>Saved places</span></Link>
+      <Link to="/account" search={{ tab: 'membership' }} className="dashboard-stat"><Crown/><strong>{data.membership.member ? (data.membership.lifetime ? 'Lifetime' : 'Premium') : 'Explorer'}</strong><span>Membership</span></Link>
+    </div>
+    <div className="dashboard-columns">
+      <section className="account-panel dashboard-trip"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Plane size={14}/> Your journeys</div><h2>Upcoming trips</h2></div><Link to="/plan" className="text-link">Plan a trip <ArrowUpRight size={14}/></Link></div>
+        {hasTrip && upcoming ? <div className="dashboard-trip-card"><strong>{trip?.name || trip?.destination}</strong><span>{trip?.destination || 'Destination not set'}</span><small>{trip?.start || 'Dates to be decided'}{trip?.end ? ' – '+trip.end : ''}</small><Link to="/plan" className="text-link">Continue planning <ArrowUpRight size={14}/></Link><p className="quiet">This is your trip draft from this device, not a confirmed booking.</p></div> : <div className="dashboard-empty"><CalendarDays size={25}/><strong>No upcoming trips yet</strong><p>Start a trip plan and keep the details together.</p><Link to="/plan" className="editor-button">Create a trip</Link></div>}
+      </section>
+      <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Bell size={14}/> Account activity</div><h2>Notifications</h2></div></div>
+        {data.membership.monthly?.status === 'past_due' ? <p className="dashboard-notice">Your membership payment needs attention. <Link to="/account" search={{ tab: 'membership' }}>Review membership</Link></p> : null}
+        {paid.length ? <ul className="dashboard-activity">{paid.slice(0,3).map((order) => <li key={order.id}><span>{order.plan} · {ORDER_STATUS_LABEL[order.status]}</span><small>{formatDay(order.date)} · {formatMinor(order.total, order.currency)}</small></li>)}</ul> : <p className="quiet">No account notifications yet. Confirmed membership payments will appear here.</p>}
+      </section>
+    </div>
+    <div className="dashboard-columns">
+      <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Heart size={14}/> Your collection</div><h2>Saved places</h2></div><Link to="/account" search={{ tab: 'saved' }} className="text-link">View all <ArrowUpRight size={14}/></Link></div>
+        {saved.isLoading ? <p className="quiet">Loading your saved collection…</p> : savedCount ? <div className="dashboard-saved-list">{(saved.data?.destinations ?? []).slice(0,3).map((item) => <Link key={item.id} to="/destinations/$country/$destination" params={{country:item.country,destination:item.slug}}><strong>{item.name}</strong><small>{item.countryName}</small></Link>)}{(saved.data?.recommendations ?? []).slice(0,2).map((item) => <span key={item.id}><strong>{item.name}</strong><small>{item.kind} · {item.city}</small></span>)}</div> : <p className="quiet">Save destinations and recommendations to build your personal travel collection.</p>}
+      </section>
+      <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Crown size={14}/> Membership & spending</div><h2>Your account value</h2></div><Link to="/account" search={{tab:'billing'}} className="text-link">Receipts <ArrowUpRight size={14}/></Link></div>
+        <p>{data.membership.member ? (data.membership.lifetime ? 'Lifetime membership is active.' : 'Your Premium membership is active.') : 'You are currently on the free Explorer level.'}</p>
+        <div className="dashboard-spend"><strong>{paid.length}</strong><span>verified membership payments</span></div>
+        {Object.entries(totals).map(([currency, amount]) => <p key={currency} className="quiet">Membership payments recorded: {formatMinor(amount, currency)}. This is not your total travel spending.</p>)}
+        <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
+      </section>
+    </div>
+    <section className="account-panel dashboard-recommendations"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Heart size={14}/> Your travel edit</div><h2>Personalised recommendations</h2></div></div>
+      {preferredKinds.length ? <><p className="quiet">Based on the types of stays and experiences in your saved collection.</p><div className="dashboard-recommend-links">{preferredKinds.map((kind) => <Link key={kind} to={kindConfig(kind).path}><strong>{kindConfig(kind).label}</strong><span>Explore more <ArrowUpRight size={13}/></span></Link>)}</div></> : <><p className="quiet">Save a few stays, restaurants or experiences and your travel edit will start reflecting those interests.</p><Link to="/destinations" className="text-link">Discover destinations <ArrowUpRight size={14}/></Link></>}
+    </section>
+    <section className="dashboard-wallet-promo"><div><div className="eyebrow"><Wallet size={14}/> Secure travel wallet</div><h2>Every confirmation, close at hand.</h2><p>Keep flight references, hotel reservations, tickets, boarding passes and important PDFs in your encrypted personal vault.</p></div><Link to="/account" search={{tab:'wallet'}} className="editor-button">Open travel wallet <ArrowUpRight size={15}/></Link></section>
+  </div>;
 }
 
 function readProviders(meta: Record<string, unknown>): string[] {
@@ -137,15 +193,6 @@ function Billing({ data }: { data: AccountData }) {
       {failed && <p role="alert" className="editor-error">That receipt could not be opened. Please try again in a moment.</p>}
     </section>
   </div>;
-}
-
-function Bookings() {
-  return <section className="account-panel" aria-labelledby="bookings-title"><h2 id="bookings-title">Travel bookings</h2>
-    <p>You have no travel bookings. Flights, stays and experiences can’t be booked through Elsewhere yet — our links take you to the provider, who confirms and manages your booking.</p>
-    <p className="quiet">When booking opens here, each booking will be listed with its status:</p>
-    <ul className="status-legend">{BOOKING_STATUSES.map((s) => <li key={s} className={`status-pill ${s.toLowerCase()}`}>{s}</li>)}</ul>
-    <div className="member-actions"><Link to="/flights" className="editor-button secondary">Find flights</Link><Link to="/stays" className="editor-button secondary">Browse stays</Link></div>
-  </section>;
 }
 
 function SavedPanel() {
