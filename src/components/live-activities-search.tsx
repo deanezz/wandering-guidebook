@@ -51,9 +51,29 @@ function ActivityFinder() {
 }
 
 function ActivitySource({ source, place, date }: { source: PriceSource; place: string; date: string }) {
-  return <article className="live-activity-source"><header><strong>{source.site}</strong>{source.link && <a href={source.link} target="_blank" rel="noopener noreferrer">Open seller <ArrowUpRight size={14}/></a>}</header>
-    {source.failed ? <p>Could not read this seller just now.</p> : source.offers.length === 0 ? <p>No priced offers found on this page.</p> : <ul>{source.offers.map((offer, index) => <li key={offer.name + index}><a href={offer.url} target="_blank" rel="noopener noreferrer"><span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small></span><b>{formatPrice(offer)} <ArrowUpRight size={14}/></b></a><button type="button" className="live-activity-save" onClick={() => saveActivityToTrip(offer.name, place, date, source.site, formatPrice(offer), offer.url)}>＋ Add to trip</button></li>)}</ul>}
-  </article>;
+  return (
+    <article className="live-activity-source">
+      <header>
+        <strong>{source.site}</strong>
+        {source.link && <a href={source.link} target="_blank" rel="noopener noreferrer">Open seller <ArrowUpRight size={14}/></a>}
+      </header>
+      {source.failed ? <p>Could not read this seller just now.</p> : null}
+      {!source.failed && source.offers.length === 0 ? <p>No priced offers found on this page.</p> : null}
+      {!source.failed && source.offers.length > 0 ? (
+        <ul>
+          {source.offers.map((offer, index) => (
+            <li key={offer.name + index}>
+              <a href={offer.url} target="_blank" rel="noopener noreferrer">
+                <span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small>}</span>
+                <b>{formatPrice(offer)} <ArrowUpRight size={14}/></b>
+              </a>
+              <button type="button" className="live-activity-save" onClick={() => saveActivityToTrip(offer.name, place, date, source.site, formatPrice(offer), offer.url)}>＋ Add to trip</button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </article>
+  );
 }
 
 

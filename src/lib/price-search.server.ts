@@ -1,4 +1,5 @@
 import { cleanOffers, siteName, staySearchLinks, type PriceSource, type StaySearch, type TicketSearch } from './price-search';
+import { searchViatorActivities } from './viator-activities.server';
 
 const GATEWAY = 'https://connector-gateway.lovable.dev/firecrawl/v2';
 const OFFER_SCHEMA = { type: 'object', properties: { offers: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, price: { type: 'number' }, currency: { type: 'string' }, priceNote: { type: 'string' }, url: { type: 'string' } }, required: ['name'] } } } };
@@ -168,5 +169,7 @@ export async function searchTickets(input: TicketSearch): Promise<PriceSource[]>
   const seen = new Set<string>();
   const chosen = pages.filter((p) => { const host = siteName(p.url); if (seen.has(host)) return false; seen.add(host); return true; }).slice(0, 4);
   const prompt = `This page may sell tickets or bookings for "${input.what}" in ${input.place}. List up to 6 tickets or bookable options that this website itself sells for it. For each: its name, the price shown as a number, the currency as a 3-letter code, priceNote copying the words next to the price that say what it covers (for example "per adult" or "day ticket"), and the link to book it. If this page only talks about prices and sells nothing, or shows no prices, return an empty list. Do not invent prices.`;
-  return Promise.all(chosen.map((p) => source({ id: siteName(p.url), site: siteName(p.url), link: p.url, exactDates: false }, async () => cleanOffers(await readOffers(p.url, prompt), p.url))));
+  const sellerSources = await Promise.all(chosen.map((p) => source({ id: siteName(p.url), site: siteName(p.url), link: p.url, exactDates: false }, async () => cleanOffers(await readOffers(p.url, prompt), p.url))));
+  const viator = await searchViatorActivities(input);
+  return [...viator, ...sellerSources];
 }
