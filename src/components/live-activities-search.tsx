@@ -47,8 +47,19 @@ function ActivityFinder() {
   </div>;
 }
 
-function ActivitySource({ source }: { source: PriceSource }) {
+function ActivitySource({ source, destination, date, added, onAdded }: { source: PriceSource; destination: string; date: string; added: string[]; onAdded: (id: string) => void }) {
+  function addToTrip(name: string, url: string, price: string, id: string) {
+    try {
+      const key = 'elsewhere-trip-draft-v2';
+      const raw = localStorage.getItem(key) ?? localStorage.getItem('elsewhere-trip-draft-v1');
+      const trip = raw ? JSON.parse(raw) as Record<string, unknown> : { name: '', destination, start: date, end: date, budget: '', notes: '', bookings: [], tasks: [] };
+      const stops = Array.isArray(trip.stops) ? trip.stops : [];
+      trip.stops = [...stops, { id: crypto.randomUUID(), title: name, date, time: '', location: destination, category: 'Activity', notes: [price, url].filter(Boolean).join(' · '), duration: 'To be confirmed' }];
+      localStorage.setItem(key, JSON.stringify(trip));
+      onAdded(id);
+    } catch { /* Do not interrupt discovery if local trip storage is unavailable. */ }
+  }
   return <article className="live-activity-source"><header><strong>{source.site}</strong>{source.link && <a href={source.link} target="_blank" rel="noopener noreferrer">Open seller <ArrowUpRight size={14}/></a>}</header>
-    {source.failed ? <p>Could not read this seller just now.</p> : source.offers.length === 0 ? <p>No priced offers found on this page.</p> : <ul>{source.offers.map((offer, index) => <li key={offer.name + index}><a href={offer.url} target="_blank" rel="noopener noreferrer"><span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small></span><b>{formatPrice(offer)} <ArrowUpRight size={14}/></b></a></li>)}</ul>}
+    {source.failed ? <p>Could not read this seller just now.</p> : source.offers.length === 0 ? <p>No priced offers found on this page.</p> : <ul>{source.offers.map((offer, index) => { const id = source.id + ':' + offer.name + ':' + date; const isAdded = added.includes(id); return <li key={offer.name + index}><div className="live-activity-offer"><a href={offer.url} target="_blank" rel="noopener noreferrer"><span><strong>{offer.name}</strong>{offer.note && <small>{offer.note}</small>}</span><b>{formatPrice(offer)} <ArrowUpRight size={14}/></b></a><button type="button" disabled={isAdded} onClick={() => addToTrip(offer.name, offer.url, formatPrice(offer), id)}>{isAdded ? 'Added to trip' : 'Add to itinerary'}</button></div></li>; })}</ul>}
   </article>;
 }
