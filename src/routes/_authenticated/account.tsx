@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Bell, CalendarDays, Crown, Heart, Plane, UserRound } from 'lucide-react';
+import { ArrowUpRight, Bell, CalendarDays, Crown, Heart, Plane, UserRound, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { getAccount, getReceipt, saveProfile } from '@/lib/account.functions';
@@ -105,6 +105,9 @@ function Dashboard({ data }: { data: AccountData }) {
         <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
       </section>
     </div>
+    <section className="account-panel dashboard-recommendations"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Heart size={14}/> Your travel edit</div><h2>Personalised recommendations</h2></div></div>
+      {preferredKinds.length ? <><p className="quiet">Based on the types of stays and experiences in your saved collection.</p><div className="dashboard-recommend-links">{preferredKinds.map((kind) => <Link key={kind} to={kindConfig(kind).path}><strong>{kindConfig(kind).label}</strong><span>Explore more <ArrowUpRight size={13}/></span></Link>)}</div></> : <><p className="quiet">Save a few stays, restaurants or experiences and your travel edit will start reflecting those interests.</p><Link to="/destinations" className="text-link">Discover destinations <ArrowUpRight size={14}/></Link></>}
+    </section>
     <section className="dashboard-wallet-promo"><div><div className="eyebrow"><Wallet size={14}/> Secure travel wallet</div><h2>Every confirmation, close at hand.</h2><p>Keep flight references, hotel reservations, tickets, boarding passes and important PDFs in your encrypted personal vault.</p></div><Link to="/account" search={{tab:'wallet'}} className="editor-button">Open travel wallet <ArrowUpRight size={15}/></Link></section>
   </div>;
 }
