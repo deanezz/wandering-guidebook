@@ -32,6 +32,7 @@ function Finder() {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
+  const [rooms, setRooms] = useState(1);
   const [what, setWhat] = useState('');
   const [date, setDate] = useState('');
   const [problem, setProblem] = useState('');
@@ -42,7 +43,7 @@ function Finder() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const parsed = priceSearchSchema.safeParse(kind === 'stays' ? { kind, place, checkIn, checkOut, guests } : { kind, place, what, date });
+    const parsed = priceSearchSchema.safeParse(kind === 'stays' ? { kind, place, checkIn, checkOut, guests, rooms } : { kind, place, what, date });
     if (!parsed.success) { setProblem(parsed.error.issues[0]?.message ?? 'Check the search fields.'); return; }
     const dates = parsed.data.kind === 'stays' ? stayDatesProblem(parsed.data, new Date()) : '';
     if (dates) { setProblem(dates); return; }
@@ -62,6 +63,7 @@ function Finder() {
         <label className="editor-label">Arrival<input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)}/></label>
         <label className="editor-label">Departure<input type="date" value={checkOut} min={checkIn || undefined} onChange={(e) => setCheckOut(e.target.value)}/></label>
         <label className="editor-label">Guests<select value={guests} onChange={(e) => setGuests(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+        <label className="editor-label">Rooms<select value={rooms} onChange={(e) => setRooms(Number(e.target.value))}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
       </div> : <div className="editor-fields">
         <label className="editor-label">What are you looking for?<input value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Fado show, boat party, festival name…" maxLength={80} autoComplete="off"/></label>
         <label className="editor-label">Place<input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Lisbon" maxLength={80} autoComplete="off"/></label>
@@ -83,12 +85,12 @@ function Finder() {
 
 function SourceCard({ source, stays }: { source: PriceSource; stays: boolean }) {
   return <section className="compare-source" aria-label={`Prices on ${source.site}`}>
-    <div className="compare-source-head"><h2>{source.site}</h2><a className="text-link" href={source.link} target="_blank" rel="noopener noreferrer">Open site <ArrowUpRight size={14}/></a></div>
-    {source.failed ? <p>Prices on this site could not be read just now. Open the site to see them.</p>
+    <div className="compare-source-head"><h2>{source.site}</h2>{source.link && <a className="text-link" href={source.link} target="_blank" rel="noopener noreferrer">Open site <ArrowUpRight size={14}/></a>}</div>
+    {source.failed ? <p>{source.id === 'duffel-stays' ? 'Live hotel search is unavailable. Check that Duffel Stays access is enabled for your API token, then try again.' : 'Prices on this site could not be read just now. Open the site to see them.'}</p>
       : source.offers.length === 0 ? <p>No prices were found on this site for your search.</p>
       : stays && <p>{source.exactDates ? 'Lowest prices found for your dates.' : 'Lowest prices listed for this place — not checked for your dates.'}</p>}
-    {source.offers.length > 0 && <ul className="compare-offers">{source.offers.map((offer, index) => <li key={`${offer.url}-${index}`}>
-      <a href={offer.url} target="_blank" rel="noopener noreferrer"><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span></a>
+    {source.offers.length > 0 && <ul className="compare-offers">{source.offers.map((offer, index) => <li key={`${offer.name}-${index}`}>
+      {offer.url ? <a href={offer.url} target="_blank" rel="noopener noreferrer"><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span></a> : <div><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<span className="offer-note">Live total</span></span></div>}
     </li>)}</ul>}
   </section>;
 }
