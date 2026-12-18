@@ -16,7 +16,6 @@ import { TravelWalletPanel } from '@/components/travel-wallet-panel';
 
 const TABS = [{ key: 'dashboard', label: 'Overview' }, { key: 'wallet', label: 'Travel wallet' }, { key: 'profile', label: 'Personal details' }, { key: 'membership', label: 'Membership' }, { key: 'billing', label: 'Payments & receipts' }, { key: 'saved', label: 'Saved' }] as const;
 type TabKey = (typeof TABS)[number]['key'];
-const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Cancelled', 'Refunded', 'Failed'];
 const PROVIDER_NAME: Record<string, string> = { google: 'Google', lovable: 'Lovable' };
 
 export const Route = createFileRoute('/_authenticated/account')({
@@ -49,10 +48,11 @@ function Account() {
     <nav className="account-tabs" aria-label="Account sections">{TABS.map((t) => <Link key={t.key} to="/account" search={t.key === 'profile' ? {} : { tab: t.key }} activeProps={{ className: '' }} aria-current={t.key === tab ? 'page' : undefined} className={t.key === tab ? 'is-current' : ''}>{t.label}</Link>)}</nav>
     {account.isError ? <div className="empty-state"><h2>Your account could not be loaded</h2><p>Please check your connection and try again.</p><button className="light-button" onClick={() => account.refetch()}>Try again</button></div>
       : !data || !user ? <div className="account-panel" role="status" aria-label="Loading your account"><span className="skeleton-line wide"/><span className="skeleton-line wide"/><span className="skeleton-line"/></div>
+      : tab === 'dashboard' ? <Dashboard data={data}/>
+      : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>
       : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
       : tab === 'membership' ? <MembershipPanel data={data}/>
       : tab === 'billing' ? <Billing data={data}/>
-      : tab === 'bookings' ? <Bookings/>
       : <SavedPanel/>}
   </main>;
 }
@@ -75,6 +75,7 @@ function Dashboard({ data }: { data: AccountData }) {
     return all;
   }, {});
   const savedCount = (saved.data?.destinations.length ?? 0) + (saved.data?.recommendations.length ?? 0);
+  const preferredKinds = Array.from(new Set((saved.data?.recommendations ?? []).map((item) => item.kind))).slice(0, 3);
   const hasTrip = !!(trip?.name || trip?.destination);
   const upcoming = hasTrip && (!trip?.start || trip.start >= new Date().toISOString().slice(0, 10));
   return <div className="member-dashboard">
@@ -189,15 +190,6 @@ function Billing({ data }: { data: AccountData }) {
       {failed && <p role="alert" className="editor-error">That receipt could not be opened. Please try again in a moment.</p>}
     </section>
   </div>;
-}
-
-function Bookings() {
-  return <section className="account-panel" aria-labelledby="bookings-title"><h2 id="bookings-title">Travel bookings</h2>
-    <p>You have no travel bookings. Flights, stays and experiences can’t be booked through Elsewhere yet — our links take you to the provider, who confirms and manages your booking.</p>
-    <p className="quiet">When booking opens here, each booking will be listed with its status:</p>
-    <ul className="status-legend">{BOOKING_STATUSES.map((s) => <li key={s} className={`status-pill ${s.toLowerCase()}`}>{s}</li>)}</ul>
-    <div className="member-actions"><Link to="/flights" className="editor-button secondary">Find flights</Link><Link to="/stays" className="editor-button secondary">Browse stays</Link></div>
-  </section>;
 }
 
 function SavedPanel() {
