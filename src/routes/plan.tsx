@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, ChevronDown, Circle, Clock3, Compass, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
 import { travelImage } from '@/lib/travel-images';
 import './trip-workspace.css';
