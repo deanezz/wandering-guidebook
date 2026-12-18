@@ -81,6 +81,7 @@ function Dashboard({ data }: { data: AccountData }) {
   return <div className="member-dashboard">
     <section className="dashboard-welcome"><div><div className="eyebrow">Your Elsewhere</div><h2>Your world, in one place.</h2><p>Trips, travel essentials and the places you want to discover next.</p></div><span className="dashboard-monogram">e.</span></section>
     <div className="dashboard-stats">
+      <Link to="/plan" className="dashboard-stat"><CalendarDays/><strong>Trip workspace</strong><span>Itinerary & preparation</span></Link>
       <Link to="/account" search={{ tab: 'wallet' }} className="dashboard-stat"><Wallet/><strong>Travel wallet</strong><span>Bookings & documents</span></Link>
       <Link to="/account" search={{ tab: 'saved' }} className="dashboard-stat"><Heart/><strong>{saved.isLoading ? '…' : savedCount}</strong><span>Saved places</span></Link>
       <Link to="/account" search={{ tab: 'membership' }} className="dashboard-stat"><Crown/><strong>{data.membership.member ? (data.membership.lifetime ? 'Lifetime' : 'Premium') : 'Explorer'}</strong><span>Membership</span></Link>

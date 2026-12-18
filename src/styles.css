@@ -995,3 +995,21 @@ input, select, textarea { accent-color:#a78348; }
 @media(max-width:700px) { .dashboard-recommend-links { grid-template-columns:minmax(0,1fr); } }
 
 .wallet-doc-actions { display:flex; align-items:center; gap:7px; flex:none; }
+
+
+/* Connected travel experience: itinerary actions and compact mobile navigation. */
+.add-to-trip-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:8px 11px; border:1px solid #c9b27f; border-radius:999px; background:#f5efdf; color:#514024; font-size:12px; font-weight:750; white-space:nowrap; cursor:pointer; }
+.add-to-trip-button:hover { background:#e9dcc0; }
+.add-to-trip-button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.pick-card footer { flex-wrap:wrap; }
+.phone-navigation { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.phone-navigation a { min-width:0; }
+.phone-navigation a span { white-space:nowrap; }
+.dashboard-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:700px) {
+  .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .phone-navigation { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .phone-navigation a { gap:4px; font-size:10px; }
+  .phone-navigation a svg { width:19px; height:19px; }
+  .add-to-trip-button { min-height:40px; }
+}
