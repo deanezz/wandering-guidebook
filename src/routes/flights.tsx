@@ -40,7 +40,7 @@ const longDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateStr
 function Flights() {
   const search = Route.useSearch();
   const { trip, problem } = readTrip(search);
-  return <main className="page-container compare flights">
+  return <main className={search.tracker ? "page-container compare flights flight-tracker-page" : "page-container compare flights"}>
     <div className="article-title"><div className="eyebrow">Flights</div><h1>{search.tracker ? 'Follow your flight.' : 'Find the cheapest way to get there.'}</h1><p>{search.tracker ? 'Check live operational updates from FlightAware.' : 'Search current flight offers from airlines through Duffel. Prices and availability can change until confirmed.'}</p></div>
     <p className="compare-note">{search.tracker ? <Link to="/flights">Search flight offers <span aria-hidden="true">→</span></Link> : <Link to="/flights" search={{ tracker: true }}>Track an existing flight <span aria-hidden="true">→</span></Link>}</p>
     {search.tracker ? <FlightTrackerPanel /> : <div className="compare-box">
