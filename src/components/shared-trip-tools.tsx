@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { CalendarDays, Check, Download, FileText, Plus, Receipt, Trash2, Upload, Users, Wallet } from 'lucide-react';
+import { Download, FileText, Plus, Receipt, Trash2, Upload, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import './shared-trip-tools.css';
 
@@ -94,7 +94,7 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
   async function openDocument(doc:DocumentRow){
     const {data,error:e}=await supabase.storage.from('trip-documents').createSignedUrl(doc.path,60);
     if(e||!data?.signedUrl){setError(e?.message||'Could not create a secure download link.');return;}
-    window.open(data.signedUrl,'_blank','noopener,noreferrer');
+    const link=document.createElement('a');link.href=data.signedUrl;link.target='_blank';link.rel='noopener noreferrer';link.click();
   }
   async function removeDocument(doc:DocumentRow){
     const {error:storageError}=await supabase.storage.from('trip-documents').remove([doc.path]);
