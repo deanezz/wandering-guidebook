@@ -60,13 +60,13 @@ function Account() {
 
 function Dashboard({ data }: { data: AccountData }) {
   const saved = useQuery({ ...savedDetailsOptions(), enabled: true });
-  const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string } | null>(null);
+  const [trip, setTrip] = useState<{ name?: string; destination?: string; start?: string; end?: string; stops: number; bookings: number; tasksRemaining: number } | null>(null);
   useEffect(() => {
     try {
       const raw = localStorage.getItem('elsewhere-trip-draft-v2') ?? localStorage.getItem('elsewhere-trip-draft-v1');
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { name?: unknown; destination?: unknown; start?: unknown; end?: unknown };
-      setTrip({ name: typeof parsed.name === 'string' ? parsed.name : '', destination: typeof parsed.destination === 'string' ? parsed.destination : '', start: typeof parsed.start === 'string' ? parsed.start : '', end: typeof parsed.end === 'string' ? parsed.end : '' });
+      const parsed = JSON.parse(raw) as { name?: unknown; destination?: unknown; start?: unknown; end?: unknown; stops?: unknown; bookings?: unknown; tasks?: unknown };
+      setTrip({ name: typeof parsed.name === 'string' ? parsed.name : '', destination: typeof parsed.destination === 'string' ? parsed.destination : '', start: typeof parsed.start === 'string' ? parsed.start : '', end: typeof parsed.end === 'string' ? parsed.end : '', stops: Array.isArray(parsed.stops) ? parsed.stops.length : 0, bookings: Array.isArray(parsed.bookings) ? parsed.bookings.length : 0, tasksRemaining: Array.isArray(parsed.tasks) ? parsed.tasks.filter((task) => typeof task === 'string' || (task && typeof task === 'object' && 'done' in task && !task.done)).length : 0 });
     } catch { setTrip(null); }
   }, []);
   const paid = data.orders.filter((order) => order.status === 'paid' || order.status === 'refunded');
@@ -88,10 +88,11 @@ function Dashboard({ data }: { data: AccountData }) {
     </div>
     <div className="dashboard-columns">
       <section className="account-panel dashboard-trip"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Plane size={14}/> Your journeys</div><h2>Upcoming trips</h2></div><Link to="/plan" className="text-link">Plan a trip <ArrowUpRight size={14}/></Link></div>
-        {hasTrip && upcoming ? <div className="dashboard-trip-card"><strong>{trip?.name || trip?.destination}</strong><span>{trip?.destination || 'Destination not set'}</span><small>{trip?.start || 'Dates to be decided'}{trip?.end ? ' – '+trip.end : ''}</small><Link to="/plan" className="text-link">Continue planning <ArrowUpRight size={14}/></Link><p className="quiet">This is your trip draft from this device, not a confirmed booking.</p></div> : <div className="dashboard-empty"><CalendarDays size={25}/><strong>No upcoming trips yet</strong><p>Start a trip plan and keep the details together.</p><Link to="/plan" className="editor-button">Create a trip</Link></div>}
+        {hasTrip && upcoming ? <div className="dashboard-trip-card"><strong>{trip?.name || trip?.destination}</strong><span>{trip?.destination || 'Destination not set'}</span><small>{trip?.start || 'Dates to be decided'}{trip?.end ? ' – '+trip.end : ''}</small><div className="dashboard-trip-metrics"><span>{trip?.stops ?? 0} itinerary stops</span><span>{trip?.bookings ?? 0} saved references</span></div><Link to="/plan" className="text-link">Continue planning <ArrowUpRight size={14}/></Link><p className="quiet">This is your trip draft from this device, not a confirmed booking.</p></div> : <div className="dashboard-empty"><CalendarDays size={25}/><strong>No upcoming trips yet</strong><p>Start a trip plan and keep the details together.</p><Link to="/plan" className="editor-button">Create a trip</Link></div>}
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Bell size={14}/> Account activity</div><h2>Notifications</h2></div></div>
         {data.membership.monthly?.status === 'past_due' ? <p className="dashboard-notice">Your membership payment needs attention. <Link to="/account" search={{ tab: 'membership' }}>Review membership</Link></p> : null}
+        {hasTrip && trip?.start && trip.start >= new Date().toISOString().slice(0, 10) && trip.tasksRemaining > 0 ? <p className="dashboard-notice">Trip preparation: {trip.tasksRemaining} checklist {trip.tasksRemaining === 1 ? 'item remains' : 'items remain'}. <Link to="/plan">Review your trip checklist</Link></p> : null}
         {paid.length ? <ul className="dashboard-activity">{paid.slice(0,3).map((order) => <li key={order.id}><span>{order.plan} · {ORDER_STATUS_LABEL[order.status]}</span><small>{formatDay(order.date)} · {formatMinor(order.total, order.currency)}</small></li>)}</ul> : <p className="quiet">No account notifications yet. Confirmed membership payments will appear here.</p>}
       </section>
     </div>
