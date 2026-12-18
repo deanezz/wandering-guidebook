@@ -50,7 +50,7 @@ function Account() {
       : !data || !user ? <div className="account-panel" role="status" aria-label="Loading your account"><span className="skeleton-line wide"/><span className="skeleton-line wide"/><span className="skeleton-line"/></div>
       : tab === 'dashboard' ? <Dashboard data={data}/>
       : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>
-       : tab === 'dashboard' ? <Dashboard data={data}/>\n      : tab === 'wallet' ? <TravelWalletPanel userId={user.id}/>\n      : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
+      : tab === 'profile' ? <Profile data={data} email={user.email ?? ''} providers={readProviders(user.app_metadata)}/>
       : tab === 'membership' ? <MembershipPanel data={data}/>
       : tab === 'billing' ? <Billing data={data}/>
       : <SavedPanel/>}
