@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart, Plane, BedDouble, Ticket, Utensils, Music2, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, MapPinned, ChevronDown, CalendarDays } from 'lucide-react';
+import { ArrowUpRight, Menu, X, Search, UserRound, Compass, Heart, Plane, BedDouble, Ticket, Utensils, Music2, Car, TrainFront, Bus, Luggage, ShieldCheck, Wifi, MapPinned, ChevronDown, CalendarDays, Bell } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSession } from '@/hooks/use-session';
 
@@ -27,10 +27,11 @@ export function JournalHeader() {
       
       
       <Link to="/plan" onClick={close}>Plan a trip</Link>
+      {user && <Link to="/notifications" onClick={close}>Notifications</Link>}
       <Link to="/membership" onClick={close}>Membership</Link>
       {megaOpen && <div className="mega-menu"><div className="mega-menu-heading"><span className="eyebrow">Explore the world</span><Link to="/travel" onClick={close}>Open marketplace <ArrowUpRight size={14}/></Link></div><div className="mega-menu-grid">{megaItems.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={14}/></Link>)}</div><div className="mega-menu-extras"><span className="eyebrow">Travel essentials</span><div>{extras.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={15}/>{label}</Link>)}</div></div></div>}
     </nav>
-    <div className="header-actions"><Link to="/travel" className="search-link" aria-label="Search all travel"><Search size={19}/></Link>{user ? <Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/destinations" className="small-cta">Explore free <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
+    <div className="header-actions"><Link to="/travel" className="search-link" aria-label="Search all travel"><Search size={19}/></Link>{user ? <><Link to="/notifications" className="search-link" aria-label="Notifications"><Bell size={19}/></Link><Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link></> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/destinations" className="small-cta">Explore free <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
   </div></header>;
 }
 export function JournalFooter() {
