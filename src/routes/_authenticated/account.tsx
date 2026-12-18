@@ -19,7 +19,7 @@ type TabKey = (typeof TABS)[number]['key'];
 const PROVIDER_NAME: Record<string, string> = { google: 'Google', lovable: 'Lovable' };
 
 export const Route = createFileRoute('/_authenticated/account')({
-  validateSearch: (search): { tab?: TabKey } => { const tab = TABS.find((t) => t.key === search['tab'])?.key; return tab && tab !== 'profile' ? { tab } : {}; },
+  validateSearch: (search): { tab?: TabKey } => { const tab = TABS.find((t) => t.key === search['tab'])?.key; return tab ? { tab } : {}; },
   head: () => ({ meta: [...pageMeta('My account', 'Your details, membership, receipts and saved places.').meta, { name: 'robots', content: 'noindex' }] }),
   component: Account,
 });
@@ -45,7 +45,7 @@ function Account() {
   const data = account.data;
   return <main className="page-container account">
     <section className="collection-intro"><div className="eyebrow"><UserRound size={14}/>My account</div><h1>{data?.displayName ? `Hello, ${data.displayName}.` : 'Your account'}</h1><p>Your journeys, saved places, membership and travel essentials in one private space.</p></section>
-    <nav className="account-tabs" aria-label="Account sections">{TABS.map((t) => <Link key={t.key} to="/account" search={t.key === 'profile' ? {} : { tab: t.key }} activeProps={{ className: '' }} aria-current={t.key === tab ? 'page' : undefined} className={t.key === tab ? 'is-current' : ''}>{t.label}</Link>)}</nav>
+    <nav className="account-tabs" aria-label="Account sections">{TABS.map((t) => <Link key={t.key} to="/account" search={{ tab: t.key }} activeProps={{ className: '' }} aria-current={t.key === tab ? 'page' : undefined} className={t.key === tab ? 'is-current' : ''}>{t.label}</Link>)}</nav>
     {account.isError ? <div className="empty-state"><h2>Your account could not be loaded</h2><p>Please check your connection and try again.</p><button className="light-button" onClick={() => account.refetch()}>Try again</button></div>
       : !data || !user ? <div className="account-panel" role="status" aria-label="Loading your account"><span className="skeleton-line wide"/><span className="skeleton-line wide"/><span className="skeleton-line"/></div>
       : tab === 'dashboard' ? <Dashboard data={data}/>
