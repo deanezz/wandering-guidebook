@@ -5,8 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { pageMeta } from '@/lib/page-meta';
 import './collaborative-trips.css';
+import { SharedTripTools } from '@/components/shared-trip-tools';
 
-type Trip = { id: string; name: string; destination: string; start_date: string | null; end_date: string | null; notes: string; owner_id: string; version: number; updated_at: string };
+type Trip = { id: string; name: string; destination: string; start_date: string | null; end_date: string | null; notes: string; owner_id: string; currency: string; version: number; updated_at: string };
 type TripItem = { id: string; trip_id: string; kind: string; title: string; day: string | null; start_time: string | null; location: string; notes: string; done: boolean; position: number; version: number };
 type Member = { trip_id: string; user_id: string; role: string; display_name: string };
 type Role = 'editor' | 'viewer';
@@ -189,6 +190,7 @@ function CollaborativeTrips() {
             </section>
             <aside className="shared-section shared-members"><div className="shared-section-heading"><div><span className="eyebrow">YOUR CREW</span><h3>Travellers</h3></div><span>{members.length}/30</span></div>{members.map((member) => <div className="shared-member" key={member.user_id}><span className="shared-avatar">{(member.display_name || 'T').slice(0,1).toUpperCase()}</span><div><strong>{member.display_name || 'Traveller'}</strong><small>{member.role}</small></div></div>)}{isOwner && <div className="shared-invite-box"><h4><Link2 size={15}/> Invite someone</h4><label>Access level<select value={inviteRole} onChange={(e) => { setInviteRole(e.target.value as Role); setInviteUrl(''); }}><option value="editor">Can edit itinerary</option><option value="viewer">Can view only</option></select></label><button type="button" className="shared-secondary full" disabled={working} onClick={() => void makeInvite()}><Link2 size={15}/> Create invite link</button>{inviteUrl && <div className="shared-copy-row"><input readOnly value={inviteUrl}/><button type="button" onClick={() => void copyInvite()} aria-label="Copy invite link"><Copy size={16}/></button></div>}<small>Links expire after 7 days and can be used once. Only the trip owner can invite.</small></div>}</aside>
           </div>
+          <SharedTripTools tripId={selected.id} userId={user.id} members={members} canEdit={canEdit} currency={selected.currency || 'EUR'} />
         </>}
       </section>
     </div>
