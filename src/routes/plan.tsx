@@ -132,7 +132,7 @@ function Plan() {
   const updateTask = (id: string) => setTrip((t) => ({ ...t, tasks: t.tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task) }));
 
   return <main className="page-container trip-workspace">
-    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
+    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><Link to="/trips" className="trip-back"><Users size={15}/> Shared trips</Link><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
     <section className="trip-cover">
       <div className="trip-cover-image" role="img" aria-label="Travel landscape" style={{ backgroundImage: `linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url(\"${travelImage('amalfi')}\")` }}/>
       <div className="trip-cover-shade"/>
