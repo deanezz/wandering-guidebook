@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Archive, Download, FileText, LockKeyhole, Plus, ShieldCheck, Trash2, UnlockKeyhole } from 'lucide-react';
+import { Download, FileText, LockKeyhole, Plus, ShieldCheck, Trash2, UnlockKeyhole } from 'lucide-react';
 import { addWalletDocument, deleteWallet, downloadWalletDocument, saveWallet, unlockWallet, walletExists, walletBookingSchema, type WalletBookingInput, type WalletData } from '@/lib/travel-wallet';
 
-const EMPTY: WalletData = { bookings: [], documents: [] };
 const TYPES = ['Flight', 'Hotel', 'Activity', 'Restaurant', 'Train', 'Transfer', 'Other'] as const;
 
 export function TravelWalletPanel({ userId }: { userId: string }) {
