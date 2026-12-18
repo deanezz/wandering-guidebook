@@ -26,7 +26,8 @@ export function JournalHeader() {
       
       
       
-      <Link to="/plan" onClick={close}>Plan a trip</Link>\n      {user && <Link to="/notifications" onClick={close}>Notifications</Link>}
+      <Link to="/plan" onClick={close}>Plan a trip</Link>
+      {user && <Link to="/notifications" onClick={close}>Notifications</Link>}
       <Link to="/membership" onClick={close}>Membership</Link>
       {megaOpen && <div className="mega-menu"><div className="mega-menu-heading"><span className="eyebrow">Explore the world</span><Link to="/travel" onClick={close}>Open marketplace <ArrowUpRight size={14}/></Link></div><div className="mega-menu-grid">{megaItems.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={14}/></Link>)}</div><div className="mega-menu-extras"><span className="eyebrow">Travel essentials</span><div>{extras.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={15}/>{label}</Link>)}</div></div></div>}
     </nav>
