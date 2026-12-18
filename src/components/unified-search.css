@@ -1,0 +1,37 @@
+/* Shared search and results presentation across curated travel categories. */
+.unified-search-panel{display:grid;gap:16px;margin:8px 0 22px;padding:clamp(18px,3vw,26px);border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:var(--shadow-card)}
+.unified-search-heading{display:flex;align-items:end;justify-content:space-between;gap:16px}
+.unified-search-heading h2{margin:5px 0 0;font-size:clamp(22px,3vw,30px)}
+.unified-result-count{flex:none;color:var(--muted-foreground);font-size:13px;font-weight:700}
+.unified-keyword{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--border);border-radius:11px;background:var(--background);color:var(--muted-foreground)}
+.unified-keyword input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--foreground);font:inherit}
+.unified-category-nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px}
+.unified-category-nav a{flex:none;padding:8px 12px;border:1px solid var(--border);border-radius:999px;color:var(--foreground);font-size:12px;font-weight:700;text-decoration:none}
+.unified-category-nav a:hover{border-color:var(--accent);background:var(--muted)}
+.unified-filter-panel{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.unified-results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 20px}
+.unified-results-toolbar>.compare-note{margin:0}
+.unified-results-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.unified-sort{display:flex;align-items:center;gap:7px;color:var(--muted-foreground);font-size:12px;font-weight:700}
+.unified-sort select{max-width:190px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--foreground)}
+.unified-view-toggle{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.unified-view-toggle button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:var(--muted-foreground);font-size:12px;font-weight:700}
+.unified-view-toggle button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+.pick-grid.unified-list{grid-template-columns:minmax(0,1fr)}
+.pick-grid.unified-list .pick-card{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);column-gap:18px;align-items:start}
+.pick-grid.unified-list .pick-photo{grid-row:1 / span 5;width:100%;height:100%;min-height:190px;max-height:260px;object-fit:cover}
+.pick-grid.unified-list .pick-card>header,.pick-grid.unified-list .pick-card>.pick-map-preview,.pick-grid.unified-list .pick-card>.pick-facts,.pick-grid.unified-list .pick-card>p,.pick-grid.unified-list .pick-card>dl,.pick-grid.unified-list .pick-card>blockquote,.pick-grid.unified-list .pick-card>.source-tag,.pick-grid.unified-list .pick-card>footer{grid-column:2}
+.pick-grid.unified-map{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick-grid.unified-map .pick-map-preview{display:block}
+.unified-map-unavailable{padding:12px;border:1px dashed var(--border);border-radius:10px;color:var(--muted-foreground);font-size:12px}
+@media(max-width:760px){
+ .unified-search-heading,.unified-results-toolbar{align-items:flex-start;flex-direction:column}
+ .unified-results-actions{width:100%;justify-content:space-between}
+ .unified-sort{flex:1}
+ .unified-sort select{max-width:none;min-width:0;flex:1}
+ .pick-grid.unified-map{grid-template-columns:minmax(0,1fr)}
+ .pick-grid.unified-list .pick-card{grid-template-columns:minmax(0,1fr)}
+ .pick-grid.unified-list .pick-photo{grid-row:auto;max-height:220px}
+ .pick-grid.unified-list .pick-card>header,.pick-grid.unified-list .pick-card>.pick-map-preview,.pick-grid.unified-list .pick-card>.pick-facts,.pick-grid.unified-list .pick-card>p,.pick-grid.unified-list .pick-card>dl,.pick-grid.unified-list .pick-card>blockquote,.pick-grid.unified-list .pick-card>.source-tag,.pick-grid.unified-list .pick-card>footer{grid-column:1}
+ .unified-view-toggle button{padding:7px}
+}
