@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowUpRight, CalendarDays, Compass, Lock, Search } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { comparePrices, getPriceAccess } from '@/lib/price-search.functions';
@@ -22,9 +22,13 @@ function ActivityFinder() {
   const [what, setWhat] = useState('Tours and activities');
   const [date, setDate] = useState('');
   const [problem, setProblem] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sort, setSort] = useState<'recommended' | 'price-low' | 'price-high'>('recommended');
+  const [added, setAdded] = useState<string[]>([]);
   const run = useMutation({ mutationFn: search });
   const sources = run.data?.sources ?? [];
   const found = sources.some((source) => source.offers.length > 0);
+  const visibleSources = useMemo(() => sources.map((source) => ({ ...source, offers: [...source.offers].filter((offer) => !maxPrice || offer.price <= Number(maxPrice)).sort((a, b) => sort === 'price-low' ? a.price - b.price : sort === 'price-high' ? b.price - a.price : 0) })), [sources, maxPrice, sort]);
   function submit(event: FormEvent) {
     event.preventDefault();
     const parsed = priceSearchSchema.safeParse({ kind: 'tickets', place, what, date });
@@ -43,7 +47,7 @@ function ActivityFinder() {
     {run.isPending && <p role="status" className="live-activities-note">Checking current seller pages. This can take up to a minute.</p>}
     {run.isError && <p role="alert" className="editor-error">The search could not be completed. Please try again.</p>}
     {run.data?.error && <p role="alert" className="editor-error">{run.data.error}</p>}
-    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Prices were read from seller pages just now. They may change; confirm availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-results">{sources.map((source) => <ActivitySource key={source.id} source={source}/>)}</div></>}
+    {run.data?.allowed && <><p className="live-activities-note">{found ? 'Prices were read from seller pages just now. This is not a supplier inventory feed: confirm date-specific availability and final terms with the seller.' : 'No priced offers were found this time. You can still open the seller pages below.'}</p><div className="live-activities-filters"><label>Maximum price<input type="number" min="0" step="1" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Any price"/></label><label>Sort offers<select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="recommended">Seller order</option><option value="price-low">Lowest price</option><option value="price-high">Highest price</option></select></label></div><div className="live-activities-results">{visibleSources.map((source) => <ActivitySource key={source.id} source={source} destination={place} date={date} added={added} onAdded={(id) => setAdded((items) => [...items, id])}/>)}</div></>}
   </div>;
 }
 
