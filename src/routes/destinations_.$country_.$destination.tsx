@@ -70,6 +70,7 @@ function DestinationPage() {
         <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{destination.best_time_to_visit || 'Draft: add the best months to visit, typical weather and seasonal events.'}</p></article>
         <article><h2><Wallet size={18}/>Estimated daily budget</h2>{destination.average_daily_budget === null ? <p>Draft: add an indicative daily budget and explain what it includes.</p> : <p><strong className="budget-figure">{formatPrice({ price: destination.average_daily_budget, currency: destination.currency })}</strong> a day, per person. An indicative figure from my own trips; prices change.</p>}</article>
       </div>
+      <CityResearchPanel country={country.name} city={destination.name} kind="overview"/>
       <section className="section"><div className="section-heading"><div><div className="eyebrow">Free to read</div><h2>My personal travel experience</h2></div></div>
         {guides.length ? <div className="story-grid">{guides.map((g) => <StoryCard key={g.slug} story={g}/>)}</div> : <p className="quiet">The first story from {destination.name} is on its way.</p>}
       </section>
