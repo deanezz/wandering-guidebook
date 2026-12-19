@@ -8,6 +8,7 @@ import { countriesOptions, pickCountsOptions, publishedOptions } from '@/lib/pos
 import { DESTINATION_TYPE_LABEL, DESTINATION_TYPES, countryCities, countrySlug, sameCountry } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
 import { LoadError, MissingStory } from '@/components/route-feedback';
+import { CountryResearchPanel } from '@/components/country-research-panel';
 
 export const Route = createFileRoute('/destinations_/$country')({
   loader: async ({ context, params }) => {
@@ -52,6 +53,7 @@ function CountryPage() {
       <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{country?.best_time || 'Draft: add the best months to visit, seasonal weather, peak and quieter periods, and any major events. Check current climate and event dates before publishing.'}</p></article>
       <article><h2><MapPin size={18}/>Places I have visited</h2>{cities.length ? <ul className="city-list">{cities.map((c) => { const place = places.find((d) => sameCountry(d.name, c)); return <li key={c}>{place ? <Link to="/destinations/$country/$destination" params={{ country: slug, destination: place.slug }}>{c}</Link> : c}</li>; })}</ul> : <p className="preserve-lines">Destination list draft: add the cities or regions visited, then link each one to its own guide. No places have been listed here yet.</p>}</article>
     </div>
+    <CountryResearchPanel country={name}/>
     {places.length > 0 && <section className="section"><div className="section-heading"><div><div className="eyebrow">{places.length} {places.length === 1 ? 'destination' : 'destinations'}</div><h2>Where to go in {name}</h2></div></div>
       <div className="country-grid">{places.map((d) => <Link key={d.slug} to="/destinations/$country/$destination" params={{ country: slug, destination: d.slug }} className={`country-card ${d.image ? '' : 'plain'}`}>{d.image && <img src={d.image} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{d.name}</h3><p>{DESTINATION_TYPE_LABEL[DESTINATION_TYPES.find((t) => t === d.destination_type) ?? 'city']}</p></div><ArrowUpRight className="country-arrow" size={18}/></Link>)}</div>
     </section>}
