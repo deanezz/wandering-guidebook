@@ -128,6 +128,46 @@ export const CITY_RESEARCH: CityResearch[] = [
       { name: 'JR and Tokyo Metro', category: 'transport', group: 'Rail & metro', area: 'City-wide', summary: 'Use official route and service information; compare the exact journeys before buying a regional pass.', source: 'https://www.gotokyo.org/en/' },
     ],
   },
+  {
+    country: 'Thailand', city: 'Bangkok', slug: 'bangkok',
+    overview: 'Plan Bangkok by district: the Old City and riverside for temples and heritage, Chinatown for evening food, and Sukhumvit and RCA for nightlife. Heat and traffic make rail-based routing and midday breaks useful.',
+    sources: [
+      { label: 'Time Out Bangkok – nightlife', url: 'https://www.timeout.com/bangkok/nightlife' },
+      { label: 'Tourism Authority of Thailand', url: 'https://www.tourismthailand.org/' },
+      { label: 'BTS Skytrain – official network', url: 'https://www.bts.co.th/eng/' },
+    ],
+    items: [
+      { name: 'Truth or Dare', category: 'nightlife', group: 'Best clubs', area: 'Langsuan', summary: 'Bangkok club recognised in Time Out nightlife coverage. Check current events, entry requirements and operating status before going.', source: 'https://www.timeout.com/bangkok/nightlife' },
+      { name: 'Bar.Yard', category: 'nightlife', group: 'Rooftop bars', area: 'Kimpton Maa-Lai Bangkok', summary: 'Rooftop bar and event venue. Confirm current programme and reservation details.', source: 'https://www.timeout.com/bangkok/nightlife' },
+      { name: 'CAVO', category: 'nightlife', group: 'Dinner and DJs', area: 'Sukhumvit 49', summary: 'Dining and late-night DJ venue. Verify current schedule before planning a night around it.', source: 'https://www.timeout.com/bangkok/nightlife' },
+      { name: 'Chinatown (Yaowarat)', category: 'restaurant', group: 'Street food', area: 'Samphanthawong', summary: 'A major evening food district with street stalls and casual restaurants. Check current pedestrian access and choose busy vendors.', source: 'https://www.tourismthailand.org/' },
+      { name: 'Old City temple district', category: 'activity', group: 'Temples & culture', area: 'Rattanakosin', summary: 'Group major temple visits together and check official visitor rules, clothing requirements and ticket information.', source: 'https://www.tourismthailand.org/' },
+      { name: 'Chinatown after dark', category: 'gem', group: 'Food neighbourhoods', area: 'Yaowarat', summary: 'Explore the lively lanes for local food and atmosphere; go with a flexible plan and check transport back.', source: 'https://www.tourismthailand.org/' },
+      { name: 'Avoid cross-city backtracking', category: 'trap', group: 'Common travel mistakes', area: 'City-wide', summary: 'Traffic can make short distances slow. Group stops by district and compare rail routes before booking car transfers.', source: 'https://www.tourismthailand.org/' },
+      { name: 'BTS Skytrain', category: 'transport', group: 'Metro & rail', area: 'City-wide', summary: 'Use the official network map and fare information to plan journeys between sightseeing and nightlife districts.', source: 'https://www.bts.co.th/eng/' },
+    ],
+  },
+  {
+    country: 'Vietnam', city: 'Hanoi', slug: 'hanoi',
+    overview: 'Hanoi is ideal for slow exploration around Hoàn Kiếm, the Old Quarter, Trúc Bạch and West Lake. Food, coffee and intimate bars are central to the city experience. The core is walkable in parts, but traffic crossings require care.',
+    sources: [
+      { label: 'Vietnam Tourism – Hanoi bar scene', url: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { label: 'Visit Hanoi – restaurant directory', url: 'https://visithanoi.hanoi.gov.vn/kham-pha/nha-hang' },
+      { label: 'Vietnam Tourism – official guide', url: 'https://vietnam.travel/' },
+    ],
+    items: [
+      { name: 'Kumquat Tree', category: 'nightlife', group: 'Cocktail bars', area: 'Hoàn Kiếm', summary: 'Hidden cocktail bar with visiting DJs featured by Vietnam Tourism. Check current entry and opening details.', source: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { name: 'The Mad Botanist', category: 'nightlife', group: 'Rooftop bars', area: 'Old Quarter', summary: 'Gin-focused bar with rooftop views towards St Joseph’s Cathedral, recommended by Vietnam Tourism.', source: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { name: 'Binh Minh Jazz Club', category: 'nightlife', group: 'Live music', area: 'Hoàn Kiếm', summary: 'Established jazz venue. Confirm the current performance schedule before visiting.', source: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { name: 'The Hanoi Social Club', category: 'nightlife', group: 'Live music & social', area: 'Old Quarter', summary: 'Live-music venue in a historic townhouse with food and drinks; check its current programme.', source: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { name: 'Tầm Vị', category: 'restaurant', group: 'Northern Vietnamese', area: 'Ba Đình', summary: 'Restaurant serving northern Vietnamese cooking, listed in Visit Hanoi’s restaurant directory.', source: 'https://visithanoi.hanoi.gov.vn/kham-pha/nha-hang' },
+      { name: 'Gia', category: 'restaurant', group: 'Vietnamese tasting menu', area: 'Near Temple of Literature', summary: 'Seasonal Vietnamese tasting-menu restaurant listed by Visit Hanoi; check reservation availability and menu.', source: 'https://visithanoi.hanoi.gov.vn/kham-pha/nha-hang' },
+      { name: 'Hoàn Kiếm Lake and Old Quarter', category: 'activity', group: 'Walks & culture', area: 'Central Hanoi', summary: 'Explore the lake and surrounding historic streets on foot; check local pedestrian-zone schedules.', source: 'https://vietnam.travel/' },
+      { name: 'Trúc Bạch and West Lake', category: 'gem', group: 'Neighbourhoods', area: 'West Lake', summary: 'A calmer area for lakeside walks and cafés beyond the busiest Old Quarter streets.', source: 'https://vietnam.travel/things-to-do/an-inside-guide-ha-nois-bar-scene/' },
+      { name: 'Take care crossing busy roads', category: 'trap', group: 'Common travel mistakes', area: 'City-wide', summary: 'Traffic is continuous in central districts. Cross predictably at suitable points and follow pedestrian signals where available.', source: 'https://vietnam.travel/' },
+      { name: 'City buses and airport transfer', category: 'transport', group: 'Public transport', area: 'City-wide', summary: 'Check current airport bus routes and transit details before arrival; use reputable transport providers for late arrivals.', source: 'https://vietnam.travel/' },
+    ],
+  },
 ];
 
 export const cityResearchFor = (country: string, city: string) =>
