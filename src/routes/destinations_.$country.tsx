@@ -14,7 +14,7 @@ export const Route = createFileRoute('/destinations_/$country')({
     const [posts, countries] = await Promise.all([context.queryClient.ensureQueryData(publishedOptions()), context.queryClient.ensureQueryData(countriesOptions()), context.queryClient.ensureQueryData(pickCountsOptions())]);
     const country = countries.find((c) => c.slug === params.country);
     const allGuides = [...stories, ...posts.filter((post) => !stories.some((sample) => sample.slug === post.slug))];
-    const named = allGuides.map((post) => post.country || post.destination).find((name) => countrySlug(name) === params.country);
+    const named = allGuides.map((post) => ('country' in post && post.country) || post.destination).find((name) => countrySlug(name) === params.country);
     if (!country && !named) throw notFound();
     return { name: country?.name ?? named ?? '' };
   },
@@ -40,7 +40,7 @@ function CountryPage() {
   const { data: counts } = useSuspenseQuery(pickCountsOptions());
   const country = countries.find((c) => c.slug === slug);
   const allGuides = [...stories, ...published.filter((post) => !stories.some((sample) => sample.slug === post.slug))];
-  const guides = allGuides.map((post) => ({ ...post, country: post.country || post.destination, premium_sections: 'premium_sections' in post ? post.premium_sections : [] as string[] })).filter((post) => countrySlug(post.country) === slug);
+  const guides = allGuides.map((post) => ({ ...post, country: ('country' in post && post.country) || post.destination, premium_sections: 'premium_sections' in post ? post.premium_sections : [] as string[] })).filter((post) => countrySlug(post.country) === slug);
   const picks = counts.filter((c) => countrySlug(c.country) === slug);
   const places = country?.destinations ?? [];
   const cities = countryCities(places.map((d) => d.name), [...guides.map((g) => g.destination), ...picks.map((p) => p.city)]);
