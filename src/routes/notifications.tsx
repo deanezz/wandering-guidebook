@@ -41,7 +41,7 @@ function Notifications() {
     event.preventDefault();
     if (!draft.title.trim() || !preferences.reminders) return;
     const now = new Date().toISOString();
-    setItems((all) => [{ id: crypto.randomUUID(), title: draft.title.trim().slice(0,100), detail: draft.detail.trim().slice(0,300), category: 'reminder', date: draft.date, read: false, createdAt: now }, ...all].slice(0,100));
+    setItems((all) => [{ id: crypto.randomUUID(), title: draft.title.trim().slice(0,100), detail: draft.detail.trim().slice(0,300), category: 'reminder' as const, date: draft.date, read: false, createdAt: now }, ...all].slice(0,100));
     setDraft({ title: '', detail: '', date: '' });
     setShowForm(false);
   }

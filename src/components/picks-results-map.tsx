@@ -18,7 +18,7 @@ let leafletLoader: Promise<LeafletApi> | null = null;
 function loadLeaflet(): Promise<LeafletApi> {
   if (typeof window !== 'undefined' && window.L) return Promise.resolve(window.L);
   if (leafletLoader) return leafletLoader;
-  leafletLoader = new Promise((resolve, reject) => {
+  const loader: Promise<LeafletApi> = new Promise<LeafletApi>((resolve, reject) => {
     const cssId = 'leaflet-map-css';
     if (!document.getElementById(cssId)) {
       const link = document.createElement('link');
@@ -34,12 +34,13 @@ function loadLeaflet(): Promise<LeafletApi> {
     }
     const script = document.createElement('script');
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    script.async = true; script.dataset.leafletMap = 'true';
+    script.async = true; script.dataset['leafletMap'] = 'true';
     script.onload = () => window.L ? resolve(window.L) : reject(new Error('Map library unavailable'));
     script.onerror = () => reject(new Error('Map library failed to load'));
     document.head.appendChild(script);
   }).catch((error) => { leafletLoader = null; throw error; });
-  return leafletLoader;
+  leafletLoader = loader;
+  return loader;
 }
 
 export function PicksResultsMap({ picks }: { picks: Pick[] }) {
@@ -76,7 +77,7 @@ export function PicksResultsMap({ picks }: { picks: Pick[] }) {
         }
         L.marker(point).bindPopup(popup).addTo(map!);
       });
-      if (points.length === 1) map.setView(points[0], 14);
+      if (points.length === 1 && points[0]) map.setView(points[0], 14);
       else map.fitBounds(points, { padding: [32, 32], maxZoom: 14 });
     }).catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; map?.remove(); };

@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Generate TanStack route tree
+        run: npx vite build --mode development
       - name: Run full-project lint
         run: 'npx eslint . --rule "prettier/prettier: off"'
       - name: Type-check the full project

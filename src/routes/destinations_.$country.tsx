@@ -13,7 +13,8 @@ export const Route = createFileRoute('/destinations_/$country')({
   loader: async ({ context, params }) => {
     const [posts, countries] = await Promise.all([context.queryClient.ensureQueryData(publishedOptions()), context.queryClient.ensureQueryData(countriesOptions()), context.queryClient.ensureQueryData(pickCountsOptions())]);
     const country = countries.find((c) => c.slug === params.country);
-    const named = (posts.length ? posts.map((p) => p.country || p.destination) : stories.map((s) => s.destination)).find((name) => countrySlug(name) === params.country);
+    const allGuides = [...stories, ...posts.filter((post) => !stories.some((sample) => sample.slug === post.slug))];
+    const named = allGuides.map((post) => post.country || post.destination).find((name) => countrySlug(name) === params.country);
     if (!country && !named) throw notFound();
     return { name: country?.name ?? named ?? '' };
   },
@@ -38,11 +39,11 @@ function CountryPage() {
   const { data: countries } = useSuspenseQuery(countriesOptions());
   const { data: counts } = useSuspenseQuery(pickCountsOptions());
   const country = countries.find((c) => c.slug === slug);
-  const real = published.length > 0;
-  const guides = (real ? published.map((p) => ({ ...p, country: p.country || p.destination })) : stories.map((s) => ({ ...s, country: s.destination, premium_sections: [] as string[] }))).filter((s) => countrySlug(s.country) === slug);
+  const allGuides = [...stories, ...published.filter((post) => !stories.some((sample) => sample.slug === post.slug))];
+  const guides = allGuides.map((post) => ({ ...post, country: post.country || post.destination, premium_sections: 'premium_sections' in post ? post.premium_sections : [] as string[] })).filter((post) => countrySlug(post.country) === slug);
   const picks = counts.filter((c) => countrySlug(c.country) === slug);
   const places = country?.destinations ?? [];
-  const cities = countryCities(places.map((d) => d.name), [...(real ? guides.map((g) => g.destination) : []), ...picks.map((p) => p.city)]);
+  const cities = countryCities(places.map((d) => d.name), [...guides.map((g) => g.destination), ...picks.map((p) => p.city)]);
   const cover = country?.image || (guides.find((g) => g.image)?.image ?? '');
   return <main className="page-container country-page">
     <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{country?.flag ? `${country.flag} ` : ''}{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
@@ -55,7 +56,7 @@ function CountryPage() {
       <div className="country-grid">{places.map((d) => <Link key={d.slug} to="/destinations/$country/$destination" params={{ country: slug, destination: d.slug }} className={`country-card ${d.image ? '' : 'plain'}`}>{d.image && <img src={d.image} alt="" loading="lazy" width={500} height={500}/>}<div className="country-label"><h3>{d.name}</h3><p>{DESTINATION_TYPE_LABEL[DESTINATION_TYPES.find((t) => t === d.destination_type) ?? 'city']}</p></div><ArrowUpRight className="country-arrow" size={18}/></Link>)}</div>
     </section>}
     <section className="section"><div className="section-heading"><div><div className="eyebrow">Free to read</div><h2>Personal experiences & city guides</h2></div></div>
-      {!real && guides.length > 0 && <p className="sample-note">Sample content: example stories with generated photographs, shown until the first real guides are published.</p>}
+      {guides.some((guide) => stories.some((sample) => sample.slug === guide.slug)) && <p className="sample-note">Editorial starter guides are research-based, not first-hand trip reports. Check current local information before booking.</p>}
       {guides.length ? <div className="story-grid">{guides.map((g) => <StoryCard key={g.slug} story={g}/>)}</div> : <p className="quiet">Story draft: add a first-hand account from {name}, including where you stayed, what you did, what it cost and what you would do differently.</p>}
     </section>
     <section className="section"><div className="section-heading"><div><div className="eyebrow">Explore {name}</div><h2>Recommendations by category</h2><p>Choose a section to explore recommendations across the country and its cities.</p></div></div>
