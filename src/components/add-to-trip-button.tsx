@@ -43,7 +43,20 @@ export function AddToTripButton({ item }: { item: { id: string; name: string; ci
     if (sharedTrips.length || sharedLoading) return;
     if (!user) return;
     setSharedLoading(true); setSharedMessage('');
-    const { data, error } = await supabase.from('trips').select('id,name,destination,owner_id').order('updated_at', { ascending: false }).limit(50);
+    const { data: memberships, error: membershipError } = await supabase
+      .from('trip_members').select('trip_id,role').eq('user_id', user.id);
+    if (membershipError) {
+      setSharedMessage('Your shared trips could not be loaded. Please try again.');
+      setSharedLoading(false);
+      return;
+    }
+    const editableIds = new Set((memberships ?? [])
+      .filter((member) => member.role === 'owner' || member.role === 'editor')
+      .map((member) => member.trip_id));
+    const { data, error } = await supabase.from('trips')
+      .select('id,name,destination,owner_id')
+      .in('id', [...editableIds])
+      .order('updated_at', { ascending: false }).limit(50);
     if (error) setSharedMessage('Your shared trips could not be loaded. Please try again.');
     else setSharedTrips((data ?? []) as SharedTrip[]);
     setSharedLoading(false);
