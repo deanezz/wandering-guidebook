@@ -53,8 +53,8 @@ function parseTripBackup(raw: string): Draft {
   if (candidate.stops.length > 500 || candidate.bookings.length > 200 || candidate.tasks.length > 300) throw new Error('The trip backup is larger than the supported limit.');
   const record = (item: unknown): item is Record<string, unknown> => !!item && typeof item === 'object';
   const isText = (item: unknown) => typeof item === 'string' && item.length <= 2000;
-  const stops = candidate.stops.filter((item): item is Stop => record(item) && ['id', 'title', 'date', 'time', 'location', 'category', 'notes', 'duration'].every((key) => isText(item[key])));
-  const bookings = candidate.bookings.filter((item): item is Booking => record(item) && ['id', 'type', 'provider', 'reference', 'date', 'status'].every((key) => isText(item[key])));
+  const stops = candidate.stops.filter((item): item is Stop => record(item) && (['id', 'title', 'date', 'time', 'location', 'category', 'notes', 'duration'] as const).every((key) => isText(item[key])));
+  const bookings = candidate.bookings.filter((item): item is Booking => record(item) && (['id', 'type', 'provider', 'reference', 'date', 'status'] as const).every((key) => isText(item[key])));
   const tasks = candidate.tasks.filter((item): item is Task => record(item) && isText(item.id) && isText(item.label) && typeof item.done === 'boolean');
   if (stops.length !== candidate.stops.length || bookings.length !== candidate.bookings.length || tasks.length !== candidate.tasks.length) throw new Error('The trip backup contains invalid entries.');
   return { ...EMPTY, ...candidate, stops, bookings, tasks };
