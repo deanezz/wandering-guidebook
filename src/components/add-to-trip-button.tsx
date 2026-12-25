@@ -53,6 +53,11 @@ export function AddToTripButton({ item }: { item: { id: string; name: string; ci
     const editableIds = new Set((memberships ?? [])
       .filter((member) => member.role === 'owner' || member.role === 'editor')
       .map((member) => member.trip_id));
+    if (editableIds.size === 0) {
+      setSharedTrips([]);
+      setSharedLoading(false);
+      return;
+    }
     const { data, error } = await supabase.from('trips')
       .select('id,name,destination,owner_id')
       .in('id', [...editableIds])
@@ -87,7 +92,7 @@ export function AddToTripButton({ item }: { item: { id: string; name: string; ci
         <Users size={13}/> Add to shared trip <ChevronDown size={13}/>
       </button>
       {sharedOpen && <span className="add-to-trip-shared-menu">
-        {sharedLoading ? <span className="add-to-trip-shared-status"><LoaderCircle size={13}/> Loading trips…</span> : sharedTrips.length ? sharedTrips.map((trip) => <button type="button" key={trip.id} disabled={!!savingTripId} onClick={() => void addToSharedTrip(trip)}>{savingTripId === trip.id ? 'Adding…' : trip.name}<small>{trip.destination || 'Destination not set'}</small></button>) : <span className="add-to-trip-shared-status">No shared trips yet. <Link to="/trips">Create one</Link>.</span>}
+        {sharedLoading ? <span className="add-to-trip-shared-status"><LoaderCircle size={13}/> Loading trips…</span> : sharedTrips.length ? sharedTrips.map((trip) => <button type="button" key={trip.id} disabled={!!savingTripId} onClick={() => void addToSharedTrip(trip)}>{savingTripId === trip.id ? 'Adding…' : trip.name}<small>{trip.destination || 'Destination not set'}</small></button>) : <span className="add-to-trip-shared-status">No editable shared trips yet. <Link to="/trips">Create one</Link> or ask an owner for editor access.</span>}
         {sharedMessage && <span className="add-to-trip-shared-status" role="status">{sharedMessage}</span>}
       </span>}
     </span>}
