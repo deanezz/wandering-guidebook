@@ -39,3 +39,13 @@
 .add-to-trip-action { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .add-to-trip-open { color:var(--accent); font-size:12px; font-weight:650; text-decoration:none; }
 .add-to-trip-open:hover { text-decoration:underline; }
+
+.add-to-trip-shared { position:relative; display:inline-flex; }
+.add-to-trip-shared-toggle { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:999px; padding:6px 9px; color:var(--foreground); background:var(--background); font-size:11px; font-weight:650; cursor:pointer; }
+.add-to-trip-shared-menu { position:absolute; z-index:30; top:calc(100% + 7px); left:0; display:flex; flex-direction:column; gap:3px; min-width:210px; max-width:min(280px,80vw); padding:7px; border:1px solid var(--border); border-radius:12px; background:var(--background); box-shadow:0 12px 35px #0002; }
+.add-to-trip-shared-menu>button { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:9px; border:0; border-radius:8px; color:var(--foreground); background:transparent; text-align:left; cursor:pointer; }
+.add-to-trip-shared-menu>button:hover { background:var(--muted); }
+.add-to-trip-shared-menu>button:disabled { opacity:.6; cursor:wait; }
+.add-to-trip-shared-menu small,.add-to-trip-shared-status { color:var(--muted-foreground); font-size:11px; }
+.add-to-trip-shared-status { display:flex; align-items:center; gap:5px; padding:8px; }
+.add-to-trip-shared-status a { color:var(--accent); text-decoration:underline; }
