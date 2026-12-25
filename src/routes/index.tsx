@@ -6,7 +6,6 @@ import { NewsletterForm } from '@/components/newsletter-form';
 import { stories } from '@/lib/travel';
 import { travelImage } from '@/lib/travel-images';
 import { StoryCard } from '@/components/story-card';
-import { AccessLevels } from '@/components/access-levels';
 import { countriesOptions, publishedOptions } from '@/lib/post-queries';
 import { TRAVEL_STYLES, countryCards } from '@/lib/countries';
 import { pageMeta } from '@/lib/page-meta';
@@ -100,7 +99,7 @@ function Index() {
           <Link to="/transport"><Car size={22}/><strong>Getting around</strong><span>Trains, transfers and car hire</span></Link>
           <Link to="/plan"><ShieldCheck size={22}/><strong>Travel essentials</strong><span>Insurance, connectivity and checklists</span></Link>
           <Link to="/plan"><CalendarDays size={22}/><strong>Plan your trip</strong><span>Build a checklist and trip draft</span></Link>
-          <Link to="/membership"><Sparkles size={22}/><strong>Elsewhere Plus</strong><span>More tools for curious travellers</span></Link>
+          <Link to="/stories"><Compass size={22}/><strong>Free travel guides</strong><span>Explore practical destination inspiration</span></Link>
         </div>
       </section>
 
@@ -116,7 +115,7 @@ function Index() {
         <div><div className="eyebrow">Stay with intention</div><h2 id="stays-title">Stays worth the money.</h2><p>Carefully selected places to stay for every destination, compared on value rather than price alone.</p><ul><li><Check size={16}/>Budget finds, boutique hotels and social hostels</li><li><Check size={16}/>Luxury only where it is worth it</li><li><Check size={16}/>Personal experience and research always labelled</li></ul><Link to="/stays" className="ghost-button">Browse places to stay <ArrowUpRight size={15}/></Link></div>
       </section>
 
-      <section className="section reveal"><div className="section-heading"><div><div className="eyebrow">Membership</div><h2>Travel a little better.</h2><p>Start exploring for free, or unlock more ways to plan with Elsewhere Plus.</p></div><Link to="/membership" className="text-link">Compare access <ArrowRight size={15}/></Link></div><AccessLevels/></section>
+      <section className="section reveal home-plan-invitation"><div className="home-plan-invitation-copy"><div className="eyebrow">Your next journey starts here</div><h2>Good trips begin with <em>a better plan.</em></h2><p>Explore the guides freely, save the ideas that catch your eye and bring the details together in your own trip workspace.</p><div className="home-plan-actions"><Link to="/plan" className="ghost-button">Build your trip <ArrowUpRight size={15}/></Link><Link to="/destinations" className="home-text-link">Browse all destinations <ArrowRight size={15}/></Link></div></div><div className="home-plan-steps"><div><span>01</span><strong>Discover</strong><small>Find places worth going.</small></div><div><span>02</span><strong>Compare</strong><small>Understand your options.</small></div><div><span>03</span><strong>Organise</strong><small>Keep your plans together.</small></div></div></section>
       <NewsletterForm/>
     </div>
   </main>;
