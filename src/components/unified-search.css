@@ -35,3 +35,7 @@
  .pick-grid.unified-list .pick-card>header,.pick-grid.unified-list .pick-card>.pick-map-preview,.pick-grid.unified-list .pick-card>.pick-facts,.pick-grid.unified-list .pick-card>p,.pick-grid.unified-list .pick-card>dl,.pick-grid.unified-list .pick-card>blockquote,.pick-grid.unified-list .pick-card>.source-tag,.pick-grid.unified-list .pick-card>footer{grid-column:1}
  .unified-view-toggle button{padding:7px}
 }
+
+.add-to-trip-action { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.add-to-trip-open { color:var(--accent); font-size:12px; font-weight:650; text-decoration:none; }
+.add-to-trip-open:hover { text-decoration:underline; }
