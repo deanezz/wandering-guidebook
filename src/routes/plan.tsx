@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, Download, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, Download, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Upload, Wallet, Users, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
 import { travelImage } from '@/lib/travel-images';
 import './trip-workspace.css';
@@ -36,6 +36,28 @@ function escapeIcs(value: string) {
 
 function calendarDate(date: string, time?: string) {
   return time ? date.replace(/-/g, '') + 'T' + time.replace(':', '') + '00' : date.replace(/-/g, '');
+}
+
+
+function parseTripBackup(raw: string): Draft {
+  const payload: unknown = JSON.parse(raw);
+  if (!payload || typeof payload !== 'object' || !('format' in payload) || payload.format !== 'elsewhere-trip-backup' || !('trip' in payload)) {
+    throw new Error('This is not an Elsewhere trip backup.');
+  }
+  const value = payload.trip;
+  if (!value || typeof value !== 'object') throw new Error('The trip backup is damaged.');
+  const candidate = value as Partial<Draft>;
+  const fields = ['name', 'destination', 'start', 'end', 'budget', 'notes'] as const;
+  for (const field of fields) if (candidate[field] !== undefined && typeof candidate[field] !== 'string') throw new Error('The trip backup contains invalid details.');
+  if (!Array.isArray(candidate.stops) || !Array.isArray(candidate.bookings) || !Array.isArray(candidate.tasks)) throw new Error('The trip backup is missing itinerary data.');
+  if (candidate.stops.length > 500 || candidate.bookings.length > 200 || candidate.tasks.length > 300) throw new Error('The trip backup is larger than the supported limit.');
+  const record = (item: unknown): item is Record<string, unknown> => !!item && typeof item === 'object';
+  const isText = (item: unknown) => typeof item === 'string' && item.length <= 2000;
+  const stops = candidate.stops.filter((item): item is Stop => record(item) && ['id', 'title', 'date', 'time', 'location', 'category', 'notes', 'duration'].every((key) => isText(item[key])));
+  const bookings = candidate.bookings.filter((item): item is Booking => record(item) && ['id', 'type', 'provider', 'reference', 'date', 'status'].every((key) => isText(item[key])));
+  const tasks = candidate.tasks.filter((item): item is Task => record(item) && isText(item.id) && isText(item.label) && typeof item.done === 'boolean');
+  if (stops.length !== candidate.stops.length || bookings.length !== candidate.bookings.length || tasks.length !== candidate.tasks.length) throw new Error('The trip backup contains invalid entries.');
+  return { ...EMPTY, ...candidate, stops, bookings, tasks };
 }
 
 function createTripCalendar(trip: Draft) {
@@ -200,6 +222,22 @@ function Plan() {
     setExportMessage('Trip backup downloaded. Keep it somewhere safe.');
   }
 
+
+  async function importBackup(file?: File) {
+    if (!file) return;
+    setExportMessage('');
+    try {
+      if (file.size > 2_000_000) throw new Error('Choose a backup smaller than 2 MB.');
+      const restored = parseTripBackup(await file.text());
+      setTrip(restored);
+      setActiveDate('');
+      setTab('itinerary');
+      setExportMessage('Trip restored. Your current draft has been replaced with the imported backup.');
+    } catch (error) {
+      setExportMessage(error instanceof Error ? error.message : 'The trip backup could not be imported.');
+    }
+  }
+
   function exportCalendar() {
     if (!trip.stops.some((item) => item.date)) {
       setExportMessage('Add dates to itinerary stops before exporting a calendar.');
@@ -211,7 +249,7 @@ function Plan() {
   }
 
   return <main className="page-container trip-workspace">
-    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><Link to="/trips" className="trip-back"><Users size={15}/> Shared trips</Link><button type="button" className="trip-back" onClick={exportCalendar}><CalendarDays size={15}/> Calendar</button><button type="button" className="trip-back" onClick={exportBackup}><Download size={15}/> Backup</button><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
+    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><Link to="/trips" className="trip-back"><Users size={15}/> Shared trips</Link><button type="button" className="trip-back" onClick={exportCalendar}><CalendarDays size={15}/> Calendar</button><button type="button" className="trip-back" onClick={exportBackup}><Download size={15}/> Backup</button><label className="trip-back" style={{ cursor: 'pointer' }}><Upload size={15}/> Restore<input type="file" accept="application/json,.json" hidden onChange={(event) => { void importBackup(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }}/></label><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
     {exportMessage && <p className="trip-storage-note" role="status">{exportMessage}</p>}
     <section className="trip-cover">
       <div className="trip-cover-image" role="img" aria-label="Travel landscape" style={{ backgroundImage: `linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url("${travelImage('amalfi')}")` }}/>
