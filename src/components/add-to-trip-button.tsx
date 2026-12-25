@@ -56,7 +56,7 @@ export function AddToTripButton({ item }: { item: { id: string; name: string; ci
     const category = item.kind === 'stay' ? 'Hotel' : item.kind === 'restaurant' ? 'Restaurant' : item.kind === 'transport' ? 'Transport' : 'Activity';
     const location = [item.address, item.city, item.country].filter(Boolean).join(', ');
     const { error } = await supabase.from('trip_items').insert({
-      trip_id: trip.id, created_by: user.id, title: item.name, kind: item.kind || category.toLowerCase(),
+      trip_id: trip.id, created_by: user.id, title: item.name, kind: 'stop',
       day: null, start_time: null, location, notes: [item.category, item.summary].filter(Boolean).join(' · '),
       position: count ?? 0,
     });
