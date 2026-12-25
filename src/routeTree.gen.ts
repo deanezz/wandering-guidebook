@@ -21,6 +21,7 @@ import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as HiddenGemsRouteImport } from './routes/hidden-gems'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NightlifeRouteImport } from './routes/nightlife'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as RestaurantsRouteImport } from './routes/restaurants'
 import { Route as StaysRouteImport } from './routes/stays'
@@ -28,6 +29,7 @@ import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
 import { Route as TransportRouteImport } from './routes/transport'
 import { Route as TravelRouteImport } from './routes/travel'
+import { Route as TripsRouteImport } from './routes/trips'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedPicksRouteImport } from './routes/_authenticated/picks'
@@ -38,6 +40,7 @@ import { Route as DestinationsCountryRouteImport } from './routes/destinations_.
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as AuthenticatedCheckoutCompleteRouteImport } from './routes/_authenticated/checkout_.complete'
 import { Route as DestinationsCountryDestinationRouteImport } from './routes/destinations_.$country_.$destination'
+import { Route as PlaceKindIdRouteImport } from './routes/place.$kind.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -99,6 +102,11 @@ const NightlifeRoute = NightlifeRouteImport.update({
   path: '/nightlife',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanRoute = PlanRouteImport.update({
   id: '/plan',
   path: '/plan',
@@ -132,6 +140,11 @@ const TransportRoute = TransportRouteImport.update({
 const TravelRoute = TravelRouteImport.update({
   id: '/travel',
   path: '/travel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsRoute = TripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -186,6 +199,11 @@ const DestinationsCountryDestinationRoute =
     path: '/destinations/$country/$destination',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PlaceKindIdRoute = PlaceKindIdRouteImport.update({
+  id: '/place/$kind/$id',
+  path: '/place/$kind/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -205,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
@@ -212,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
+  '/trips': typeof TripsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
@@ -222,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/journal/$slug': typeof JournalSlugRoute
   '/checkout/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
+  '/place/$kind/$id': typeof PlaceKindIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -236,6 +257,7 @@ export interface FileRoutesByTo {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
@@ -243,6 +265,7 @@ export interface FileRoutesByTo {
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
+  '/trips': typeof TripsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/picks': typeof AuthenticatedPicksRoute
@@ -253,6 +276,7 @@ export interface FileRoutesByTo {
   '/journal/$slug': typeof JournalSlugRoute
   '/checkout/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations/$country/$destination': typeof DestinationsCountryDestinationRoute
+  '/place/$kind/$id': typeof PlaceKindIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -269,6 +293,7 @@ export interface FileRoutesById {
   '/hidden-gems': typeof HiddenGemsRoute
   '/membership': typeof MembershipRoute
   '/nightlife': typeof NightlifeRoute
+  '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
@@ -276,6 +301,7 @@ export interface FileRoutesById {
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
+  '/trips': typeof TripsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/picks': typeof AuthenticatedPicksRoute
@@ -286,6 +312,7 @@ export interface FileRoutesById {
   '/journal/$slug': typeof JournalSlugRoute
   '/_authenticated/checkout_/complete': typeof AuthenticatedCheckoutCompleteRoute
   '/destinations_/$country_/$destination': typeof DestinationsCountryDestinationRoute
+  '/place/$kind/$id': typeof PlaceKindIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -302,6 +329,7 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/notifications'
     | '/plan'
     | '/restaurants'
     | '/stays'
@@ -309,6 +337,7 @@ export interface FileRouteTypes {
     | '/tourist-traps'
     | '/transport'
     | '/travel'
+    | '/trips'
     | '/account'
     | '/checkout'
     | '/picks'
@@ -319,6 +348,7 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/checkout/complete'
     | '/destinations/$country/$destination'
+    | '/place/$kind/$id'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -333,6 +363,7 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/notifications'
     | '/plan'
     | '/restaurants'
     | '/stays'
@@ -340,6 +371,7 @@ export interface FileRouteTypes {
     | '/tourist-traps'
     | '/transport'
     | '/travel'
+    | '/trips'
     | '/account'
     | '/checkout'
     | '/picks'
@@ -350,6 +382,7 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/checkout/complete'
     | '/destinations/$country/$destination'
+    | '/place/$kind/$id'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
@@ -365,6 +398,7 @@ export interface FileRouteTypes {
     | '/hidden-gems'
     | '/membership'
     | '/nightlife'
+    | '/notifications'
     | '/plan'
     | '/restaurants'
     | '/stays'
@@ -372,6 +406,7 @@ export interface FileRouteTypes {
     | '/tourist-traps'
     | '/transport'
     | '/travel'
+    | '/trips'
     | '/_authenticated/account'
     | '/_authenticated/checkout'
     | '/_authenticated/picks'
@@ -382,6 +417,7 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/_authenticated/checkout_/complete'
     | '/destinations_/$country_/$destination'
+    | '/place/$kind/$id'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -398,6 +434,7 @@ export interface RootRouteChildren {
   HiddenGemsRoute: typeof HiddenGemsRoute
   MembershipRoute: typeof MembershipRoute
   NightlifeRoute: typeof NightlifeRoute
+  NotificationsRoute: typeof NotificationsRoute
   PlanRoute: typeof PlanRoute
   RestaurantsRoute: typeof RestaurantsRoute
   StaysRoute: typeof StaysRoute
@@ -405,9 +442,11 @@ export interface RootRouteChildren {
   TouristTrapsRoute: typeof TouristTrapsRoute
   TransportRoute: typeof TransportRoute
   TravelRoute: typeof TravelRoute
+  TripsRoute: typeof TripsRoute
   DestinationsCountryRoute: typeof DestinationsCountryRoute
   JournalSlugRoute: typeof JournalSlugRoute
   DestinationsCountryDestinationRoute: typeof DestinationsCountryDestinationRoute
+  PlaceKindIdRoute: typeof PlaceKindIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -497,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NightlifeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plan': {
       id: '/plan'
       path: '/plan'
@@ -544,6 +590,13 @@ declare module '@tanstack/react-router' {
       path: '/travel'
       fullPath: '/travel'
       preLoaderRoute: typeof TravelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips': {
+      id: '/trips'
+      path: '/trips'
+      fullPath: '/trips'
+      preLoaderRoute: typeof TripsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -616,6 +669,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DestinationsCountryDestinationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/place/$kind/$id': {
+      id: '/place/$kind/$id'
+      path: '/place/$kind/$id'
+      fullPath: '/place/$kind/$id'
+      preLoaderRoute: typeof PlaceKindIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -662,6 +722,7 @@ const rootRouteChildren: RootRouteChildren = {
   HiddenGemsRoute: HiddenGemsRoute,
   MembershipRoute: MembershipRoute,
   NightlifeRoute: NightlifeRoute,
+  NotificationsRoute: NotificationsRoute,
   PlanRoute: PlanRoute,
   RestaurantsRoute: RestaurantsRoute,
   StaysRoute: StaysRoute,
@@ -669,9 +730,11 @@ const rootRouteChildren: RootRouteChildren = {
   TouristTrapsRoute: TouristTrapsRoute,
   TransportRoute: TransportRoute,
   TravelRoute: TravelRoute,
+  TripsRoute: TripsRoute,
   DestinationsCountryRoute: DestinationsCountryRoute,
   JournalSlugRoute: JournalSlugRoute,
   DestinationsCountryDestinationRoute: DestinationsCountryDestinationRoute,
+  PlaceKindIdRoute: PlaceKindIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
