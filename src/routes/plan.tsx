@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, Download, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Wallet, Users, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
 import { travelImage } from '@/lib/travel-images';
 import './trip-workspace.css';
@@ -21,6 +21,48 @@ const TYPES = ['Activity', 'Restaurant', 'Hotel', 'Flight', 'Transport', 'Other'
 const ICONS = { Activity: Ticket, Restaurant: Utensils, Hotel: BedDouble, Flight: Plane, Transport: Bus, Other: MapPin } as const;
 const fmt = (date: string) => date ? new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Unscheduled';
 
+function downloadText(filename: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+function escapeIcs(value: string) {
+  return value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+}
+
+function calendarDate(date: string, time?: string) {
+  return time ? date.replace(/-/g, '') + 'T' + time.replace(':', '') + '00' : date.replace(/-/g, '');
+}
+
+function createTripCalendar(trip: Draft) {
+  const durationMinutes: Record<string, number> = { '30 minutes': 30, '1 hour': 60, '2 hours': 120, 'Half day': 240, 'Full day': 480, Overnight: 720 };
+  const events = trip.stops.filter((stop) => stop.date).map((stop) => {
+    const lines = ['BEGIN:VEVENT', 'UID:' + escapeIcs(stop.id) + '@elsewhere', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), 'SUMMARY:' + escapeIcs(stop.title)];
+    if (stop.time) {
+      const startAt = new Date(stop.date + 'T' + stop.time + ':00');
+      const endAt = new Date(startAt.getTime() + (durationMinutes[stop.duration] ?? 60) * 60000);
+      const endDate = endAt.getFullYear().toString().padStart(4, '0') + '-' + String(endAt.getMonth() + 1).padStart(2, '0') + '-' + String(endAt.getDate()).padStart(2, '0');
+      const endTime = String(endAt.getHours()).padStart(2, '0') + ':' + String(endAt.getMinutes()).padStart(2, '0');
+      lines.push('DTSTART:' + calendarDate(stop.date, stop.time), 'DTEND:' + calendarDate(endDate, endTime));
+    } else {
+      const next = new Date(stop.date + 'T12:00:00');
+      next.setDate(next.getDate() + 1);
+      const endDate = next.getFullYear().toString().padStart(4, '0') + String(next.getMonth() + 1).padStart(2, '0') + String(next.getDate()).padStart(2, '0');
+      lines.push('DTSTART;VALUE=DATE:' + calendarDate(stop.date), 'DTEND;VALUE=DATE:' + endDate);
+    }
+    if (stop.location) lines.push('LOCATION:' + escapeIcs(stop.location));
+    const description = [stop.category, stop.duration, stop.notes].filter(Boolean).join(' · ');
+    if (description) lines.push('DESCRIPTION:' + escapeIcs(description));
+    lines.push('END:VEVENT');
+    return lines.join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Elsewhere//Trip Planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + escapeIcs(trip.name || trip.destination || 'Elsewhere trip'), ...events, 'END:VCALENDAR'].join('\r\n');
+}
+
 function Plan() {
   const [trip, setTrip] = useState<Draft>(EMPTY);
   const [ready, setReady] = useState(false);
@@ -32,6 +74,7 @@ function Plan() {
   const [booking, setBooking] = useState({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
   const [taskText, setTaskText] = useState('');
   const [saved, setSaved] = useState(false);
+  const [exportMessage, setExportMessage] = useState('');
   const [draggedStop, setDraggedStop] = useState<string | null>(null);
 
   useEffect(() => {
@@ -150,8 +193,26 @@ function Plan() {
   }
   const updateTask = (id: string) => setTrip((t) => ({ ...t, tasks: t.tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task) }));
 
+  function exportBackup() {
+    const payload = { format: 'elsewhere-trip-backup', version: 1, exportedAt: new Date().toISOString(), trip };
+    const filename = (trip.name || trip.destination || 'elsewhere-trip').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'elsewhere-trip';
+    downloadText(filename + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    setExportMessage('Trip backup downloaded. Keep it somewhere safe.');
+  }
+
+  function exportCalendar() {
+    if (!trip.stops.some((item) => item.date)) {
+      setExportMessage('Add dates to itinerary stops before exporting a calendar.');
+      return;
+    }
+    const filename = (trip.name || trip.destination || 'elsewhere-trip').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'elsewhere-trip';
+    downloadText(filename + '.ics', createTripCalendar(trip), 'text/calendar;charset=utf-8');
+    setExportMessage('Calendar file downloaded. Import it into your calendar app.');
+  }
+
   return <main className="page-container trip-workspace">
-    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><Link to="/trips" className="trip-back"><Users size={15}/> Shared trips</Link><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
+    <div className="trip-back-row"><Link to="/" className="trip-back"><ArrowLeft size={15}/> Back to Elsewhere</Link><Link to="/trips" className="trip-back"><Users size={15}/> Shared trips</Link><button type="button" className="trip-back" onClick={exportCalendar}><CalendarDays size={15}/> Calendar</button><button type="button" className="trip-back" onClick={exportBackup}><Download size={15}/> Backup</button><span className="trip-save-state"><span className={saved ? 'trip-save-dot' : 'trip-save-dot pending'}/>{saved ? 'Saved on this device' : 'Saving…'}</span></div>
+    {exportMessage && <p className="trip-storage-note" role="status">{exportMessage}</p>}
     <section className="trip-cover">
       <div className="trip-cover-image" role="img" aria-label="Travel landscape" style={{ backgroundImage: `linear-gradient(120deg,rgba(19,35,33,.28),rgba(19,35,33,.1)),url("${travelImage('amalfi')}")` }}/>
       <div className="trip-cover-shade"/>
