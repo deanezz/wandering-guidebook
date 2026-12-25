@@ -20,6 +20,7 @@ const KEY = 'elsewhere-trip-draft-v2';
 const TYPES = ['Activity', 'Restaurant', 'Hotel', 'Flight', 'Transport', 'Other'];
 const ICONS = { Activity: Ticket, Restaurant: Utensils, Hotel: BedDouble, Flight: Plane, Transport: Bus, Other: MapPin } as const;
 const fmt = (date: string) => date ? new Date(date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Unscheduled';
+const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 function downloadText(filename: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -144,7 +145,7 @@ function Plan() {
     if (trip.start && trip.end) {
       const cursor = new Date(trip.start + 'T12:00:00');
       const last = new Date(trip.end + 'T12:00:00');
-      for (let guard = 0; cursor <= last && guard < 45; guard++, cursor.setDate(cursor.getDate() + 1)) all.push(cursor.toISOString().slice(0, 10));
+      for (let guard = 0; cursor <= last && guard < 45; guard++, cursor.setDate(cursor.getDate() + 1)) all.push(localDateKey(cursor));
     }
     return [...new Set(all)].sort();
   }, [trip.start, trip.end, trip.stops]);
