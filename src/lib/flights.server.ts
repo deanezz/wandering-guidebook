@@ -119,6 +119,7 @@ export async function searchFlights(input: FlightSearch): Promise<{ sources: Fli
     failed: false,
     readAt: new Date().toISOString(),
     bagsFiltered: false,
+    environment: token.startsWith('duffel_test_') ? 'test' : 'live',
   };
   return { sources: [source], estimates: null };
 }

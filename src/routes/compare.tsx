@@ -86,11 +86,12 @@ function Finder() {
 function SourceCard({ source, stays }: { source: PriceSource; stays: boolean }) {
   return <section className="compare-source" aria-label={`Prices on ${source.site}`}>
     <div className="compare-source-head"><h2>{source.site}</h2>{source.link && <a className="text-link" href={source.link} target="_blank" rel="noopener noreferrer">Open site <ArrowUpRight size={14}/></a>}</div>
-    {source.failed ? <p>{source.id === 'duffel-stays' ? 'Live hotel search is unavailable. Check that Duffel Stays access is enabled for your API token, then try again.' : 'Prices on this site could not be read just now. Open the site to see them.'}</p>
+    {source.status === 'not_configured' ? <p>This supplier is not connected yet. No live supplier results are available from it.</p>
+      : source.failed ? <p>{source.id === 'duffel-stays' ? 'Supplier hotel search is unavailable right now. Try again later or open another seller.' : 'Prices on this site could not be read just now. Open the seller to check directly.'}</p>
       : source.offers.length === 0 ? <p>No prices were found on this site for your search.</p>
-      : stays && <p>{source.exactDates ? 'Lowest prices found for your dates.' : 'Lowest prices listed for this place — not checked for your dates.'}</p>}
+      : <p>{source.priceBasis === 'supplier_quote' ? 'Supplier quote returned for your search. Recheck price and availability before booking.' : source.priceBasis === 'from_price' ? 'Advertised from-price only; confirm the selected date and final price with the seller.' : 'Observed listing prices from this page, not verified inventory or a guaranteed offer.'} {source.readAt ? `Checked ${new Date(source.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : ''}</p>}
     {source.offers.length > 0 && <ul className="compare-offers">{source.offers.map((offer, index) => <li key={`${offer.name}-${index}`}>
-      {offer.url ? <a href={offer.url} target="_blank" rel="noopener noreferrer"><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span></a> : <div><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<span className="offer-note">Live total</span></span></div>}
+      {offer.url ? <a href={offer.url} target="_blank" rel="noopener noreferrer"><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<ArrowUpRight size={15}/></span></a> : <div><span className="offer-name">{offer.name}{offer.note && <span className="offer-note">{offer.note}</span>}</span><span className="offer-price">{formatPrice(offer)}<span className="offer-note">Supplier quote · recheck before booking</span></span></div>}
     </li>)}</ul>}
   </section>;
 }

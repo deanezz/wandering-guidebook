@@ -45,7 +45,7 @@ export function staySearchLinks(input: StaySearch) {
 }
 
 export type PriceOffer = { name: string; price: number; currency: string; note: string; url: string };
-export type PriceSource = { id: string; site: string; link: string; exactDates: boolean; offers: PriceOffer[]; failed: boolean };
+export type PriceSource = { id: string; site: string; link: string; exactDates: boolean; offers: PriceOffer[]; failed: boolean; readAt?: string; priceBasis?: 'observed_listing' | 'supplier_quote' | 'from_price'; status?: 'available' | 'unavailable' | 'not_configured' };
 export const MAX_OFFERS = 6;
 
 const hostOf = (url: string) => { try { const u = new URL(url); return u.protocol === 'https:' || u.protocol === 'http:' ? u.hostname.replace(/^www\./, '') : ''; } catch { return ''; } };

@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
 import { AIRPORTS, airportLabel, resolveAirport } from '@/lib/airports';
-import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
+import { BAG_CHOICES, flightDatesProblem, flightSearchSchema, isFlightOfferExpired, stopsLabel, type FlightOffer, type FlightSearch, type FlightSource } from '@/lib/flights';
 import { findFlights } from '@/lib/flights.functions';
 import { formatPrice } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
@@ -173,13 +173,16 @@ function Results({ trip }: { trip: FlightSearch }) {
 
 function LiveSource({ source, trip }: { source: FlightSource; trip: FlightSearch }) {
   const time = new Date(source.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return <section className="flight-source" aria-label={`Live prices on ${source.site}`}>
+  const currentOffers = source.offers.filter((offer) => !isFlightOfferExpired(offer));
+  const expiredCount = source.offers.length - currentOffers.length;
+  return <section className="flight-source" aria-label={`Flight offers from ${source.site}`}>
     <div className="compare-source-head"><h3>{source.site}</h3></div>
-    {source.failed ? <p>Duffel could not return offers just now. Please try again.</p>
-      : source.offers.length === 0 ? <p>Duffel returned no offers for this trip. Try different dates or airports.</p>
+    {source.failed ? <p>Flight offers could not be retrieved just now. Please try again.</p>
+      : currentOffers.length === 0 ? <p>{expiredCount ? 'The returned offers have expired. Search again for current prices.' : 'No offers were returned for this trip. Try different dates or airports.'}</p>
       : <>
-        <p><span className="tag vivid">Live search result</span> Retrieved from {source.site} at {time}.{trip.bags !== 'none' && (source.bagsFiltered ? ` Only fares that include your ${trip.bags} bag.` : ` These fares may not include your ${trip.bags} bag — check on the site.`)}</p>
-        <ul className="compare-offers">{source.offers.map((offer, index) => <li key={offer.id ?? index}><FlightRow offer={offer}/></li>)}</ul>
+        <p><span className="tag vivid">{source.environment === 'test' ? 'Sandbox test data' : 'Live supplier response'}</span> Retrieved from {source.site} at {time} UTC. Prices and availability can change and are not reserved. {trip.bags !== 'none' && (source.bagsFiltered ? `Only fares that include your ${trip.bags} bag.` : `These fares may not include your ${trip.bags} bag — check the allowance before booking.`)}</p>
+        {expiredCount > 0 && <p className="compare-note">{expiredCount} expired offer{expiredCount === 1 ? '' : 's'} hidden.</p>}
+        <ul className="compare-offers">{currentOffers.map((offer, index) => <li key={offer.id ?? index}><FlightRow offer={offer}/></li>)}</ul>
       </>}
   </section>;
 }

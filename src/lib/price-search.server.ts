@@ -34,9 +34,9 @@ async function findPages(query: string, limit: number): Promise<{ url: string }[
   return (result.data?.web ?? []).flatMap((r) => (typeof r.url === 'string' ? [{ url: r.url }] : []));
 }
 
-async function source(base: Omit<PriceSource, 'offers' | 'failed'>, load: () => Promise<PriceSource['offers']>): Promise<PriceSource> {
-  try { return { ...base, offers: await load(), failed: false }; }
-  catch (error) { console.error(`Price lookup failed for ${base.site}`, error); return { ...base, offers: [], failed: true }; }
+async function source(base: Omit<PriceSource, 'offers' | 'failed' | 'readAt' | 'priceBasis' | 'status'>, load: () => Promise<PriceSource['offers']>): Promise<PriceSource> {
+  try { return { ...base, offers: await load(), failed: false, readAt: new Date().toISOString(), priceBasis: 'observed_listing', status: 'available' }; }
+  catch (error) { console.error(`Price lookup failed for ${base.site}`, error); return { ...base, offers: [], failed: true, readAt: new Date().toISOString(), priceBasis: 'observed_listing', status: 'unavailable' }; }
 }
 
 const stayPrompt = 'List up to 8 places to stay shown in the search results on this page. For each: its name, the price shown as a number, the currency as a 3-letter code, priceNote copying the words next to the price that say what it covers (for example "3 nights, 2 adults" or "per night"), and the link to that listing. Leave out anything without a visible price. Do not invent prices.';
@@ -98,7 +98,7 @@ async function geocodeStayPlace(place: string): Promise<{ latitude: number; long
 async function searchDuffelStays(input: StaySearch): Promise<PriceSource> {
   const base = { id: 'duffel-stays', site: 'Duffel Stays', link: '', exactDates: true };
   const token = process.env['DUFFEL_ACCESS_TOKEN'];
-  if (!token) return { ...base, offers: [], failed: true };
+  if (!token) return { ...base, offers: [], failed: true, status: 'not_configured' as const, readAt: new Date().toISOString(), priceBasis: 'supplier_quote' as const };
   try {
     const location = await geocodeStayPlace(input.place);
     const response = await fetch('https://api.duffel.com/stays/search', {
@@ -145,10 +145,10 @@ async function searchDuffelStays(input: StaySearch): Promise<PriceSource> {
         url: '',
       }];
     }).sort((a, b) => a.price - b.price).slice(0, 20);
-    return { ...base, offers, failed: false };
+    return { ...base, offers, failed: false, status: 'available', readAt: new Date().toISOString(), priceBasis: 'supplier_quote' };
   } catch (error) {
     console.error('Duffel Stays lookup failed', error);
-    return { ...base, offers: [], failed: true };
+    return { ...base, offers: [], failed: true, status: 'unavailable', readAt: new Date().toISOString(), priceBasis: 'supplier_quote' };
   }
 }
 

@@ -93,7 +93,14 @@ export function cheaperWays(input: FlightSearch): CheaperWay[] {
 
 export type FlightOffer = { id?: string; airline: string; price: number; currency: string; note: string; outbound: string; inbound: string; duration: string; stops: number | null; stopover: string; baggage: string; expiresAt?: string };
 // One site's prices, read for the exact trip at readAt. bagsFiltered says whether the bag choice was applied to them.
-export type FlightSource = { id: string; site: string; link: string; offers: FlightOffer[]; failed: boolean; readAt: string; bagsFiltered: boolean };
+export type FlightSource = { id: string; site: string; link: string; offers: FlightOffer[]; failed: boolean; readAt: string; bagsFiltered: boolean; environment?: 'live' | 'test' };
+
+// An offer with an invalid expiry cannot safely be treated as current.
+export function isFlightOfferExpired(offer: Pick<FlightOffer, 'expiresAt'>, now = Date.now()): boolean {
+  if (!offer.expiresAt) return false;
+  const expiry = Date.parse(offer.expiresAt);
+  return !Number.isFinite(expiry) || expiry <= now;
+}
 export type DayEstimate = { date: string; price: number; url: string };
 export type FlightEstimates = { site: string; link: string; month: string; currency: string; days: DayEstimate[]; failed: boolean };
 
