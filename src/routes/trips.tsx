@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowLeft, Copy, Link2, MapPin, Plus, RefreshCw, Shield, Users, X } from 'lucide-react';
+import { ArrowLeft, Copy, Link2, LogOut, MapPin, Plus, RefreshCw, Shield, Trash2, Users, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { pageMeta } from '@/lib/page-meta';
@@ -11,6 +11,16 @@ type Trip = { id: string; name: string; destination: string; start_date: string 
 type TripItem = { id: string; trip_id: string; kind: string; title: string; day: string | null; start_time: string | null; location: string; notes: string; done: boolean; position: number; version: number };
 type Member = { trip_id: string; user_id: string; role: string; display_name: string };
 type Role = 'editor' | 'viewer';
+const PENDING_INVITE = 'pending-trip-invite';
+const INVITE_SHAPE = /^[A-Za-z0-9_-]{16,200}$/;
+// Turns a database message into something a traveller can act on; raw details never reach the page.
+function friendly(message: string, fallback: string): string {
+  if (message.includes('TRIP_CONFLICT')) return 'Someone else changed this at the same time. The latest version is now shown — please make your change again.';
+  if (message.includes('INVITE_INVALID')) return 'This invitation is invalid, expired or has already been used.';
+  if (/row-level security|permission denied/i.test(message)) return 'You do not have permission to do that on this trip.';
+  if (/fetch|network/i.test(message)) return 'The connection dropped. Check your internet and try again.';
+  return fallback;
+}
 
 export const Route = createFileRoute('/trips')({
   validateSearch: (search): { invite?: string } => typeof search['invite'] === 'string' ? { invite: search['invite'] } : {},
@@ -21,6 +31,9 @@ export const Route = createFileRoute('/trips')({
 function CollaborativeTrips() {
   const { user, ready: authReady } = useSession();
   const { invite } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [syncKey, setSyncKey] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [items, setItems] = useState<TripItem[]>([]);
@@ -43,7 +56,7 @@ function CollaborativeTrips() {
     if (!user) { setTrips([]); setSelectedId(''); setLoading(false); return; }
     setLoading(true); setError('');
     const { data, error: queryError } = await supabase.from('trips').select('*').order('updated_at', { ascending: false });
-    if (queryError) setError(queryError.message);
+    if (queryError) setError(friendly(queryError.message, 'Your shared trips could not be loaded. Please try again.'));
     else {
       const rows = (data ?? []) as Trip[];
       setTrips(rows);
@@ -57,41 +70,51 @@ function CollaborativeTrips() {
       supabase.from('trip_items').select('*').eq('trip_id', tripId).order('position', { ascending: true }),
       supabase.from('trip_members').select('*').eq('trip_id', tripId).order('joined_at', { ascending: true }),
     ]);
-    if (itemsResult.error) setError(itemsResult.error.message); else setItems((itemsResult.data ?? []) as TripItem[]);
-    if (membersResult.error) setError(membersResult.error.message); else setMembers((membersResult.data ?? []) as Member[]);
+    if (itemsResult.error) setError(friendly(itemsResult.error.message, 'The itinerary could not be loaded. Please try again.')); else setItems((itemsResult.data ?? []) as TripItem[]);
+    if (membersResult.error) setError(friendly(membersResult.error.message, 'The travellers could not be loaded. Please try again.')); else setMembers((membersResult.data ?? []) as Member[]);
   }, []);
 
   useEffect(() => { if (authReady) void loadTrips(false); }, [authReady, loadTrips]);
   useEffect(() => { if (selected?.id) void loadTripDetails(selected.id); else { setItems([]); setMembers([]); } }, [selected?.id, loadTripDetails]);
 
+  // Live updates: the database rings a private per-trip topic that only trip members may join;
+  // the ring carries no data, so each ring simply reloads what this person is allowed to read.
   useEffect(() => {
-    if (!selected?.id) return;
+    if (!selected?.id || !user) return;
     const tripId = selected.id;
-    const channel = supabase.channel('shared-trip-' + tripId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trips', filter: 'id=eq.' + tripId }, () => { void loadTrips(); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_items', filter: 'trip_id=eq.' + tripId }, () => { void loadTripDetails(tripId); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter: 'trip_id=eq.' + tripId }, () => { void loadTripDetails(tripId); })
-      .subscribe();
-    return () => { void supabase.removeChannel(channel); };
-  }, [selected?.id, loadTrips, loadTripDetails]);
+    let joined = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const reload = () => {
+      if (timer) return;
+      timer = setTimeout(() => { timer = null; void loadTrips(); void loadTripDetails(tripId); setSyncKey((value) => value + 1); }, 250);
+    };
+    const channel = supabase.channel('trip:' + tripId, { config: { private: true } })
+      .on('broadcast', { event: 'changed' }, reload)
+      .subscribe((status) => { if (status !== 'SUBSCRIBED') return; if (joined) reload(); joined = true; });
+    return () => { if (timer) clearTimeout(timer); void supabase.removeChannel(channel); };
+  }, [selected?.id, user, loadTrips, loadTripDetails]);
 
+  // An invitation opened while signed out is kept for this tab until the person has signed in.
   useEffect(() => {
-    if (!authReady || !user || !invite) return;
-    let active = true;
+    if (!authReady || !user) return;
+    let stored = '';
+    try { stored = sessionStorage.getItem(PENDING_INVITE) ?? ''; } catch { /* storage unavailable */ }
+    const token = invite ?? stored;
+    if (!token) return;
+    try { sessionStorage.removeItem(PENDING_INVITE); } catch { /* storage unavailable */ }
+    if (!INVITE_SHAPE.test(token)) { setError(friendly('INVITE_INVALID', '')); void navigate({ to: '.', search: {}, replace: true }); return; }
     setWorking(true); setError('');
-    supabase.rpc('accept_trip_invite', { _token: invite }).then(async ({ data, error: acceptError }) => {
-      if (!active) return;
-      if (acceptError) setError(acceptError.message.includes('INVITE_INVALID') ? 'This invitation is invalid, expired or has already been used.' : acceptError.message);
+    void supabase.rpc('accept_trip_invite', { _token: token }).then(async ({ data, error: acceptError }) => {
+      if (acceptError) setError(friendly(acceptError.message, 'This invitation could not be accepted. Please try again.'));
       else {
         setNotice('You joined the shared trip.');
-        window.history.replaceState({}, '', window.location.pathname);
         await loadTrips(false);
         if (typeof data === 'string') setSelectedId(data);
       }
       setWorking(false);
+      void navigate({ to: '.', search: {}, replace: true });
     });
-    return () => { active = false; };
-  }, [authReady, user, invite, loadTrips]);
+  }, [authReady, user, invite, loadTrips, navigate]);
 
   async function createTrip(event: FormEvent) {
     event.preventDefault();
@@ -101,7 +124,7 @@ function CollaborativeTrips() {
       owner_id: user.id, name: newTrip.name.trim(), destination: newTrip.destination.trim(),
       start_date: newTrip.start_date || null, end_date: newTrip.end_date || null,
     }).select('*').single();
-    if (insertError) setError(insertError.message);
+    if (insertError) setError(friendly(insertError.message, 'Your trip could not be created. Please try again.'));
     else {
       setNewTrip({ name: '', destination: '', start_date: '', end_date: '' });
       await loadTrips(false);
@@ -114,9 +137,11 @@ function CollaborativeTrips() {
   async function saveTripField(field: 'name' | 'destination' | 'notes' | 'start_date' | 'end_date', value: string) {
     if (!selected || !canEdit) return;
     const patch = field === 'name' ? { name: value } : field === 'destination' ? { destination: value } : field === 'notes' ? { notes: value } : field === 'start_date' ? { start_date: value || null } : { end_date: value || null };
-    const { error: updateError } = await supabase.from('trips').update(patch).eq('id', selected.id).eq('version', selected.version);
-    if (updateError) setError(updateError.message);
-    else await loadTrips();
+    setError('');
+    const { data, error: updateError } = await supabase.from('trips').update(patch).eq('id', selected.id).eq('version', selected.version).select('id');
+    if (updateError) setError(friendly(updateError.message, 'Your change could not be saved. Please try again.'));
+    else if (!data?.length) setError(friendly('TRIP_CONFLICT', ''));
+    await loadTrips();
   }
 
   async function addItem(event: FormEvent) {
@@ -128,28 +153,57 @@ function CollaborativeTrips() {
       day: itemDraft.day || null, start_time: itemDraft.start_time || null, location: itemDraft.location.trim(),
       notes: itemDraft.notes.trim(), position: items.length,
     });
-    if (insertError) setError(insertError.message);
+    if (insertError) setError(friendly(insertError.message, 'That could not be added to the itinerary. Please try again.'));
     else { setItemDraft({ title: '', day: '', start_time: '', location: '', notes: '', kind: 'stop' }); setNotice('Itinerary updated for everyone.'); await loadTripDetails(selected.id); }
     setWorking(false);
   }
 
   async function toggleItem(item: TripItem) {
     if (!canEdit) return;
-    const { error: updateError } = await supabase.from('trip_items').update({ done: !item.done }).eq('id', item.id).eq('version', item.version);
-    if (updateError) setError(updateError.message); else if (selected) await loadTripDetails(selected.id);
+    setError('');
+    const { data, error: updateError } = await supabase.from('trip_items').update({ done: !item.done }).eq('id', item.id).eq('version', item.version).select('id');
+    if (updateError) setError(friendly(updateError.message, 'Your change could not be saved. Please try again.'));
+    else if (!data?.length) setError(friendly('TRIP_CONFLICT', ''));
+    if (selected) await loadTripDetails(selected.id);
   }
 
   async function removeItem(item: TripItem) {
     if (!selected || !canEdit) return;
     const { error: deleteError } = await supabase.from('trip_items').delete().eq('id', item.id);
-    if (deleteError) setError(deleteError.message); else await loadTripDetails(selected.id);
+    if (deleteError) setError(friendly(deleteError.message, 'That could not be removed. Please try again.')); else await loadTripDetails(selected.id);
+  }
+
+  async function deleteTrip() {
+    if (!selected || !isOwner) return;
+    setWorking(true); setError('');
+    // Stored documents are removed first, so no private file is left behind without its trip.
+    const docs = await supabase.from('trip_documents').select('path').eq('trip_id', selected.id);
+    const paths = (docs.data ?? []).map((doc) => doc.path);
+    const cleared = docs.error ? docs.error : paths.length ? (await supabase.storage.from('trip-documents').remove(paths)).error : null;
+    if (cleared) { setError('The trip documents could not be removed, so the trip was not deleted. Please try again.'); setWorking(false); return; }
+    const { error: deleteError } = await supabase.from('trips').delete().eq('id', selected.id);
+    if (deleteError) setError(friendly(deleteError.message, 'This trip could not be deleted. Please try again.'));
+    else { setNotice('The shared trip was deleted for everyone.'); setInviteUrl(''); await loadTrips(false); }
+    setConfirmDelete(false); setWorking(false);
+  }
+
+  async function removeMember(member: Member) {
+    if (!selected || !user || member.role === 'owner') return;
+    const leaving = member.user_id === user.id;
+    if (!leaving && !isOwner) return;
+    setWorking(true); setError('');
+    const { error: deleteError } = await supabase.from('trip_members').delete().eq('trip_id', selected.id).eq('user_id', member.user_id);
+    if (deleteError) setError(friendly(deleteError.message, 'That could not be done. Please try again.'));
+    else if (leaving) { setNotice('You left the shared trip.'); await loadTrips(false); }
+    else { setNotice((member.display_name || 'Traveller') + ' was removed from the trip.'); await loadTripDetails(selected.id); }
+    setWorking(false);
   }
 
   async function makeInvite() {
     if (!selected || !isOwner) return;
     setWorking(true); setError('');
     const { data, error: inviteError } = await supabase.rpc('create_trip_invite', { _trip: selected.id, _role: inviteRole });
-    if (inviteError) setError(inviteError.message);
+    if (inviteError) setError(friendly(inviteError.message, inviteError.message.includes('INVITE_LIMIT') ? 'This trip already has the maximum number of open invitations.' : 'The invitation could not be created. Please try again.'));
     else if (typeof data === 'string') {
       const url = new URL(window.location.href); url.search = ''; url.searchParams.set('invite', data);
       setInviteUrl(url.toString()); setNotice('Invitation created. It expires in seven days and can be used once.');
@@ -166,7 +220,7 @@ function CollaborativeTrips() {
   const sortedItems = useMemo(() => [...items].sort((a, b) => (a.day ?? '').localeCompare(b.day ?? '') || (a.start_time ?? '').localeCompare(b.start_time ?? '') || a.position - b.position), [items]);
 
   if (!authReady) return <main className="page-container shared-trips"><p>Loading your account…</p></main>;
-  if (!user) return <main className="page-container shared-trips"><Link to="/" className="shared-back"><ArrowLeft size={16}/> Back to Elsewhere</Link><section className="shared-intro"><span className="eyebrow"><Users size={14}/> Travel together</span><h1>Trips are better shared.</h1><p>Sign in to create a shared itinerary, invite companions and plan together in real time.</p><Link to="/auth" search={{ next: 'account' }} className="shared-primary">Sign in to continue</Link></section></main>;
+  if (!user) return <main className="page-container shared-trips"><Link to="/" className="shared-back"><ArrowLeft size={16}/> Back to Elsewhere</Link><section className="shared-intro"><span className="eyebrow"><Users size={14}/> Travel together</span><h1>Trips are better shared.</h1><p>{invite ? 'You have been invited to a shared trip. Sign in to join it — your invitation is kept for you.' : 'Sign in to create a shared itinerary, invite companions and plan together in real time.'}</p><Link to="/auth" search={{ next: 'trips' }} className="shared-primary" onClick={() => { if (invite) { try { sessionStorage.setItem(PENDING_INVITE, invite); } catch { /* storage unavailable */ } } }}>Sign in to continue</Link></section></main>;
 
   return <main className="page-container shared-trips">
     <div className="shared-top"><Link to="/plan" className="shared-back"><ArrowLeft size={16}/> Personal trip planner</Link><button type="button" className="shared-secondary" onClick={() => void loadTrips()}><RefreshCw size={15}/> Refresh</button></div>
@@ -182,15 +236,16 @@ function CollaborativeTrips() {
       <section className="shared-detail-panel">
         {!selected ? <div className="shared-empty"><Users size={28}/><h2>Your next adventure starts here.</h2><p>Create a shared trip to start planning with friends or family.</p></div> : <>
           <div className="shared-trip-heading"><div><span className="eyebrow">COLLABORATIVE ITINERARY</span><h2>{selected.name}</h2><p><MapPin size={14}/>{selected.destination || 'Destination to be decided'}{selected.start_date ? ' · ' + selected.start_date : ''}{selected.end_date ? ' – ' + selected.end_date : ''}</p></div><span className="shared-role"><Shield size={13}/>{currentMember?.role ?? 'Member'}</span></div>
-          <div className="shared-edit-grid"><label>Trip name<input key={selected.id + selected.name} defaultValue={selected.name} maxLength={100} disabled={!canEdit} onBlur={(e) => { if (e.target.value.trim() && e.target.value !== selected.name) void saveTripField('name', e.target.value.trim()); }}/></label><label>Destination<input key={selected.id + selected.destination} defaultValue={selected.destination} maxLength={160} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== selected.destination) void saveTripField('destination', e.target.value); }}/></label></div>
+          <div className="shared-edit-grid"><label>Trip name<input key={selected.id + selected.name} defaultValue={selected.name} maxLength={100} disabled={!canEdit} onBlur={(e) => { if (e.target.value.trim() && e.target.value !== selected.name) void saveTripField('name', e.target.value.trim()); }}/></label><label>Destination<input key={selected.id + selected.destination} defaultValue={selected.destination} maxLength={160} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== selected.destination) void saveTripField('destination', e.target.value); }}/></label><label>From<input type="date" key={selected.id + 'from' + (selected.start_date ?? '')} defaultValue={selected.start_date ?? ''} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== (selected.start_date ?? '')) void saveTripField('start_date', e.target.value); }}/></label><label>To<input type="date" key={selected.id + 'to' + (selected.end_date ?? '')} defaultValue={selected.end_date ?? ''} min={selected.start_date ?? undefined} disabled={!canEdit} onBlur={(e) => { if (e.target.value !== (selected.end_date ?? '')) void saveTripField('end_date', e.target.value); }}/></label></div>
           <div className="shared-content-grid">
             <section className="shared-section"><div className="shared-section-heading"><div><span className="eyebrow">THE PLAN</span><h3>Shared itinerary</h3></div><span>{items.length} items</span></div>
               {canEdit && <form className="shared-item-form" onSubmit={addItem}><label>What are you planning?<input required maxLength={160} value={itemDraft.title} onChange={(e) => setItemDraft({ ...itemDraft, title: e.target.value })} placeholder="Visit the old town"/></label><div className="shared-date-fields"><label>Date<input type="date" value={itemDraft.day} onChange={(e) => setItemDraft({ ...itemDraft, day: e.target.value })}/></label><label>Time<input type="time" value={itemDraft.start_time} onChange={(e) => setItemDraft({ ...itemDraft, start_time: e.target.value })}/></label></div><label>Location<input maxLength={200} value={itemDraft.location} onChange={(e) => setItemDraft({ ...itemDraft, location: e.target.value })} placeholder="Address or place"/></label><label>Notes<textarea rows={2} maxLength={2000} value={itemDraft.notes} onChange={(e) => setItemDraft({ ...itemDraft, notes: e.target.value })} placeholder="Details for everyone"/></label><button className="shared-primary" disabled={working}><Plus size={15}/> Add to shared itinerary</button></form>}
               <div className="shared-items">{sortedItems.length ? sortedItems.map((item) => <article className="shared-item" key={item.id}><label className="shared-item-check"><input type="checkbox" checked={item.done} disabled={!canEdit} onChange={() => void toggleItem(item)}/><span/></label><div className={item.done ? 'is-done' : ''}><strong>{item.title}</strong><p>{[item.day, item.start_time, item.location].filter(Boolean).join(' · ') || 'Date and location to be decided'}</p>{item.notes && <small>{item.notes}</small>}</div>{canEdit && <button type="button" aria-label={'Remove ' + item.title} onClick={() => void removeItem(item)}><X size={16}/></button>}</article>) : <p className="shared-muted">Nothing planned yet. Add the first stop and it will appear for everyone.</p>}</div>
             </section>
-            <aside className="shared-section shared-members"><div className="shared-section-heading"><div><span className="eyebrow">YOUR CREW</span><h3>Travellers</h3></div><span>{members.length}/30</span></div>{members.map((member) => <div className="shared-member" key={member.user_id}><span className="shared-avatar">{(member.display_name || 'T').slice(0,1).toUpperCase()}</span><div><strong>{member.display_name || 'Traveller'}</strong><small>{member.role}</small></div></div>)}{isOwner && <div className="shared-invite-box"><h4><Link2 size={15}/> Invite someone</h4><label>Access level<select value={inviteRole} onChange={(e) => { setInviteRole(e.target.value as Role); setInviteUrl(''); }}><option value="editor">Can edit itinerary</option><option value="viewer">Can view only</option></select></label><button type="button" className="shared-secondary full" disabled={working} onClick={() => void makeInvite()}><Link2 size={15}/> Create invite link</button>{inviteUrl && <div className="shared-copy-row"><input readOnly value={inviteUrl}/><button type="button" onClick={() => void copyInvite()} aria-label="Copy invite link"><Copy size={16}/></button></div>}<small>Links expire after 7 days and can be used once. Only the trip owner can invite.</small></div>}</aside>
+            <aside className="shared-section shared-members"><div className="shared-section-heading"><div><span className="eyebrow">YOUR CREW</span><h3>Travellers</h3></div><span>{members.length}/30</span></div>{members.map((member) => <div className="shared-member" key={member.user_id}><span className="shared-avatar">{(member.display_name || 'T').slice(0,1).toUpperCase()}</span><div><strong>{member.display_name || 'Traveller'}</strong><small>{member.role}</small></div>{member.role !== 'owner' && isOwner && <button type="button" className="shared-member-remove" disabled={working} aria-label={'Remove ' + (member.display_name || 'traveller') + ' from this trip'} onClick={() => void removeMember(member)}><X size={15}/></button>}</div>)}{isOwner && <div className="shared-invite-box"><h4><Link2 size={15}/> Invite someone</h4><label>Access level<select value={inviteRole} onChange={(e) => { setInviteRole(e.target.value as Role); setInviteUrl(''); }}><option value="editor">Can edit itinerary</option><option value="viewer">Can view only</option></select></label><button type="button" className="shared-secondary full" disabled={working} onClick={() => void makeInvite()}><Link2 size={15}/> Create invite link</button>{inviteUrl && <div className="shared-copy-row"><input readOnly value={inviteUrl}/><button type="button" onClick={() => void copyInvite()} aria-label="Copy invite link"><Copy size={16}/></button></div>}<small>Links expire after 7 days and can be used once. Only the trip owner can invite.</small></div>}</aside>
           </div>
-          <SharedTripTools tripId={selected.id} userId={user.id} members={members} canEdit={canEdit} currency={selected.currency || 'EUR'} />
+          <SharedTripTools tripId={selected.id} userId={user.id} members={members} canEdit={canEdit} currency={selected.currency || 'EUR'} syncKey={syncKey} />
+          <div className="shared-danger">{isOwner ? (confirmDelete ? <><p role="alert">Delete “{selected.name}” for everyone? The itinerary, expenses, booking records and documents are removed and cannot be restored.</p><button type="button" className="shared-secondary" disabled={working} onClick={() => setConfirmDelete(false)}>Keep trip</button><button type="button" className="shared-danger-button" disabled={working} onClick={() => void deleteTrip()}><Trash2 size={15}/> Delete for everyone</button></> : <button type="button" className="shared-danger-button" onClick={() => setConfirmDelete(true)}><Trash2 size={15}/> Delete this trip</button>) : currentMember ? <button type="button" className="shared-danger-button" disabled={working} onClick={() => void removeMember(currentMember)}><LogOut size={15}/> Leave this trip</button> : null}</div>
         </>}
       </section>
     </div>

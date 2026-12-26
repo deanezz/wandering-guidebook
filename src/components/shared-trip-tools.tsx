@@ -7,14 +7,15 @@ type Person = { trip_id: string; user_id: string; role: string; display_name: st
 type Expense = { id: string; trip_id: string; description: string; amount_minor: number; paid_by: string; split_between: string[]; spent_on: string | null; version: number; created_at: string };
 type Booking = { id: string; trip_id: string; type: string; provider: string; reference: string; status: string; booking_date: string | null; link: string; notes: string; version: number };
 type DocumentRow = { id: string; trip_id: string; path: string; name: string; mime_type: string; size_bytes: number; uploaded_by: string; created_at: string };
-type Props = { tripId: string; userId: string; members: Person[]; canEdit: boolean; currency: string };
+type Props = { tripId: string; userId: string; members: Person[]; canEdit: boolean; currency: string; syncKey: number };
 
 const bookingTypes = ['Flight','Accommodation','Train','Ferry','Car rental','Activity','Restaurant','Transfer','Other'];
 const allowedMime = ['application/pdf','image/jpeg','image/png','image/webp'];
 const money = (minor: number, currency: string) => new Intl.NumberFormat(undefined,{style:'currency',currency}).format(minor / 100);
-const safeError = (message: string) => message.replace(/^.*\bERROR:\s*/i,'').slice(0,240);
+// Database details never reach the page; a traveller sees what happened and what to do next.
+const safeError = (message: string) => message.includes('TRIP_CONFLICT') ? 'Someone else changed this at the same time. The latest version is now shown — please try again.' : /row-level security|permission denied/i.test(message) ? 'You do not have permission to do that on this trip.' : /member/i.test(message) ? 'Everyone in an expense must be a traveller on this trip.' : 'That could not be saved. Please check your connection and try again.';
 
-export function SharedTripTools({ tripId, userId, members, canEdit, currency }: Props) {
+export function SharedTripTools({ tripId, userId, members, canEdit, currency, syncKey }: Props) {
   const [tab,setTab] = useState<'expenses'|'bookings'|'documents'>('expenses');
   const [expenses,setExpenses] = useState<Expense[]>([]);
   const [bookings,setBookings] = useState<Booking[]>([]);
@@ -31,10 +32,11 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
       supabase.from('trip_bookings').select('*').eq('trip_id',tripId).order('booking_date',{ascending:true}),
       supabase.from('trip_documents').select('*').eq('trip_id',tripId).order('created_at',{ascending:false}),
     ]);
-    if(e.error || b.error || d.error) setError(e.error?.message || b.error?.message || d.error?.message || 'Could not load shared trip details.');
+    if(e.error || b.error || d.error) setError('The expenses, bookings and documents could not be loaded. Please try again.');
     else {setExpenses((e.data??[]) as Expense[]);setBookings((b.data??[]) as Booking[]);setDocuments((d.data??[]) as DocumentRow[]);}
   }
-  useEffect(()=>{void refresh();const channel=supabase.channel('shared-trip-tools-'+tripId).on('postgres_changes',{event:'*',schema:'public',table:'trip_expenses',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).on('postgres_changes',{event:'*',schema:'public',table:'trip_bookings',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).on('postgres_changes',{event:'*',schema:'public',table:'trip_documents',filter:'trip_id=eq.'+tripId},()=>{void refresh();}).subscribe();return()=>{void supabase.removeChannel(channel);};},[tripId]);
+  // The trip page listens for live changes and bumps syncKey; this panel reloads whenever it does.
+  useEffect(()=>{void refresh();},[tripId,syncKey]);
   useEffect(()=>{setExpenseDraft(v=>({...v,paid_by:userId,split_between:members.map(m=>m.user_id)}));},[userId,members.length]);
 
   const totals = useMemo(()=>{
@@ -61,7 +63,7 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
     if(e)setError(safeError(e.message));else{setExpenseDraft(v=>({...v,description:'',amount:'',spent_on:''}));setNotice('Expense shared with the group.');await refresh();}
     setBusy(false);
   }
-  async function removeExpense(item:Expense){const {error:e}=await supabase.from('trip_expenses').delete().eq('id',item.id);if(e)setError(e.message);else await refresh();}
+  async function removeExpense(item:Expense){const {error:e}=await supabase.from('trip_expenses').delete().eq('id',item.id);if(e)setError(safeError(e.message));else await refresh();}
   async function addBooking(event:FormEvent){
     event.preventDefault();
     if(!bookingDraft.provider.trim()&&!bookingDraft.reference.trim()){setError('Add a provider or booking reference.');return;}
@@ -72,10 +74,11 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
     setBusy(false);
   }
   async function changeBooking(item:Booking,status:string){
-    const {error:e}=await supabase.from('trip_bookings').update({status}).eq('id',item.id).eq('version',item.version);
-    if(e)setError(safeError(e.message));else await refresh();
+    const {data,error:e}=await supabase.from('trip_bookings').update({status}).eq('id',item.id).eq('version',item.version).select('id');
+    if(e)setError(safeError(e.message));else if(!data?.length)setError(safeError('TRIP_CONFLICT'));
+    await refresh();
   }
-  async function removeBooking(item:Booking){const {error:e}=await supabase.from('trip_bookings').delete().eq('id',item.id);if(e)setError(e.message);else await refresh();}
+  async function removeBooking(item:Booking){const {error:e}=await supabase.from('trip_bookings').delete().eq('id',item.id);if(e)setError(safeError(e.message));else await refresh();}
   async function uploadDocument(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const form=event.currentTarget, input=form.elements.namedItem('document') as HTMLInputElement, file=input.files?.[0];
@@ -85,7 +88,7 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
     setBusy(true);setError('');
     const path=tripId+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
     const {error:uploadError}=await supabase.storage.from('trip-documents').upload(path,file,{contentType:file.type,upsert:false});
-    if(uploadError){setError(safeError(uploadError.message));setBusy(false);return;}
+    if(uploadError){setError('The file could not be uploaded. Please try again.');setBusy(false);return;}
     const {error:insertError}=await supabase.from('trip_documents').insert({trip_id:tripId,path,name:file.name.slice(0,200),mime_type:file.type,size_bytes:file.size,uploaded_by:userId});
     if(insertError){await supabase.storage.from('trip-documents').remove([path]);setError(safeError(insertError.message));}
     else{input.value='';setNotice('Document uploaded securely to this trip.');await refresh();}
@@ -93,14 +96,14 @@ export function SharedTripTools({ tripId, userId, members, canEdit, currency }: 
   }
   async function openDocument(doc:DocumentRow){
     const {data,error:e}=await supabase.storage.from('trip-documents').createSignedUrl(doc.path,60);
-    if(e||!data?.signedUrl){setError(e?.message||'Could not create a secure download link.');return;}
+    if(e||!data?.signedUrl){setError('Could not create a secure download link. Please try again.');return;}
     const link=document.createElement('a');link.href=data.signedUrl;link.target='_blank';link.rel='noopener noreferrer';link.click();
   }
   async function removeDocument(doc:DocumentRow){
     const {error:storageError}=await supabase.storage.from('trip-documents').remove([doc.path]);
-    if(storageError){setError(storageError.message);return;}
+    if(storageError){setError('The file could not be removed. Please try again.');return;}
     const {error:e}=await supabase.from('trip_documents').delete().eq('id',doc.id);
-    if(e)setError(e.message);else await refresh();
+    if(e)setError(safeError(e.message));else await refresh();
   }
 
   return <section className="shared-tools">
