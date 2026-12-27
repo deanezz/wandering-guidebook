@@ -3,10 +3,19 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { Route as authRoute } from "@/routes/auth";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
+  it("preserves Shared trips as an allowed sign-in return destination", () => {
+    const validateSearch = authRoute.options.validateSearch;
+    expect(typeof validateSearch).toBe("function");
+    if (typeof validateSearch !== "function") throw new Error("Missing sign-in search validator");
+    expect(validateSearch({ next: "trips" })).toEqual({ next: "trips" });
+    expect(validateSearch({ next: "https://example.com" })).toEqual({});
+  });
+
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
