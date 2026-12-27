@@ -1,4 +1,5 @@
 # Current work
+- [ ] Add participant-only AI summaries of new itinerary items and notes; check authorization, empty/error states, and the workspace flow.
 - [x] Finish mobile web preparation: Explore / Saved / Account phone navigation, safe screen edges, and readable account inputs; phone and desktop browser checks passed.
 - [x] Finish payment-confirmation handling: require a payment reference, show refunded orders separately, and restart a bounded retry window; tests and browser checks passed. No purchase was attempted.
 - [x] External mobile packaging handoff saved in Files as elsewhere-mobile-handoff.md, including Capacitor's production hosted-URL warning and release gates.

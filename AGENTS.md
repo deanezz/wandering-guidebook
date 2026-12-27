@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Travel journal architecture
+- Keep shared-trip AI summaries on-demand in an authenticated server function using caller-scoped reads and membership checks before and after inference, so private trip text never reaches non-participants.
 - Keep public pages as TanStack routes with the shared header and footer in the root layout, so every page is shareable.
 - Keep phone navigation in the root layout and safe-edge styles in src/styles.css, so existing routes remain shared with desktop.
 - Require a transaction reference on payment confirmation and bound each retry window; represent refunds separately, so unrelated or unconfirmed orders cannot look successful.
