@@ -72,8 +72,8 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
     <aside className="premium-guide locked" aria-label="Full recommendations">
       <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
       <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>{user && query.data ? 'The full list, with prices, practical notes and direct booking links, is for Premium members. Premium is not on sale during the free beta; the public recommendations stay free to read.' : 'The full list, with prices, practical notes and direct booking links, is for Premium members. Members can sign in to see it. Personal experiences and researched recommendations are always labelled.'}</p>
-      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : user ? null : <Link to="/auth" search={{ next: "account" }} className="cta-button">Member sign-in <ArrowUpRight size={16}/></Link>}
+      <p>{user && query.data ? 'The complete published recommendation list is free during the beta. Sign in with a free account to see practical notes, source labels and direct booking links.' : 'The complete published recommendation list is free during the beta. Sign in with a free account to see practical notes, source labels and direct booking links. Personal experiences and researched recommendations are always labelled.'}</p>
+      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : user ? null : <Link to="/auth" search={{ next: "account" }} className="cta-button">Free account sign-in <ArrowUpRight size={16}/></Link>}
     </aside>
   </>;
 }
