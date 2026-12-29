@@ -3,6 +3,7 @@ export type TransportFact = {
   detail: string;
   sourceLabel: string;
   sourceUrl: string;
+  amount?: string;
 };
 export type TransportPrice = {
   label: string;
@@ -30,6 +31,7 @@ const official = {
   lisboaCard: 'https://shop.visitlisboa.com/products/lisboa-card',
   portoAndante: 'https://andante.pt/comprar/andante-azul/',
   portoTour: 'https://stcp.pt/en/tourist-titles',
+  portoCard: 'https://backoffice.visitporto.travel/en-GB/porto-card-faqs',
   spTrans: 'https://www.sptrans.com.br/tarifas',
   spMetro: 'https://www.metro.sp.gov.br/wp-content/uploads/2026/01/Painel-tarifario.pdf',
   medellinMetro: 'https://www.metrodemedellin.gov.co/usuarios',
@@ -70,10 +72,11 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Lisboa Card city pass', amount: '24h €31 · 48h €51 · 72h €62', detail: 'Adult prices valid until 31 March 2027; includes unlimited public transport and free entry to 50+ museums/attractions. Some attractions require timed reservations. Compare the attractions you will actually visit before buying.', sourceLabel: 'Visit Lisboa – official Lisboa Card shop', sourceUrl: official.lisboaCard },
     ],
     taxis: [
-      { label: 'Licensed taxis', detail: 'Use a metered licensed taxi or a reputable dispatch app. A single reliable citywide example fare was not confirmed from an official current tariff in this research batch; do not rely on a guessed 5 km price. Ask for the meter and check the receipt.', sourceLabel: 'Visit Lisboa – official city guide', sourceUrl: 'https://www.visitlisboa.com/en' },
+      { label: 'Lisbon Airport fixed-fare taxi voucher', detail: 'For participating taxis leaving the official Humberto Delgado Airport rank: Zone 1 €16 by weekday day / €20 at night, weekends and public holidays; Zone 2 €19 / €23. Applies to up to four passengers and ordinary luggage. The scheme began 15 October 2026; it is not a universal fare for every taxi trip or every taxi.', sourceLabel: 'Lisbon City Council – airport taxi fixed fares', sourceUrl: 'https://www.lisboa.pt/cidade-informa/noticias/detalhe/taxis-do-aeroporto-de-lisboa-terao-tarifas-fixas' },
     ],
     rideHailing: [
-      { label: 'Uber / Bolt', detail: 'Both are commonly used in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote. No fixed citywide Uber estimate is published here.', sourceLabel: 'Uber – price estimate', sourceUrl: 'https://www.uber.com/global/en/price-estimate/' },
+      { label: 'Uber', detail: 'Uber confirms 24/7 service in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote.', sourceLabel: 'Uber – Lisbon', sourceUrl: 'https://www.uber.com/global/en/r/cities/lisboa-lisboa-pt/' },
+      { label: 'Bolt', detail: 'Bolt ride-hailing is available in Lisbon. Check the app for the live quote and vehicle class.', sourceLabel: 'Bolt – Lisbon', sourceUrl: 'https://bolt.eu/en/cities/lisbon/' },
     ],
     caveat: 'Prices checked 29 December 2026. Tickets, card media costs, airport rules and service disruptions can change; confirm the exact zone and route before travel.',
   },
@@ -94,13 +97,14 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     passes: [
       { label: 'Andante 24-hour Z2', amount: '€5.35', detail: 'Unlimited journeys within the selected two-zone area for 24 hours; higher zones cost more.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
       { label: 'Andante Tour 1 / Tour 3', amount: '€7.50 / €16.00', detail: 'Unlimited travel across the Andante intermodal network for 24 or 72 consecutive hours. Not valid on the Guindais Funicular or historic trams.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
-      { label: 'Porto Card', amount: 'Check current official price', detail: 'A sightseeing discount card exists, but do not assume it includes all public transport or that it is better value than Andante Tour. Check the current inclusions for the version being sold.', sourceLabel: 'Visit Porto – Porto Card', sourceUrl: 'https://visitporto.travel/en-GB/porto-card' },
+      { label: 'Porto Card with transport', amount: '1 day €13 · 2 days €20 · 3 days €25 · 4 days €33', detail: 'Official visitor-card FAQ lists these transport-inclusive options. It includes unlimited travel on participating Andante metro/bus/train operators and one funicular trip; it does not include historic trams. Check the exact card option and included attractions before purchase.', sourceLabel: 'Visit Porto – Port.CARD FAQ', sourceUrl: official.portoCard },
     ],
     taxis: [
-      { label: 'Licensed taxis', detail: 'Use the meter or an official taxi dispatch service. A current official municipal tariff with a standard sample journey was not confirmed in this research batch, so no made-up 5 km estimate is shown.', sourceLabel: 'IMT – taxi information', sourceUrl: 'https://www.imt-ip.pt/' },
+      { label: 'Licensed taxis', detail: 'Porto’s official visitor information gives an indicative airport-to-city-centre taxi fare of €20–€25 (about 20 minutes). For ordinary city trips, taxis are metered and the applicable tariff is displayed on the vehicle; the final fare depends on distance, time and supplements.', sourceLabel: 'Visit Porto – practical information', sourceUrl: 'https://visitporto.travel/en-GB/plan-your-trip-essential' },
     ],
     rideHailing: [
-      { label: 'Uber / Bolt', detail: 'Ride-hailing options operate in Porto. Fares are dynamic; enter the exact route in the app for a current quote rather than relying on a generic estimate.', sourceLabel: 'Uber – price estimate', sourceUrl: 'https://www.uber.com/global/en/price-estimate/' },
+      { label: 'Uber', detail: 'Uber confirms 24/7 service in Porto. Fares are dynamic; enter the exact route in the app for a current quote.', sourceLabel: 'Uber – Porto', sourceUrl: 'https://www.uber.com/global/en/r/cities/porto-norte-pt/' },
+      { label: 'Bolt', detail: 'Bolt ride-hailing is available in Porto. Check the app for the live route quote and vehicle class.', sourceLabel: 'Bolt – Porto', sourceUrl: 'https://bolt.eu/en/cities/porto/' },
     ],
     caveat: 'Prices checked 29 December 2026. Andante fares are zone-dependent. Confirm the zone sequence and the current tourist-ticket exclusions before boarding.',
   },
@@ -150,7 +154,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Licensed taxis', detail: 'Use an official taxi rank or a dispatch app; agree the meter/official tariff applies and keep the receipt. A current 2026 city tariff was not confirmed in this research batch.', sourceLabel: 'Medellín Metro – visitor transport', sourceUrl: 'https://www.metrodemedellin.gov.co/' },
     ],
     rideHailing: [
-      { label: 'Uber', detail: 'Uber confirms service in Medellín, including UberX and local taxi requests. The app shows a route-specific live estimate; sample route averages vary and should not be treated as a universal fare.', sourceLabel: 'Uber – Medellín city page', sourceUrl: official.uberMedellin },
+      { label: 'Uber', amount: 'Sample UberX routes: about COP 15,753–26,936', detail: 'Uber’s city page displays sample averages for selected popular routes (for example San Fernando Plaza and Parques de San Carlos). These are not a general 5 km tariff; prices change by route, time, traffic and demand. Enter your exact pickup and destination for a live estimate.', sourceLabel: 'Uber – Medellín city page', sourceUrl: official.uberMedellin },
     ],
     caveat: 'Prices checked 29 December 2026. Colombian peso values are COP. Integrated fare category depends on the full journey; a tourist card issue fee is separate from travel credit.',
   },
@@ -220,7 +224,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     ],
     fares: [
       { label: 'Metro single journey', amount: 'VND 9,000–19,000', detail: 'Distance-based fare range shown by Hanoi Metro.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
-      { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited travel for one operating day or seven operating days on the metro line system; check the pass validity rules for the route being used.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
+      { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited journeys for one operating day or seven operating days on the metro line covered by the ticket; this is not the same as the integrated bus + metro pass.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
     ],
     passes: [
       { label: 'Integrated bus + metro day pass', amount: 'VND 50,000', detail: 'Reported by the Public Transport Management and Operation Centre as valid on subsidised buses and both metro lines from 1 October 2026.', sourceLabel: 'DTiNews / TTXVN – integrated ticket', sourceUrl: official.hanoiIntegrated },
