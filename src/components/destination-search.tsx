@@ -57,15 +57,15 @@ export function DestinationSearch({ countries }: { countries: Place[] }) {
   return <div className="place-search universal-search">
     <form role="search" onSubmit={openCategory}>
       <Search size={18} aria-hidden="true"/>
-      <input aria-label="Search destinations and travel" placeholder="Try Lisbon, hotels in Rome, or flights to Tokyo" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" maxLength={100}/>
+      <input id="elsewhere-destination-search" aria-label="Search destinations and travel" aria-autocomplete="list" aria-controls="elsewhere-search-suggestions" aria-expanded={Boolean(query.trim())} placeholder="Try Lisbon, hotels in Rome, or flights to Tokyo" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" maxLength={100}/>
       <label className="universal-search-category"><span className="sr-only">Travel category</span><select aria-label="Travel category" value={category} onChange={(event) => setCategory(event.target.value as SearchCategory)}>{categoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <button type="submit">{actionLabel} <ArrowRight size={15}/></button>
     </form>
-    {query.trim() && <div className="place-results" aria-label="Search suggestions">
+    {query.trim() && <div id="elsewhere-search-suggestions" className="place-results" role="listbox" aria-label="Search suggestions">
       {matches.length > 0 && <div className="universal-search-results-label"><MapPin size={13}/> Matching destinations</div>}
       {matches.map((match) => match.destination
-        ? <Link key={match.key} to="/destinations/$country/$destination" params={{ country: match.country, destination: match.destination }} onClick={() => setQuery('')}>{match.label}<small>{match.note}</small></Link>
-        : <Link key={match.key} to="/destinations/$country" params={{ country: match.country }} onClick={() => setQuery('')}>{match.label}<small>{match.note}</small></Link>)}
+        ? <Link key={match.key} to="/destinations/$country/$destination" params={{ country: match.country, destination: match.destination }} onClick={() => setQuery('')} role="option" aria-selected={false}>{match.label}<small>{match.note}</small></Link>
+        : <Link key={match.key} to="/destinations/$country" params={{ country: match.country }} onClick={() => setQuery('')} role="option" aria-selected={false}>{match.label}<small>{match.note}</small></Link>)}
       {effectiveCategory !== 'all' && <button type="button" className="universal-search-submit" onClick={() => openCategory()}>{actionLabel}{locationQuery ? ` in ${locationQuery}` : ''} <ArrowRight size={14}/></button>}
       {!matches.length && effectiveCategory === 'all' && <p>No matching destination yet. <Link to="/destinations" className="text-link">Browse all destinations</Link></p>}
     </div>}
