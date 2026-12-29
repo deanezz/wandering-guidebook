@@ -246,6 +246,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     fares: [
       { label: 'Metro single journey', amount: 'VND 9,000–19,000', detail: 'Distance-based fare range shown by Hanoi Metro.', sourceLabel: 'Hanoi Metro – fare table', sourceUrl: official.hanoiFare },
       { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited journeys for one operating day or seven operating days on the metro line covered by the ticket; this is not the same as the integrated bus + metro pass.', sourceLabel: 'Hanoi Metro – ticket types', sourceUrl: official.hanoiTicketTypes },
+      { label: 'Airport express bus 86', amount: 'VND 45,000 one way', detail: 'Hanoibus route 86 between Noi Bai Airport and Hanoi Railway Station via the central area. Check the operator timetable and terminal stop before travel.', sourceLabel: 'Hanoibus – route 86', sourceUrl: official.hanoiAirportBus },
     ],
     passes: [
       { label: 'Integrated bus + metro day pass', amount: 'VND 50,000', detail: 'Reported by the Public Transport Management and Operation Centre as valid on subsidised buses and both metro lines from 1 October 2026.', sourceLabel: 'DTiNews / TTXVN – integrated ticket', sourceUrl: official.hanoiIntegrated },
