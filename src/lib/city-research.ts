@@ -226,7 +226,41 @@ export const CITY_RESEARCH: CityResearch[] = [
       { name: "Hoan Kiem Lake and Ngoc Son Temple", category: 'activity', group: "Walking and heritage", area: "Hoan Kiem", summary: "A central lake and temple precinct that works well as a walking route through the Old Quarter. Check local pedestrian-street schedules and event closures.", source: "https://visithanoi.hanoi.gov.vn/" },
     ],
   },
-];
+
+  {
+    country: 'Italy', city: 'Rome', slug: 'rome',
+    overview: 'Rome transport guidance is sourced from ATAC and Roma Capitale. Community threads are included only as anecdotal visitor/local experience; verify fares, airport arrangements and service changes against the operator before travelling.',
+    sources: [
+      { label: 'ATAC – tickets and passes (official)', url: 'https://atac.roma.it/en/tickets-and-passes' },
+      { label: 'Roma Pass – official tourist card', url: 'https://www.turismoroma.it/en/page/roma-pass' },
+      { label: 'Community discussion – Rome transport and airport advice (anecdotal)', url: 'https://www.reddit.com/r/rome/comments/1sld0o3' },
+      { label: 'Community discussion – official airport taxi queue advice (anecdotal)', url: 'https://www.reddit.com/r/rome/comments/1uz572v' },
+    ],
+    items: [],
+  },
+  {
+    country: 'Italy', city: 'Milan', slug: 'milan',
+    overview: 'Milan’s public transport and city-pass information is grounded in ATM, the Municipality and YesMilano. Reddit discussions are linked as community experience, not as official safety, pricing or service data.',
+    sources: [
+      { label: 'ATM – public transport tickets and passes (official)', url: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+      { label: 'YesMilano City Pass – official visitor pass', url: 'https://citypass.yesmilano.it/en' },
+      { label: 'Comune di Milano – taxi service and tariffs (official)', url: 'https://www.comune.milano.it/servizi/mobilita/utilizzare-il-servizio-taxi' },
+      { label: 'Community discussion – Milan transport, bikes and taxis (anecdotal)', url: 'https://www.reddit.com/r/milano/comments/1vtc180' },
+    ],
+    items: [],
+  },
+  {
+    country: 'Italy', city: 'Florence', slug: 'florence',
+    overview: 'Florence’s bus, tram and night network information is grounded in GEST, Autolinee Toscane and the Municipality. Community reports can help surface practical questions, but they do not replace current route schedules or taxi tariffs.',
+    sources: [
+      { label: 'GEST – tickets and fares (official)', url: 'https://www.gestramvia.it/biglietti/' },
+      { label: 'Comune di Firenze – night bus network (official)', url: 'https://www.comune.firenze.it/novita/notizie/bus-anche-di-notte' },
+      { label: 'Comune di Firenze – taxi tariff (official)', url: 'https://www.destinationflorence.com/sites/default/files/2026-11/TARIFFARIO_TAXI_2026_1.pdf' },
+      { label: 'Community discussion – late-night transport in Florence (anecdotal)', url: 'https://www.reddit.com/r/florence/comments/1rptthn' },
+    ],
+    items: [],
+  },
+]; 
 
 const cityKey = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 
