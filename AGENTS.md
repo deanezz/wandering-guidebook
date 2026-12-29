@@ -46,9 +46,9 @@ use the editor.
 - Keep price lookups in signed-in server functions with bounded inputs and per-provider failure reporting; during the free beta, authenticated users may use them without a paid subscription.
 - Read each price source independently and return a failed flag per source, so one blocked site never hides the others' prices.
 - Keep places in club_picks and activities, tickets and passes in activities, both through src/lib/picks.server.ts with per-kind config in src/lib/picks.ts, so a new section is a new kind plus a thin route.
-- Keep saved items and profiles own-user-only through RLS; resolve saved Premium items with elevated access only after the access check.
+- Keep saved items and profiles own-user-only through RLS; resolve saved recommendation IDs only from the caller's own saved rows, and return only published items attached to published destinations and countries.
 - Render every destination through the one tabbed template route, so a new destination needs no new page.
-- Return recommendations through authenticated server functions only after the applicable access check; free previews expose only counts and explicitly free rows.
+- During the free beta, return all published recommendations through a public server function, limited to published rows attached to published destinations and countries; never return drafts or unpublished content. Keep owner editing behind verified admin checks and caller-scoped reads.
 - Store insider-guide sections as keyed entries apart from travel_posts, with only the keys on the post; only explicitly published guide keys may be returned publicly during the free beta.
 - Keep countries in club_countries and their destinations in destinations (delete restricted); attach guides, stories, places, activities, deals and itineraries by destination_id and derive place names from that join, so names are stored once.
 - Never seed or generate prices, ratings, reviews, discounts or personal experiences; show a price only as entered, with its estimate marker, and label every recommendation as personal or researched.

@@ -1,28 +1,24 @@
 import { Link } from '@tanstack/react-router';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import './unified-search.css';
 import { PicksResultsMap } from '@/components/picks-results-map';
 import { AddToTripButton } from '@/components/add-to-trip-button';
-import { ArrowUpRight, Crown, Lock, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
-import { listPicks } from '@/lib/picks.functions';
-import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
-import { sameCountry } from '@/lib/countries';
+import { ArrowUpRight, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
+import { freePicksOptions } from '@/lib/post-queries';
 import { SaveButton } from '@/components/save-button';
 import { FREE_CATEGORY, PASS_CATEGORY, filterPicks, kindConfig, passComparison, priceLabel, sortByValue, type Pick, type PickKind, type PickSearch } from '@/lib/picks';
 
 const COPY: Record<PickKind, { eyebrow: string; title: string; intro: string; empty: string }> = {
-  restaurant: { eyebrow: 'Eat & drink', title: 'Where the food is actually good.', intro: 'Local restaurants, cheap eats, street food, brunch spots and special-occasion tables — including the best food experiences under €20.', empty: 'The first restaurant recommendations are being added.' },
-  transport: { eyebrow: 'Getting around', title: 'The cheapest practical way to get there.', intro: 'Airport transfers, public transport, trains, taxis, rentals and ferries — with approximate prices, journey times and the mistakes to avoid.', empty: 'The first transport tips are being added.' },
-  stay: { eyebrow: 'Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Carefully selected accommodation for every destination — budget finds, boutique hotels, social hostels and luxury that is worth the money.', empty: 'The first accommodation recommendations are being added.' },
-  activity: { eyebrow: 'Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'The best attractions, skip-the-line tickets, city passes, excursions and free things to do — with a check on whether a city pass really saves money.', empty: 'The first activities and tickets are being added.' },
-  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Lesser-known destinations, restaurants, beaches, viewpoints, neighbourhoods and experiences — never the ordinary tourist attractions. Explore every published recommendation for free.', empty: 'The first hidden gems are being added.' },
-  trap: { eyebrow: 'Travel mistakes & tourist traps', title: 'Spend smarter. Skip the traps.', intro: 'Honest advice on overpriced attractions, poor-value restaurants, transport and booking mistakes, common scams — and the lessons learned the hard way, with the smarter alternative each time.', empty: 'The first pieces of advice are being added.' },
-  nightlife: { eyebrow: 'After dark', title: 'Where the night actually happens.', intro: 'Clubs, beach clubs, rooftop bars, pool and beach parties, festivals, pub crawls and the best places to meet people — with honest recommendations.', empty: 'The first nightlife venues are being added.' },
+  restaurant: { eyebrow: 'Eat & drink', title: 'Where the food is actually good.', intro: 'Destination-by-destination guidance for local food, cheap eats, street food and dining areas. Specific venues appear only when individually added and verified.', empty: 'The first restaurant recommendations are being added.' },
+  transport: { eyebrow: 'Getting around', title: 'The cheapest practical way to get there.', intro: 'Practical destination guidance on airport transfers, public transport, trains, taxis, rentals and ferries. Check current routes, fares and timetables with the operator.', empty: 'The first transport tips are being added.' },
+  stay: { eyebrow: 'Where to stay', title: 'Stays chosen for value, not just price.', intro: 'Guidance on choosing neighbourhoods and accommodation types, from budget stays to boutique hotels and hostels. Individual properties appear only when added and verified.', empty: 'The first accommodation recommendations are being added.' },
+  activity: { eyebrow: 'Things to do', title: 'Tickets, passes and experiences worth it.', intro: 'Destination guidance for attractions, city passes, excursions and free activities. Seller prices and availability are shown only when they have actually been checked.', empty: 'The first activities and tickets are being added.' },
+  gem: { eyebrow: 'Hidden gems', title: 'The places most visitors never find.', intro: 'Ideas for neighbourhoods, beaches, viewpoints and experiences beyond the headline sights. Specific places appear only when individually added and verified.', empty: 'The first hidden gems are being added.' },
+  trap: { eyebrow: 'Travel mistakes & tourist traps', title: 'Spend smarter. Skip the traps.', intro: 'Practical guidance on booking, transport, dining and common travel mistakes. Specific warnings and claims should be checked against current local information.', empty: 'The first pieces of advice are being added.' },
+  nightlife: { eyebrow: 'After dark', title: 'Where the night actually happens.', intro: 'Destination nightlife guidance covering clubs, bars, parties and social experiences. Specific venues and events appear only when individually added and verified.', empty: 'The first nightlife venues are being added.' },
 };
-const SOURCE = { personal: 'Personal experience', researched: 'Researched recommendation' } as const;
+const SOURCE = { personal: 'Personal experience', researched: 'General research' } as const;
 const CATEGORY_GUIDANCE: Record<PickKind, Record<string, string>> = {
   stay: { 'Best budget accommodation': 'Affordable, clean places that keep the essentials covered.', 'Best value-for-money hotels': 'Comfort, location and service balanced against the nightly cost.', 'Best boutique hotels': 'Smaller characterful stays with thoughtful design and personal service.', 'Best luxury worth the money': 'Special stays where the experience justifies the premium.', 'Best hostels & social accommodation': 'Sociable, well-located options for meeting fellow travellers.', 'Best for couples': 'Relaxed, romantic bases suited to a getaway for two.', 'Best for groups': 'Practical stays with room, shared spaces and convenient access.' },
   restaurant: { 'Best local restaurants': 'Neighbourhood favourites serving the food locals return for.', 'Cheap eats': 'Filling, good-value meals that make your travel budget go further.', 'Street food': 'Markets, stalls and casual counters for quick local flavours.', 'Traditional dishes': 'Regional specialities and the best ways to try them.', 'Breakfast & brunch': 'Coffee, bakeries and relaxed starts to the day.', 'Romantic restaurants': 'Atmospheric tables for date nights and special occasions.', 'Beachfront restaurants': 'Seaside dining, from simple lunches to sunset dinners.', 'Rooftop dining': 'Restaurants and terraces with memorable city views.', 'Vegetarian & vegan': 'Plant-forward menus and reliable meat-free options.', 'Best Food Experiences Under €20': 'Affordable local dishes and food stops for a modest budget.' },
@@ -48,34 +44,14 @@ export function PicksPage({ kind, search, onSearch }: { kind: PickKind; search: 
 
 // The recommendations of one kind, for the whole club or for one destination (`place`).
 export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void; place?: PicksPlace }) {
-  const config = kindConfig(kind);
   const copy = COPY[kind];
-  const { user, ready } = useSession();
-  const load = useServerFn(listPicks);
-  const { data: counts } = useSuspenseQuery(pickCountsOptions());
-  const { data: allFree } = useSuspenseQuery(freePicksOptions(kind));
-  const query = useQuery({ queryKey: ['picks', kind, user?.id ?? ''], queryFn: () => load({ data: { kind } }), enabled: ready && !!user, staleTime: 60000 });
-  const here = (list: Pick[]) => (place ? list.filter((p) => p.destination_id === place.id) : list);
-  const free = here(allFree);
-  const mine = counts.filter((c) => c.kind === kind && (!place || (sameCountry(c.city, place.name) && sameCountry(c.country, place.country))));
-  const total = mine.reduce((sum, c) => sum + c.picks, 0);
-  const checking = !ready || (!!user && query.isPending);
+  const { data: allPicks } = useSuspenseQuery(freePicksOptions(kind));
+  const picks = place ? allPicks.filter((p) => p.destination_id === place.id) : allPicks;
   const change = (next: PickSearch) => onSearch(clean(next));
-  if (query.data?.access) return <MemberPicks kind={kind} picks={here(query.data.picks)} search={search} onSearch={change} empty={place ? `Nothing for ${place.name} here yet` : copy.empty} fixed={!!place}/>;
-  if (place && total === 0) return <div className="empty-state"><h2>Nothing for {place.name} here yet</h2><p>{copy.empty}</p></div>;
-  const cities = new Set(mine.map((c) => c.city)).size;
-  return <>
-    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Public recommendations</div><h2>Explore what’s available</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
-    <section className="picks-preview" aria-label="What is inside">
-      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{categoryGuidance(kind, category)}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'} published` : 'Guide category · recommendations being curated'}</span></article>; })}
-    </section>
-    <aside className="premium-guide locked" aria-label="Full recommendations">
-      <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
-      <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>{user && query.data ? 'The full list, with prices, practical notes and direct booking links, is for Premium members. Premium is not on sale during the free beta; the public recommendations stay free to read.' : 'The full list, with prices, practical notes and direct booking links, is for Premium members. Members can sign in to see it. Personal experiences and researched recommendations are always labelled.'}</p>
-      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : user ? null : <Link to="/auth" search={{ next: "account" }} className="cta-button">Member sign-in <ArrowUpRight size={16}/></Link>}
-    </aside>
-  </>;
+  return <section className="section" aria-label="Published recommendations">
+    <div className="section-heading"><div><div className="eyebrow">Free during beta</div><h2>Explore published recommendations</h2><p>Every published guide is available without a membership. Some entries are destination-level editorial guidance rather than individual businesses. Prices are shown as entered, estimates are labelled and availability is not live-verified unless explicitly stated.</p></div></div>
+    <MemberPicks kind={kind} picks={picks} search={search} onSearch={change} empty={place ? `Nothing for ${place.name} here yet` : copy.empty} fixed={!!place}/>
+  </section>;
 }
 
 function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { kind: PickKind; picks: Pick[]; search: PickSearch; onSearch: (next: PickSearch) => void; empty: string; fixed?: boolean }) {
@@ -127,7 +103,7 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
     </tbody></table></div><button type="button" className="text-link" onClick={() => setCompare([])}>Clear comparison</button></section>}
     {shown.length ? <div className="pick-location-groups">{Array.from(shown.reduce((groups, pick) => { const country = pick.country || 'Other destinations'; const city = pick.city || 'Other places'; const key = country + '::' + city; const group = groups.get(key) ?? { country, city, picks: [] as Pick[] }; group.picks.push(pick); groups.set(key, group); return groups; }, new Map<string, { country: string; city: string; picks: Pick[] }>()).values()).map((group) => <section className="pick-location-group" key={group.country + '::' + group.city}><header className="pick-location-heading"><div className="eyebrow">{group.country}</div><h2>{group.city}</h2></header><div className={'pick-grid unified-' + view}>{group.picks.map((p) => <article key={p.id} className="pick-card">
       {p.image && <img className="pick-photo" src={p.image} alt="" loading="lazy" width={640} height={420}/>}
-      <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.is_free && <span className="tag">Free preview</span>}{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
+      <header><div className="pick-tags"><span className="tag">{p.category}</span>{p.tags.map((t) => <span key={t} className="tag vivid">{t}</span>)}</div><h3>{p.name}</h3><p className="pick-place"><MapPin size={14}/>{[p.area, p.city, p.country].filter(Boolean).join(' · ')}</p></header>
       {view === "map" && (p.latitude === null || p.longitude === null) && <p className="unified-map-unavailable">Map location has not been supplied for this recommendation.</p>}
       {view !== 'map' && p.latitude !== null && p.longitude !== null && <div className="pick-map-preview">
         <iframe title={`Map showing ${p.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.openstreetmap.org/export/embed.html?bbox=${p.longitude - 0.006}%2C${p.latitude - 0.004}%2C${p.longitude + 0.006}%2C${p.latitude + 0.004}&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`} />

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { getPaddleEnvironment } from './paddle-env';
-import { canReadPremium, hasMemberAccess, subscriptionGivesAccess } from './membership';
+import { hasMemberAccess, subscriptionGivesAccess } from './membership';
 
 // Reads the signed-in reader's own membership rows (RLS limits them to that reader).
 export async function loadMembership(client: SupabaseClient<Database>, userId: string) {
@@ -24,17 +24,14 @@ export async function loadMembership(client: SupabaseClient<Database>, userId: s
   };
 }
 
-// Who may read every published recommendation: the owner and current members, checked on the server.
-export async function mayReadPremium(client: SupabaseClient<Database>, userId: string): Promise<boolean> {
-  const role = await client.rpc('has_role', { _user_id: userId, _role: 'admin' });
-  if (role.error) throw new Error('Your membership could not be checked. Please try again.');
-  if (role.data === true) return canReadPremium({ owner: true, member: false });
-  return canReadPremium({ owner: false, member: (await loadMembership(client, userId)).member });
+// Published recommendation details are free during the beta for authenticated readers.
+// Drafts remain owner-only and are never returned by the public recommendation query.
+export async function mayReadPremium(_client: SupabaseClient<Database>, userId: string): Promise<boolean> {
+  return userId.trim().length > 0;
 }
 
-// Paid web lookups (price comparison, live flight prices) are for paying members and the owner.
-// Temporary free-access mode: authenticated users can use paid-search features without a subscription.
+// Paid web lookups are available to authenticated users during the free beta.
 // Authentication middleware, per-user data policies and server-side provider secrets remain in force.
-export async function mayUsePaidSearch(_client: SupabaseClient<Database>, _userId: string): Promise<boolean> {
-  return true;
+export async function mayUsePaidSearch(_client: SupabaseClient<Database>, userId: string): Promise<boolean> {
+  return userId.trim().length > 0;
 }

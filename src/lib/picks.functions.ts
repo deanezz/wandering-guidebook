@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { ownsCover } from './countries';
 import { PICK_KIND_KEYS, pickSchema, type Pick } from './picks';
 
-// Free preview: how many published recommendations exist per destination and group. Never names, prices or notes.
+// Public aggregate counts for published recommendations.
 export const getPickCounts = createServerFn({ method: 'GET' }).handler(async () => {
   const { publicClient } = await import('./posts.server');
   const { data, error } = await publicClient().rpc('club_pick_counts');
@@ -12,16 +12,16 @@ export const getPickCounts = createServerFn({ method: 'GET' }).handler(async () 
   return (data ?? []).map((row) => ({ kind: row.kind, country: row.country, city: row.city, category: row.category, picks: Number(row.picks) }));
 });
 
-// Recommendations the owner marked as a free preview: readable by everyone.
+// During the free beta, every published recommendation is readable by everyone.
 export const listFreePicks = createServerFn({ method: 'GET' }).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ data }) => {
   const [{ publicClient }, { loadPicks }] = await Promise.all([import('./posts.server'), import('./picks.server')]);
-  return loadPicks(publicClient(), data.kind, { mode: 'free' }, 300);
+  return loadPicks(publicClient(), data.kind, { mode: 'published' }, 1000);
 });
 
 export const listPicks = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ context, data }) => {
   const [{ mayReadPremium }, { loadPicks }] = await Promise.all([import('./membership.server'), import('./picks.server')]);
   if (!(await mayReadPremium(context.supabase, context.userId))) return { access: false as const, picks: [] as Pick[] };
-  // Membership is verified above; only then are the published recommendations read with elevated access.
+  // Authentication is verified above; all published recommendations are free during the beta.
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   return { access: true as const, picks: await loadPicks(supabaseAdmin, data.kind, { mode: 'published' }, 1000) };
 });
