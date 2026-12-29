@@ -1,10 +1,9 @@
-import type { SubscriptionState } from './orders';
-
+export type SubscriptionState = { status: string; current_period_end: string | null };
 // A monthly plan gives access while it is current, and after cancelling until the paid period ends.
 export function subscriptionGivesAccess(sub: SubscriptionState, now: Date): boolean {
-  if (sub.status === 'active' || sub.status === 'trialing') return !sub.current_period_end || Date.parse(sub.current_period_end) > now.getTime();
-  if (sub.status === 'past_due') return !!sub.current_period_end && Date.parse(sub.current_period_end) > now.getTime();
-  if (sub.status === 'canceled') return !!sub.current_period_end && Date.parse(sub.current_period_end) > now.getTime();
+  const paidAhead = sub.current_period_end ? new Date(sub.current_period_end).getTime() > now.getTime() : null;
+  if (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due') return paidAhead !== false;
+  if (sub.status === 'canceled') return paidAhead === true;
   return false;
 }
 // Published recommendations are free during the beta; anonymous and signed-in readers may access public rows.
@@ -12,6 +11,7 @@ export function subscriptionGivesAccess(sub: SubscriptionState, now: Date): bool
 export function canReadPremium(reader: { authenticated: boolean; owner: boolean; member: boolean }): boolean {
   return reader.authenticated || reader.owner || reader.member;
 }
+// Lifetime buyers always have access; monthly members while their plan gives access.
 export function hasMemberAccess(input: { lifetime: boolean; subscriptions: SubscriptionState[] }, now: Date): boolean {
   return input.lifetime || input.subscriptions.some((sub) => subscriptionGivesAccess(sub, now));
 }
