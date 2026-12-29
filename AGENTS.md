@@ -46,10 +46,10 @@ use the editor.
 - Run price comparisons only in a signed-in server function that verifies membership or ownership first, with the rules in the pure src/lib/price-search.ts, so paid searches stay members-only and unit-tested.
 - Read each price source independently and return a failed flag per source, so one blocked site never hides the others' prices.
 - Keep places in club_picks and activities, tickets and passes in activities, both through src/lib/picks.server.ts with per-kind config in src/lib/picks.ts, so a new section is a new kind plus a thin route.
-- Keep saved items and profiles own-user-only through RLS; resolve saved Premium items with elevated access only after the membership check.
+- Keep saved items and profiles own-user-only through RLS; during the free beta, resolve only published recommendations attached to published destinations and countries for the caller's saved IDs.
 - Render every destination through the one tabbed template route, so a new destination needs no new page.
 - During the free beta, return all published recommendations to everyone through a public server function, limited to published rows attached to published destinations and countries; never return drafts or unpublished content. Keep owner editing behind verified admin checks and caller-scoped reads.
-- Store insider-guide sections as keyed entries (src/lib/guide-sections.ts) apart from travel_posts, with only the keys on the post, so their text stays members-only.
+- Store insider-guide sections as keyed entries apart from travel_posts, with only the keys on the post; during the free beta, only explicitly listed keys on published posts may be returned publicly. Drafts and unlisted sections remain private.
 - Keep countries in club_countries and their destinations in destinations (delete restricted); attach guides, stories, places, activities, deals and itineraries by destination_id and derive place names from that join, so names are stored once.
 - Never seed or generate prices, ratings, reviews, discounts or personal experiences; show a price only as entered, with its estimate marker, and label every recommendation as personal or researched.
 - Keep flight links, date rules and result cleaning in the pure src/lib/flights.ts; links are free and carry no prices, live prices come only from the membership-checked server function.
