@@ -16,6 +16,7 @@ const PENDING_INVITE = 'pending-trip-invite';
 const INVITE_SHAPE = /^[A-Za-z0-9_-]{16,200}$/;
 // Turns a database message into something a traveller can act on; raw details never reach the page.
 function friendly(message: string, fallback: string): string {
+  if (/PGRST205|42P01|schema cache.*(?:trips|trip_items)|relation ["']?public\.(?:trips|trip_items|trip_members|trip_expenses|trip_bookings|trip_documents)["']? does not exist/i.test(message)) return 'Cloud trip storage is not configured for this project yet. Your personal planner remains saved on this device.';
   if (message.includes('TRIP_CONFLICT')) return 'Someone else changed this at the same time. The latest version is now shown — please make your change again.';
   if (message.includes('INVITE_INVALID')) return 'This invitation is invalid, expired or has already been used.';
   if (/row-level security|permission denied/i.test(message)) return 'You do not have permission to do that on this trip.';
