@@ -16,11 +16,8 @@ export const getMembership = createServerFn({ method: 'GET' }).middleware([requi
 
 const toSections = (row: { sections: unknown }) => memberSections(readPremium(row.sections));
 
-// Premium guide text is returned only to the owner and current members, and only for a published guide.
-export const readPremiumGuide = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ slug: z.string().max(250) })).handler(async ({ context, data }) => {
-  const { mayReadPremium } = await import('./membership.server');
-  if (!(await mayReadPremium(context.supabase, context.userId))) return { access: false as const };
-  // Access is verified above; only then is the members-only text read with elevated access.
+// Only sections belonging to a published guide are returned. Drafts remain private.
+export const readPremiumGuide = createServerFn({ method: 'GET' }).inputValidator(z.object({ slug: z.string().max(250) })).handler(async ({ data }) => {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const post = await supabaseAdmin.from('travel_posts').select('id,status,premium_sections').eq('slug', data.slug).eq('status', 'published').maybeSingle();
   if (post.error) throw new Error('This guide could not be loaded.');

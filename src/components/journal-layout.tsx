@@ -46,7 +46,7 @@ export function JournalFooter() {
         <div><h2>The club</h2><ul><li><Link to="/membership">Billing & access</Link></li><li><Link to="/account">My account</Link></li><li><Link to="/saved">Saved</Link></li><li><Link to="/about">About the club</Link></li><li><Link to="/studio">Writing studio</Link></li></ul></div>
       </nav>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. Travel well, go further.</span><span>Personal experiences and researched recommendations are always labelled.</span></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Elsewhere. Travel well, go further.</span><span>Personal experiences and researched recommendations are always labelled.</span><nav aria-label="Legal"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/contact">Contact</Link></nav></div>
   </div></footer>;
 }
 

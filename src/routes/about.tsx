@@ -2,5 +2,26 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { travelImage } from '@/lib/travel-images';
 import { pageMeta } from '@/lib/page-meta';
-export const Route=createFileRoute('/about')({head:()=>pageMeta('About the club','Elsewhere is a travel club built on first-hand trips across 25 countries.'),component:About});
-function About(){return <main className="page-container"><section className="about-layout"><div><div className="eyebrow">About the club</div><h1>Built on real trips, not press releases.</h1><p>Elsewhere is a travel club based on first-hand travel across 25 countries. Everything here starts from a real trip: what was worth it, what wasn’t, and what it actually cost.</p><p>Stories, destinations and selected tips are free for everyone. Premium members get the complete guides: where to stay, how to get there, tickets and passes, nightlife, restaurants, itineraries with budgets, and the insider tips that save money.</p><p>Personal experiences are always marked as such, and researched recommendations are labelled separately.</p><Link to="/membership" className="cta-button">See membership <ArrowUpRight size={16}/></Link></div><img src={travelImage('mountains')} alt="An alpine trail winding beneath the Dolomites" fetchPriority="high" width={900} height={1200}/></section></main>;}
+
+export const Route = createFileRoute('/about')({
+  head: () => pageMeta('About Elsewhere', 'Discover how Elsewhere brings destination inspiration, practical travel information and trip planning together.'),
+  component: About,
+});
+
+function About() {
+  return (
+    <main className="page-container">
+      <section className="about-layout">
+        <div>
+          <div className="eyebrow">About Elsewhere</div>
+          <h1>Built on real trips, not press releases.</h1>
+          <p>Elsewhere brings destination inspiration, practical travel information and trip-planning tools together in one place.</p>
+          <p>All published guides and recommendations are free to explore during our beta. Personal experiences are marked as such, and researched recommendations are labelled separately.</p>
+          <p>We are building towards a more connected way to plan a journey, from choosing where to go to keeping the details organised.</p>
+          <Link to="/destinations" className="cta-button">Explore destinations <ArrowUpRight size={16} /></Link>
+        </div>
+        <img src={travelImage('mountains')} alt="An alpine trail winding beneath the Dolomites" fetchPriority="high" width={900} height={1200} />
+      </section>
+    </main>
+  );
+}
