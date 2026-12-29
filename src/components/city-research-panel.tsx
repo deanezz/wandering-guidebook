@@ -46,7 +46,7 @@ export function CityResearchPanel({ country, city, kind }: { country: string; ci
       <section className="section">
         <h3>Taxis and ride-hailing</h3>
         <div className="pick-grid">{transport.taxis.map((item) => <article className="pick-card" key={item.label}>
-          <h4>{item.label}</h4><p>{item.detail}</p>
+          <h4>{item.label}</h4>{item.amount && <strong>{item.amount}</strong>}<p>{item.detail}</p>
           <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
         </article>)}
         {transport.rideHailing.map((item) => <article className="pick-card" key={item.label}>
