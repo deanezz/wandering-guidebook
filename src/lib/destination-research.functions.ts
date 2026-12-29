@@ -9,6 +9,12 @@ export const listDestinationResearch = createServerFn({ method: 'GET' })
   .handler(async ({ data }) => {
     const { publicClient } = await import('./posts.server');
     const client = publicClient();
+    const destination = await client.from('destinations').select('country_id').eq('id', data.destinationId).eq('published', true).maybeSingle();
+    if (destination.error) throw new Error('Destination research could not be loaded. Please try again.');
+    if (!destination.data) return { available: true as const, entries: [] };
+    const country = await client.from('club_countries').select('id').eq('id', destination.data.country_id).eq('published', true).maybeSingle();
+    if (country.error) throw new Error('Destination research could not be loaded. Please try again.');
+    if (!country.data) return { available: true as const, entries: [] };
     const result = await client
       .from('destination_research_entries')
       .select('id,category,subtype,title,summary,details,area,price_min,price_max,currency,price_unit,price_context,confidence,checked_at,valid_until,sources:destination_research_sources(id,source_type,label,url,checked_at,note)')
