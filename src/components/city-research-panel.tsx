@@ -1,23 +1,67 @@
 import { cityResearchFor } from '@/lib/city-research';
+import { cityTransportResearchFor } from '@/lib/city-transport-research';
 
 export function CityResearchPanel({ country, city, kind }: { country: string; city: string; kind: string }) {
   const research = cityResearchFor(country, city);
-  if (!research) return null;
-  const items = research.items.filter((item) => item.category === kind);
+  const transport = kind === 'transport' ? cityTransportResearchFor(country, city) : undefined;
+  const items = research?.items.filter((item) => item.category === kind) ?? [];
+
   return <section className="section city-research" aria-label={`Researched ${kind} for ${city}`}>
-    <div className="section-heading"><div><div className="eyebrow">GitHub research · independently curated</div><h2>{research.city}: researched recommendations</h2></div></div>
-    {kind === 'overview' && <p>{research.overview}</p>}
+    <div className="section-heading"><div><div className="eyebrow">Independently sourced destination research</div><h2>{city}: researched recommendations</h2></div></div>
+    {kind === 'overview' && research && <p>{research.overview}</p>}
     {items.length ? <div className="pick-grid">{items.map((item) => <article className="pick-card" key={item.name}>
       <div className="pick-tags"><span className="tag">{item.group}</span><span className="source-tag researched">Researched recommendation</span></div>
       <h3>{item.name}</h3>
       {item.area && <p className="pick-place">{item.area}</p>}
       <p>{item.summary}</p>
       <a className="text-link" href={item.source} target="_blank" rel="noopener noreferrer">Research source ↗</a>
-    </article>)}</div> : <p className="quiet">City research for this section is being expanded.</p>}
-    <details className="guide-links"><summary>Research sources and editorial scope</summary>
+    </article>)}</div> : kind !== 'overview' && kind !== 'transport' && <p className="quiet">No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.</p>}
+
+    {transport && <div className="city-transport-detail">
+      <p>{transport.summary}</p>
+      <p className="quiet">Transport facts and prices last checked: <strong>{transport.verifiedAt}</strong>. Fares are adult reference prices unless stated otherwise.</p>
+      <section className="section">
+        <h3>Public transport and other ways to move</h3>
+        <div className="pick-grid">{transport.modes.map((item) => <article className="pick-card" key={item.label}>
+          <h4>{item.label}</h4><p>{item.detail}</p>
+          <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
+        </article>)}</div>
+      </section>
+      <section className="section">
+        <h3>Single fares and ticket prices</h3>
+        <div className="pick-grid">{transport.fares.map((item) => <article className="pick-card" key={item.label}>
+          <div className="pick-tags"><span className="source-tag researched">Verified fare</span></div>
+          <h4>{item.label}</h4><strong>{item.amount}</strong><p>{item.detail}</p>
+          <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
+        </article>)}</div>
+      </section>
+      <section className="section">
+        <h3>Day passes and city cards</h3>
+        <div className="pick-grid">{transport.passes.map((item) => <article className="pick-card" key={item.label}>
+          <div className="pick-tags"><span className="source-tag researched">Pass / card</span></div>
+          <h4>{item.label}</h4><strong>{item.amount}</strong><p>{item.detail}</p>
+          <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
+        </article>)}</div>
+      </section>
+      <section className="section">
+        <h3>Taxis and ride-hailing</h3>
+        <div className="pick-grid">{transport.taxis.map((item) => <article className="pick-card" key={item.label}>
+          <h4>{item.label}</h4><p>{item.detail}</p>
+          <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
+        </article>)}
+        {transport.rideHailing.map((item) => <article className="pick-card" key={item.label}>
+          <h4>{item.label}</h4>{'amount' in item && item.amount && <strong>{item.amount}</strong>}<p>{item.detail}</p>
+          <a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a>
+        </article>)}</div>
+      </section>
+      <p className="quiet">{transport.caveat} Always check live service notices and the fare shown by the operator before departure.</p>
+    </div>}
+
+    {!research && !transport && <p className="quiet">No independently sourced city research has been published for this destination yet. This is a research gap, not a recommendation.</p>}
+    {research && <details className="guide-links"><summary>Research sources and editorial scope</summary>
       <p>{research.overview}</p>
       <ul>{research.sources.map((source) => <li key={source.url}><a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
-      <p className="quiet">Listings are research leads, not live availability. Confirm opening status, event dates, access rules and booking details directly before visiting. No prices or ratings are invented.</p>
-    </details>
+      <p className="quiet">Listings are research leads, not live availability. Confirm operating status, event dates, access rules and booking details directly before visiting. Prices and ratings are not inferred.</p>
+    </details>}
   </section>;
 }
