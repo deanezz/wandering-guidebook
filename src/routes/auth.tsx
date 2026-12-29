@@ -28,7 +28,7 @@ export const Route = createFileRoute('/auth')({
 });
 
 const AFTER_SIGN_IN = 'after-sign-in';
-const NEXT_PAGE = { membership: '/membership', saved: '/saved', account: '/account', checkout: '/checkout', trips: '/trips', flights: '/flights' } as const;
+const NEXT_PAGE = { membership: '/membership', saved: '/saved', account: '/account', checkout: '/membership', trips: '/trips', flights: '/flights' } as const;
 type AfterSignIn = keyof typeof NEXT_PAGE;
 const readNext = (value: unknown): AfterSignIn | undefined => (Object.keys(NEXT_PAGE) as AfterSignIn[]).find((key) => key === value);
 
