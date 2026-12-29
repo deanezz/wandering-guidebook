@@ -1,6 +1,6 @@
 export type CityResearchItem = {
   name: string;
-  category: 'stay' | 'restaurant' | 'activity' | 'nightlife' | 'gem' | 'trap' | 'transport';
+  category: 'stay' | 'restaurant' | 'activity' | 'nightlife' | 'gem' | 'trap' | 'transport' | 'city_pass' | 'taxi' | 'shopping' | 'practical';
   group: string;
   area?: string;
   summary: string;
