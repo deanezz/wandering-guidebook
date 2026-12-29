@@ -43,7 +43,7 @@ export const Route = createFileRoute('/destinations_/$country_/$destination')({
     ? { meta: [...pageMeta(`${loaderData.name}, ${loaderData.country}`, `${loaderData.name} with Elsewhere: first-hand stories and guides, when to go, what a day costs, places to stay, restaurants, things to do, nightlife and how to get around.`).meta, ...(loaderData.image ? [{ property: 'og:image', content: loaderData.image }, { name: 'twitter:image', content: loaderData.image }] : [])] }
     : { meta: [{ title: 'Destination | Elsewhere' }, { name: 'robots', content: 'noindex' }] },
   component: DestinationPage, errorComponent: LoadError,
-  notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>Draft page ready. Add the destination overview, best season, daily budget and your own recommendations.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
+  notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>This destination has not been published yet. Explore another destination or return to the country guide.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
 });
 
 function DestinationPage() {
@@ -68,7 +68,7 @@ function DestinationPage() {
         <article><h2>About {destination.name}</h2><p className="preserve-lines">{destination.description || 'Draft: describe the atmosphere, the best neighbourhoods and what makes this destination worth visiting.'}</p></article>
         <article><h2><MapPin size={18}/>Country and location</h2><p>{type} in <Link className="text-link" to="/destinations/$country" params={{ country: country.slug }}>{country.name}</Link>, {country.continent}.</p></article>
         <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{destination.best_time_to_visit || 'Draft: add the best months to visit, typical weather and seasonal events.'}</p></article>
-        <article><h2><Wallet size={18}/>Estimated daily budget</h2>{destination.average_daily_budget === null ? <p>Draft: add an indicative daily budget and explain what it includes.</p> : <p><strong className="budget-figure">{formatPrice({ price: destination.average_daily_budget, currency: destination.currency })}</strong> a day, per person. An indicative figure from my own trips; prices change.</p>}</article>
+        <article><h2><Wallet size={18}/>Estimated daily budget</h2>{destination.average_daily_budget === null ? <p>No daily budget has been published for this destination yet. Costs vary by season and travel style; check current accommodation, transport and attraction prices before planning.</p> : <p><strong className="budget-figure">{formatPrice({ price: destination.average_daily_budget, currency: destination.currency })}</strong> a day, per person. This is an indicative figure; confirm current costs before booking.</p>}</article>
       </div>
       <CityResearchPanel country={country.name} city={destination.name} kind="overview"/>
       <section className="section"><div className="section-heading"><div><div className="eyebrow">Free to read</div><h2>My personal travel experience</h2></div></div>
@@ -80,7 +80,7 @@ function DestinationPage() {
       {tab.kind
         ? <><div className={`picks-${tab.kind}`}><PicksContent kind={tab.kind} place={{ id: destination.id, name: destination.name, country: country.name }} search={filters.tab === tab.key ? filters.value : {}} onSearch={(value) => setFilters({ tab: tab.key, value })}/></div><CityResearchPanel country={country.name} city={destination.name} kind={tab.kind}/></>
         : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
-          : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>Draft itinerary slot: add a day-by-day route, travel times, key stops, food breaks and an estimated daily spend.</p></div>}
+          : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>No day-by-day itinerary has been published for this destination yet. You can build your own route in the trip planner.</p></div>}
     </section>}
   </main>;
 }
