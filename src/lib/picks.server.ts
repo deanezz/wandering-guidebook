@@ -14,7 +14,7 @@ const PLACE = 'destination:destinations(name,slug,published,country:club_countri
 const PLACE_COLUMNS: string = `id,kind,destination_id,category,tags,name,area,summary,price,currency,price_estimated,rating,source,experience,provider,booking_url,details,published,is_free,address,latitude,longitude,website,cover_image,verified_at,${PLACE}`;
 const ACTIVITY_COLUMNS: string = `id,destination_id,category,name,area,description,estimated_price,currency,price_estimated,personal_rating,source,personal_experience,booking_provider,booking_url,duration,advance_booking,pass_name,published,premium_only,cover_image,verified_at,${PLACE}`;
 
-// free: what everyone may see; published: everything published (only after a membership check); own: the owner's drafts too.
+// free: explicitly free preview rows; published: all published rows attached to published destinations/countries during beta; own: the owner's drafts too.
 export type PickScope = { mode: 'free' } | { mode: 'published' } | { mode: 'own'; ownerId: string };
 
 const number = (value: number | null) => (value === null ? null : Number(value));
