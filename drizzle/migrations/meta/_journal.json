@@ -113,6 +113,13 @@
       "when": 1797553478604,
       "tag": "0015_collaborative_trips",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798562802503,
+      "tag": "0016_drop_unused_public_cover_read",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { flightDatesProblem, flightSearchSchema, type FlightEstimates, type FlightSource } from './flights';
 
 type FlightResult = { allowed: boolean; error: string; sources: FlightSource[]; estimates: FlightEstimates | null };
 
+// Signed-in travellers only: each search uses the metered airline-offers provider.
 export const findFlights = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => flightSearchSchema.parse(d))
   .handler(async ({ data }): Promise<FlightResult> => {
     const problem = flightDatesProblem(data, new Date());

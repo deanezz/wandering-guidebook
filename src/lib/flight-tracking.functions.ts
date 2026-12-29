@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { lookupFlight } from './flight-tracking.server';
 
 export const trackingInputSchema = z.object({
@@ -7,7 +8,9 @@ export const trackingInputSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose the flight date.').refine((value) => { const parsed = new Date(`${value}T00:00:00.000Z`); return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value; }, 'Choose a valid calendar date.'),
 });
 
+// Signed-in travellers only: each lookup uses the metered flight-status provider.
 export const trackFlight = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data) => trackingInputSchema.parse(data))
   .handler(async ({ data }) => {
     try {

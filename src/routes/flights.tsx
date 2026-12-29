@@ -8,6 +8,7 @@ import { findFlights } from '@/lib/flights.functions';
 import { formatPrice } from '@/lib/price-search';
 import { pageMeta } from '@/lib/page-meta';
 import { FlightTrackerPanel } from '@/components/flight-tracker-panel';
+import { useSession } from '@/hooks/use-session';
 
 type FlightUrl = { from?: string; to?: string; depart?: string; ret?: string; pax?: number; bags?: string; direct?: boolean; tracker?: boolean };
 
@@ -149,6 +150,7 @@ function AirportPicker({ label, value, onChange, placeholder }: { label: string;
 function Results({ trip }: { trip: FlightSearch }) {
   const search = useServerFn(findFlights);
   const run = useMutation({ mutationFn: search });
+  const { user, ready } = useSession();
   const result = run.data;
   const route = `${airportLabel(trip.from)} to ${airportLabel(trip.to)}`;
   const when = trip.ret ? `${longDate(trip.depart)} – ${longDate(trip.ret)}` : `${longDate(trip.depart)}, one-way`;
@@ -158,10 +160,11 @@ function Results({ trip }: { trip: FlightSearch }) {
     <p className="flight-trip" role="status"><strong>{route}</strong> · {when} · {trip.passengers === 1 ? '1 passenger' : `${trip.passengers} passengers`}{trip.direct && ' · direct only'}{trip.bags !== 'none' && ` · ${trip.bags} bag`}</p>
     <section className="compare-source" aria-labelledby="flight-live-title">
       <h2 id="flight-live-title">Live prices for your dates</h2>
-      <p>Search airline offers through Duffel for these exact dates and passengers. No sign-in or paid membership is required.</p>
-      <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Searching Duffel…' : result ? 'Search again' : 'Search flights'}</button>
+      <p>Search airline offers through Duffel for these exact dates and passengers. Free with an Elsewhere account; no paid membership is required.</p>
+      {!ready ? <p role="status">Checking your sign-in…</p> : !user ? <p className="compare-note">Sign in to search live flight prices. <Link to="/auth" search={{ next: 'flights' }} className="text-link">Sign in to continue</Link></p>
+        : <button type="button" className="editor-button flight-run" disabled={run.isPending} onClick={() => run.mutate({ data: trip })}>{run.isPending ? 'Searching Duffel…' : result ? 'Search again' : 'Search flights'}</button>}
       {run.isPending && <p role="status">Searching airlines through Duffel…</p>}
-      {run.isError && <p role="alert" className="editor-error">The search could not be run right now. Please try again in a moment.</p>}
+      {run.isError && <p role="alert" className="editor-error">The search could not be run. Check that you are still signed in, then try again.</p>}
       {result?.error && <p role="alert" className="editor-error">{result.error}</p>}
       {result?.allowed && !result.error && <>
         <p>{found ? 'These are live airline offers returned by Duffel. Prices and availability can change; the fare is not reserved until a booking is completed. Bag allowances are shown when the airline supplies them.' : 'Duffel returned no offers for this trip. Try different dates or airports.'}</p>

@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Published place covers read" ON storage.objects;

@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
+import { useSession } from '@/hooks/use-session';
 import { trackFlight } from '@/lib/flight-tracking.functions';
 import type { TrackedFlight } from '@/lib/flight-tracking.server';
 
@@ -19,8 +21,10 @@ export function FlightTrackerPanel() {
   const [date, setDate] = useState(localDay());
   const search = useServerFn(trackFlight);
   const run = useMutation({ mutationFn: search });
+  const { user, ready } = useSession();
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (!user) return;
     run.mutate({ data: { ident, date } });
   }
   const result = run.data;
@@ -35,10 +39,11 @@ export function FlightTrackerPanel() {
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
           </label>
         </div>
-        <button className="editor-button" disabled={run.isPending}>{run.isPending ? 'Checking FlightAware…' : 'Track flight'}</button>
+        {!ready ? <p role="status">Checking your sign-in…</p> : !user ? <p className="compare-note">Sign in to track a flight. <Link to="/auth" search={{ next: 'flights' }} className="text-link">Sign in to continue</Link></p>
+          : <button className="editor-button" disabled={run.isPending}>{run.isPending ? 'Checking FlightAware…' : 'Track flight'}</button>}
       </form>
       {run.isPending && <p role="status" className="compare-note">Checking the latest available flight status…</p>}
-      {run.isError && <p role="alert" className="editor-error">The flight could not be checked. Please try again.</p>}
+      {run.isError && <p role="alert" className="editor-error">The flight could not be checked. Check that you are still signed in, then try again.</p>}
       {result?.error && <p role="alert" className="editor-error compare-note">{result.error}</p>}
       {result && !result.error && <section className="flight-results" aria-live="polite">
         <p className="compare-note">Source: {result.provider} · Checked {displayTime(result.checkedAt)}</p>
