@@ -15,3 +15,6 @@ import { readDestination } from './countries.functions';
 export const destinationOptions = (country: string, destination: string) => queryOptions({queryKey:['destination',country,destination],queryFn:() => readDestination({data:{country,destination}}),staleTime:60000});
 import { listSavedDetails } from './saved.functions';
 export const savedDetailsOptions = () => queryOptions({queryKey:['saved-details'],queryFn:() => listSavedDetails(),staleTime:30000});
+
+import { listDestinationResearch } from './destination-research.functions';
+export const destinationResearchOptions = (destinationId: string) => queryOptions({queryKey:['destination-research',destinationId],queryFn:() => listDestinationResearch({data:{destinationId}}),staleTime:60000});

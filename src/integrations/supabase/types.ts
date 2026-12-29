@@ -1245,6 +1245,124 @@ export type Database = {
         }
         Relationships: []
       }
+      destination_research_entries: {
+        Row: {
+          area: string
+          category: string
+          checked_at: string
+          confidence: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          details: string
+          destination_id: string
+          id: string
+          price_context: string
+          price_max: number | null
+          price_min: number | null
+          price_unit: string
+          status: string
+          subtype: string
+          summary: string
+          title: string
+          updated_at: string
+          valid_until: string | null
+        }
+        Insert: {
+          area?: string
+          category: string
+          checked_at?: string
+          confidence: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          details?: string
+          destination_id: string
+          id?: string
+          price_context?: string
+          price_max?: number | null
+          price_min?: number | null
+          price_unit?: string
+          status?: string
+          subtype?: string
+          summary?: string
+          title: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          area?: string
+          category?: string
+          checked_at?: string
+          confidence?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          details?: string
+          destination_id?: string
+          id?: string
+          price_context?: string
+          price_max?: number | null
+          price_min?: number | null
+          price_unit?: string
+          status?: string
+          subtype?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "destination_research_entries_destination_id_fkey"
+            columns: ["destination_id"]
+            isOneToOne: false
+            referencedRelation: "destinations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      destination_research_sources: {
+        Row: {
+          checked_at: string
+          created_at: string
+          entry_id: string
+          id: string
+          label: string
+          note: string
+          source_type: string
+          url: string
+        }
+        Insert: {
+          checked_at?: string
+          created_at?: string
+          entry_id: string
+          id?: string
+          label: string
+          note?: string
+          source_type: string
+          url: string
+        }
+        Update: {
+          checked_at?: string
+          created_at?: string
+          entry_id?: string
+          id?: string
+          label?: string
+          note?: string
+          source_type?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "destination_research_sources_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "destination_research_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
