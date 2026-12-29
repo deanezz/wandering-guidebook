@@ -1245,7 +1245,6 @@ export type Database = {
         }
         Relationships: []
       }
-    }
       destination_research_entries: {
         Row: {
           area: string
@@ -1364,6 +1363,7 @@ export type Database = {
           },
         ]
       }
+    }
     Views: {
       [_ in never]: never
     }
