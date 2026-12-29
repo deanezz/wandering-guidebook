@@ -101,7 +101,7 @@ function Dashboard({ data }: { data: AccountData }) {
         {saved.isLoading ? <p className="quiet">Loading your saved collection…</p> : savedCount ? <div className="dashboard-saved-list">{(saved.data?.destinations ?? []).slice(0,3).map((item) => <Link key={item.id} to="/destinations/$country/$destination" params={{country:item.country,destination:item.slug}}><strong>{item.name}</strong><small>{item.countryName}</small></Link>)}{(saved.data?.recommendations ?? []).slice(0,2).map((item) => <span key={item.id}><strong>{item.name}</strong><small>{item.kind} · {item.city}</small></span>)}</div> : <p className="quiet">Save destinations and recommendations to build your personal travel collection.</p>}
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Crown size={14}/> Membership & spending</div><h2>Your account value</h2></div><Link to="/account" search={{tab:'billing'}} className="text-link">Receipts <ArrowUpRight size={14}/></Link></div>
-        <p>{data.membership.member ? (data.membership.lifetime ? 'Lifetime membership is active.' : 'Your Premium membership is active.') : 'You have free beta access.'}</p>
+        <p>{data.membership.member ? (data.membership.lifetime ? 'Legacy lifetime membership on record.' : 'Legacy monthly membership on record.') : 'You have free beta access.'}</p>
         <div className="dashboard-spend"><strong>{paid.length}</strong><span>verified membership payments</span></div>
         {Object.entries(totals).map(([currency, amount]) => <p key={currency} className="quiet">Membership payments recorded: {formatMinor(amount, currency)}. This is not your total travel spending.</p>)}
         <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
@@ -158,7 +158,7 @@ function MembershipPanel({ data }: { data: AccountData }) {
   return <section className="account-panel" aria-labelledby="membership-title"><h2 id="membership-title">Free beta access</h2>
     {m.member ? <>
       <p className="premium-badge"><Crown size={14}/>{m.lifetime ? 'Lifetime member' : 'Monthly member'}</p>
-      <p>{m.lifetime ? 'All Elsewhere beta features are free. Your legacy lifetime membership record is retained for billing history.' : m.monthly?.ending ? `Your monthly plan has been cancelled. You keep access until ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your last payment didn’t go through. Please update your payment method to keep your access.' : `Your monthly plan renews on ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
+      <p>{m.lifetime ? 'All Elsewhere beta features are free. Your legacy lifetime membership record is retained for billing history.' : m.monthly?.ending ? `Your previous monthly plan was cancelled; its paid period ended ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your previous plan had a payment issue. All Elsewhere beta features are free regardless.' : `Your previous monthly plan was scheduled through ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
       <div className="member-actions">
         {!m.lifetime && <Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button">Switch to lifetime</Link>}
         {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel plan'}<ArrowUpRight size={15}/></button>}
