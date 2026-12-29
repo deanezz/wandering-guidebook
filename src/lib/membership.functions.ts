@@ -2,7 +2,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { MEMBERSHIP_PRICES } from './paddle-env';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { premiumPreview } from './guide-sections';
+import { memberSections, readPremium } from './guide-sections';
 
 export const getMembership = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { loadMembership } = await import('./membership.server');
@@ -14,15 +14,21 @@ export const getMembership = createServerFn({ method: 'GET' }).middleware([requi
   };
 });
 
-// Public guide pages may expose section names and generic teasers only.
-// The section text lives in travel_post_booking_details and must never be
-// returned by this unauthenticated function.
+// During the free beta, the owner explicitly publishes guide sections by
+// publishing the post and listing their keys in premium_sections. Drafts and
+// unlisted sections remain private; the private details table is never queried
+// unless the parent post is published.
 export const readPremiumGuide = createServerFn({ method: 'GET' }).inputValidator(z.object({ slug: z.string().max(250) })).handler(async ({ data }) => {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const post = await supabaseAdmin.from('travel_posts').select('premium_sections').eq('slug', data.slug).eq('status', 'published').maybeSingle();
+  const post = await supabaseAdmin.from('travel_posts').select('id,premium_sections').eq('slug', data.slug).eq('status', 'published').maybeSingle();
   if (post.error) throw new Error('This guide could not be loaded.');
-  if (!post.data) return { access: true as const, sections: [] };
-  return { access: true as const, sections: premiumPreview(post.data.premium_sections ?? []) };
+  if (!post.data || !post.data.premium_sections?.length) return { access: true as const, sections: [] };
+  const details = await supabaseAdmin.from('travel_post_booking_details').select('sections').eq('post_id', post.data.id).maybeSingle();
+  if (details.error) throw new Error('This guide could not be loaded.');
+  if (!details.data) return { access: true as const, sections: [] };
+  const allowed = new Set(post.data.premium_sections);
+  const premium = readPremium(details.data.sections);
+  return { access: true as const, sections: memberSections(premium).filter((section) => allowed.has(section.key)) };
 });
 
 export const resolveMembershipPrice = createServerFn({ method: 'GET' }).inputValidator(z.object({ priceId: z.enum(MEMBERSHIP_PRICES) })).handler(async () => {
