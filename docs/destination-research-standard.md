@@ -6,7 +6,7 @@ The authoritative scope is every published row in `public.destinations` across e
 
 ## Required categories per destination
 
-1. Transport: all applicable modes (metro, suburban/intercity rail, bus, tram, ferry, cable car/funicular, bike share, airport links, walking/accessibility).
+1. Transport: all applicable modes (metro, suburban/intercity rail, bus, tram, ferry, cable car/funicular, bike share, scooter/car share, airport links, walking/accessibility) plus night services, last departures and replacement buses where published.
 2. City passes: transit passes and combined attraction cards, validity, inclusions, exclusions and current price.
 3. Taxi: regulated taxi rules/fares and example trips where a credible source supports them.
 4. Nightlife: real venues, districts, event calendars, entry/cover information and age/door rules where published.
