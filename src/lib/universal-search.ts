@@ -20,10 +20,12 @@ export function inferSearchCategory(query: string): { category: SearchCategory; 
   const normalized = normalizeSearchText(query);
   if (!normalized) return { category: 'all', location: '' };
   for (const hint of CATEGORY_HINTS) {
-    const term = hint.terms.find((candidate) => new RegExp(`(?:^|\\\\s)${candidate.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?:$|\\\\s)`, 'i').test(normalized));
+    const term = hint.terms.find((candidate) =>
+      normalized === candidate || normalized.startsWith(candidate + ' ') || normalized.endsWith(' ' + candidate) || normalized.includes(' ' + candidate + ' ')
+    );
     if (term) {
       const location = normalized
-        .replace(new RegExp(`(?:^|\\\\s)${term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}(?=$|\\\\s)`, 'i'), ' ')
+        .replace(term, ' ')
         .replace(/\\b(in|to|near|at|for|around)\\b/g, ' ')
         .replace(/\\s+/g, ' ')
         .trim();
