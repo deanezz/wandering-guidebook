@@ -43,3 +43,9 @@
  .trip-drag-hint { display:none; }
  .trip-booking-discovery { display:grid; grid-template-columns:1fr; }
 }
+
+.trip-packing-summary{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:14px 0 20px}
+.trip-packing-summary>div:first-child{display:flex;align-items:baseline;gap:5px}.trip-packing-summary>div:first-child strong{font-family:Georgia,serif;font-size:25px;font-weight:500}.trip-packing-summary>div:first-child span,.trip-packing-summary small{font-size:11px;color:var(--muted-foreground)}
+.trip-packing-progress{height:7px;border-radius:99px;background:var(--secondary);overflow:hidden}.trip-packing-progress span{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .2s}
+.trip-packing-groups{display:grid;gap:22px}.trip-packing-group-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.trip-packing-group-heading h3{font-family:Georgia,serif;font-size:19px;font-weight:500;margin:0}.trip-packing-group-heading span{font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+@media(max-width:480px){.trip-packing-summary{grid-template-columns:auto 1fr}.trip-packing-summary small{grid-column:1/-1}}
