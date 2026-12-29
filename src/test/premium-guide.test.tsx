@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PremiumGuide } from '@/components/premium-guide';
 
@@ -17,10 +17,11 @@ describe('published guide details', () => {
     expect(await screen.findByText('Stay near the river.')).toBeInTheDocument();
     expect(screen.getByText('Free guide')).toBeInTheDocument();
   });
-  it('does not render a membership upsell when a guide has no extra sections', async () => {
+  it('renders nothing when a published guide has no extra sections', async () => {
     call.mockResolvedValue({ access: true, sections: [] });
     renderGuide();
-    expect(await screen.findByText('Loading guide details…')).toBeInTheDocument();
+    await waitFor(() => expect(call).toHaveBeenCalled());
     expect(screen.queryByText('Member sign-in')).toBeNull();
+    expect(screen.queryByText('What the full guide covers')).toBeNull();
   });
 });
