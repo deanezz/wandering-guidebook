@@ -33,10 +33,14 @@ const official = {
   portoAndante: 'https://andante.pt/comprar/andante-azul/',
   portoTour: 'https://stcp.pt/en/tourist-titles',
   portoCard: 'https://backoffice.visitporto.travel/en-GB/porto-card-faqs',
-  portoAirport: 'https://visitporto.travel/en-GB/plan-your-trip-essential',
+  portoAirport: 'https://backoffice.visitporto.travel/en-GB/faq',
   spTrans: 'https://www.sptrans.com.br/tarifas',
   spMetro: 'https://www.metro.sp.gov.br/wp-content/uploads/2026/01/Painel-tarifario.pdf',
+  spGru: 'https://www.gru.com.br/en/passenger/to-from-gru-airport/train',
+  spCongonhas: 'https://www.aenabrasil.com.br/en/airports/congonhas-airport/getting-there.html',
   medellinMetro: 'https://www.metrodemedellin.gov.co/usuarios',
+  medellinTaxi: 'https://www.medellin.gov.co/es/sala-de-prensa/noticias/desde-este-lunes-2-de-febrero-regiran-las-nuevas-tarifas-de-taxi-en-medellin/',
+  medellinAirportBus: 'https://www.combusessa.com/como-llegar-aeropuerto-medellin?locale=en',
   civica: 'https://metrodemedellin.gov.co/en/users/how-to-travel-in-the-medellin-metro',
   tokyoSubway: 'https://www.tokyometro.jp/en/ticket/travel/index.html',
   tokyoTaxi: 'https://www.taxi-tokyo.or.jp/english/call/pricelist.html',
@@ -48,6 +52,7 @@ const official = {
   hanoiMetro: 'https://metrohanoi.vn/en/metro-network/thong-tin-nha-ga/',
   hanoiFare: 'https://metrohanoi.vn/en/afc-tickets/gia-ve-cac-tuyen-metro-1/',
   hanoiTicketTypes: 'https://metrohanoi.vn/en/afc-tickets/cac-loai-the-ve/',
+  hanoiAirportBus: 'https://hanoibus.com/route/86-noi-bai-airport-city-center',
   hanoiIntegrated: 'https://dtinews.dantri.com.vn/vietnam-today/hanoi-launches-integrated-ticket-for-buses-metro-20261002094341975.htm',
   grabVietnam: 'https://www.grab.com/vn/en/transport/car/',
   uberMedellin: 'https://www.uber.com/global/en/r/cities/medellin-antioquia-co/',
@@ -90,7 +95,8 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     country: 'Portugal', city: 'Porto', verifiedAt: '2026-12-29',
     summary: 'Porto uses the integrated Andante network across Metro do Porto, STCP buses, CP urban trains and participating UNIR services. Fares depend on zones, not the vehicle type. The historic tram and Guindais funicular have separate tourist-oriented tickets.',
     modes: [
-      { label: 'Metro do Porto', detail: 'The six-line light-rail/metro network serves the airport, central Porto and several neighbouring municipalities. Validate the correct Andante zone before boarding.', sourceLabel: 'Andante – tickets and fares', sourceUrl: official.portoAndante },
+      { label: 'Metro do Porto', detail: 'The six-line light-rail/metro network serves the airport, central Porto and several neighbouring municipalities. Airport Line E (Violet) runs from Aeroporto to Estádio do Dragão; Trindade/Bolhão take about 30 minutes. Validate the correct Andante zone before boarding.', sourceLabel: 'Andante – tickets and fares', sourceUrl: official.portoAndante },
+      { label: 'Airport buses', detail: 'STCP lines 601 and 602 also connect Francisco Sá Carneiro Airport with the city. Check the operator timetable and current fare before departure.', sourceLabel: 'Visit Porto – airport transport FAQ', sourceUrl: official.portoAirport },
       { label: 'STCP buses', detail: 'City buses cover districts outside the Metro network and provide useful late-evening connections. Integrated Andante tickets are valid on participating services.', sourceLabel: 'STCP – tariff', sourceUrl: 'https://stcp.pt/en/travel/tariff' },
       { label: 'CP urban rail', detail: 'Useful for suburban trips such as the coastal line. Andante coverage depends on the route and zone; check the route planner before assuming a ticket is valid.', sourceLabel: 'Andante – network', sourceUrl: 'https://andante.pt/' },
       { label: 'Historic tram and funicular', detail: 'The historic tram routes and Guindais funicular are not included in the Andante Tour tourist ticket; buy the operator's separate ticket.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
@@ -99,6 +105,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     fares: [
       { label: 'Andante occasional Z2', amount: '€1.40', detail: 'Single journey for two zones; the required zone count depends on the origin and destination.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
       { label: 'Andante occasional Z3', amount: '€1.85', detail: 'Single journey for three zones.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
+      { label: 'Andante occasional Z4', amount: '€2.30', detail: 'Single journey for four zones; the airport-to-central Porto route requires the correct zone count. The Andante Azul support card itself costs €0.60.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
     ],
     passes: [
       { label: 'Andante 24-hour Z2', amount: '€5.35', detail: 'Unlimited journeys within the selected two-zone area for 24 hours; higher zones cost more.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
@@ -119,6 +126,8 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     summary: 'São Paulo is a large metropolitan network: Metro and CPTM commuter rail connect with SPTrans municipal buses. Bilhete Único integrates eligible bus and rail journeys; plan around the exact station and district because road traffic can make taxis slow.',
     modes: [
       { label: 'Metro and CPTM commuter rail', detail: 'The rail network is the fastest way across many central and longer-distance corridors. Metro and CPTM have a standard single fare; integration with municipal buses uses Bilhete Único.', sourceLabel: 'Metrô – 2026 fare panel', sourceUrl: official.spMetro },
+      { label: 'Airport transfers – Guarulhos (GRU)', detail: 'CPTM Line 13-Jade serves the airport station and connects at Engenheiro Goulart to Line 12; the Airport Express runs from Luz hourly from 05:00 to midnight. A free airport shuttle links the train station with the other terminals.', sourceLabel: 'GRU Airport – train access', sourceUrl: official.spGru },
+      { label: 'Airport transfers – Congonhas (CGH)', detail: 'The nearest Metro station is São Judas on Line 1-Blue, about 3 km away; airport buses 609J-10 and 875A-10 connect from the station. Confirm the current bus route before travel.', sourceLabel: 'Aena – Congonhas airport access', sourceUrl: official.spCongonhas },
       { label: 'SPTrans municipal buses', detail: 'Extensive city bus network. A standard bus fare is separate from rail unless using an eligible integrated fare/product.', sourceLabel: 'SPTrans – current fares', sourceUrl: official.spTrans },
       { label: 'Bicycle share and walking', detail: 'Bike Itaú and cycle routes can be useful for selected districts; check dock/app availability and route safety. Walking is practical within neighbourhood clusters, but avoid assuming short map distances mean quick cross-city trips.', sourceLabel: 'Prefeitura de São Paulo – mobility', sourceUrl: 'https://www.prefeitura.sp.gov.br/cidade/secretarias/mobilidade/' },
     ],
@@ -157,7 +166,8 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Tourist unlimited day pass', amount: 'No citywide unlimited tourist day pass verified', detail: 'Cívica is a stored-value/integrated fare card, not an unlimited attraction or transport pass. Compare the actual number of trips before loading balance.', sourceLabel: 'Cívica – card information', sourceUrl: 'https://civica.metrodemedellin.gov.co/tarjeta-civica' },
     ],
     taxis: [
-      { label: 'Licensed taxis', detail: 'Use an official taxi rank or a dispatch app; agree the meter/official tariff applies and keep the receipt. A current 2026 city tariff was not confirmed in this research batch.', sourceLabel: 'Medellín Metro – visitor transport', sourceUrl: 'https://www.metrodemedellin.gov.co/' },
+      { label: 'Licensed taxis', amount: 'Basic flagfall COP 5,900 · minimum COP 8,300 · airport COP 132,000', detail: 'Medellín’s 2026 official basic-taxi tariff: COP 5,900 initial flagfall, COP 200 per 82 m, COP 300 per 60 seconds waiting and COP 8,300 minimum fare. The basic taxi city–José María Córdova Airport fare is COP 132,000; electric and luxury taxi fares differ.', sourceLabel: 'Medellín Mayor’s Office – 2026 taxi tariff', sourceUrl: official.medellinTaxi },
+      { label: 'Airport bus – José María Córdova (MDE)', amount: 'COP 20,000 per adult, one way', detail: 'COMBUSES links the airport with San Diego and other city stops, with services reported 24 hours a day. The bus is usually the lower-cost airport option; check the current stop and schedule before boarding.', sourceLabel: 'COMBUSES – airport bus', sourceUrl: official.medellinAirportBus },
     ],
     rideHailing: [
       { label: 'Uber', amount: 'Sample UberX routes: about COP 15,753–26,936', detail: 'Uber’s city page displays sample averages for selected popular routes (for example San Fernando Plaza and Parques de San Carlos). These are not a general 5 km tariff; prices change by route, time, traffic and demand. Enter your exact pickup and destination for a live estimate.', sourceLabel: 'Uber – Medellín city page', sourceUrl: official.uberMedellin },
@@ -171,7 +181,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Tokyo Metro and Toei Subway', detail: 'The visitor subway pass covers all lines of these two operators for its chosen duration.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
       { label: 'JR East and private rail', detail: 'JR Yamanote and other JR/private lines are not included in the Tokyo Subway Ticket. Use an IC card or operator ticket for those journeys.', sourceLabel: 'JR East – tickets', sourceUrl: 'https://www.jreast.co.jp/e/' },
       { label: 'Buses and streetcar', detail: 'Toei buses and the Toden Arakawa streetcar are useful in areas not served directly by the subway; subway passes do not automatically cover all bus or JR journeys.', sourceLabel: 'Toei Transportation', sourceUrl: 'https://www.kotsu.metro.tokyo.jp/eng/' },
-      { label: 'Monorail and water transport', detail: 'Tokyo Monorail links Haneda Airport with Hamamatsucho. River and bay boats are mainly sightseeing/limited-route services; check the specific operator timetable.', sourceLabel: 'Tokyo Monorail', sourceUrl: 'https://www.tokyo-monorail.co.jp/english/' },
+      { label: 'Airport rail and water transport', detail: 'Tokyo Monorail links Haneda Airport with Hamamatsucho; Narita Airport is served by JR Narita Express and Keisei Skyliner. River and bay boats are mainly sightseeing/limited-route services; check the specific operator timetable.', sourceLabel: 'Tokyo Monorail', sourceUrl: 'https://www.tokyo-monorail.co.jp/english/' },
       { label: 'Bike share and walking', detail: 'Bike-share systems operate in selected wards; check the local app and return-zone rules. Walking is often the easiest way to connect nearby station exits and neighbourhoods.', sourceLabel: 'GO TOKYO – getting around', sourceUrl: 'https://www.gotokyo.org/en/plan/getting-around/' },
     ],
     fares: [
@@ -197,7 +207,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'BTS Skytrain', detail: 'Green Line and extensions serve major shopping and business corridors. Single fares are distance-based; the One-Day Pass is only for the Green Line.', sourceLabel: 'BTS – routes and fares', sourceUrl: 'https://www.bts.co.th/eng/routemap.html' },
       { label: 'MRT Subway', detail: 'Blue and Purple lines provide separate rail coverage and ticketing from BTS. Contactless bank-card acceptance and line rules can vary; check the operator before travel.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
       { label: 'Airport Rail Link and SRT Red Line', detail: 'Airport Rail Link serves Suvarnabhumi Airport; SRT Red Line serves Don Mueang and northern corridors. They use separate fares from BTS/MRT.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
-      { label: 'Buses', detail: 'BMTA and other bus operators serve routes not covered by rail. Route, air-conditioning and fare types vary; use a live route planner and carry a payment alternative.', sourceLabel: 'Thailand – public transportation in Bangkok', sourceUrl: 'https://thailand.go.th/public/guide-book-detail/002_011' },
+      { label: 'Buses and BRT', detail: 'BMTA and other bus operators serve routes not covered by rail. The BRT Sathorn–Ratchaphruek route runs on dedicated lanes. Bangkok Metropolitan Administration also operates free BMA Feeder electric buses and boats on selected links to BTS/MRT/ARL and piers; check the active routes.', sourceLabel: 'Invest Bangkok – transport', sourceUrl: official.bangkokTransport },
       { label: 'River and canal boats', detail: 'Chao Phraya river boats and canal boat services can be faster than road transport on suitable corridors. Routes, flags and fares differ by operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
       { label: 'Motorcycle taxis and tuk-tuks', detail: 'Useful for short last-mile trips, but agree a price before starting if it is not metered/app-quoted. Helmets and road-safety conditions matter.', sourceLabel: 'Thailand – public transportation in Bangkok', sourceUrl: 'https://thailand.go.th/public/guide-book-detail/002_011' },
     ],
@@ -229,6 +239,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     modes: [
       { label: 'Hanoi Metro', detail: 'The Cat Linh–Ha Dong and Nhon–Hanoi Station routes are operating; check the live route map and service notices because the lines do not reach every tourist district.', sourceLabel: 'Hanoi Metro – station and fare information', sourceUrl: official.hanoiMetro },
       { label: 'Public buses and BRT', detail: 'Subsidised city buses and the BRT corridor cover many districts not directly served by metro. Integrated electronic tickets can be used across eligible bus and metro services.', sourceLabel: 'DTiNews – integrated ticket rollout', sourceUrl: official.hanoiIntegrated },
+      { label: 'Airport express bus 86', detail: 'Hanoibus route 86 links Noi Bai Airport with Hanoi Railway Station via the Old Quarter area. The operator publishes the route and fare; check the latest timetable and terminal stop before travel.', sourceLabel: 'Hanoibus – route 86', sourceUrl: official.hanoiAirportBus },
       { label: 'Taxis and motorcycle taxis', detail: 'Use a reputable app or a clearly marked licensed taxi. Confirm the vehicle and fare method in the app; do not accept unsolicited rides from touts.', sourceLabel: 'Grab Vietnam – transport services', sourceUrl: 'https://www.grab.com/vn/en/transport/' },
       { label: 'Walking and cycling', detail: 'Walking is practical in the Old Quarter and around Hoan Kiem Lake, but pavements are often obstructed. Shared cycling is less comprehensive than in many European cities; check local availability rather than assuming docked bike share.', sourceLabel: 'Visit Hanoi – getting around', sourceUrl: 'https://visithanoi.hanoi.gov.vn/' },
     ],
