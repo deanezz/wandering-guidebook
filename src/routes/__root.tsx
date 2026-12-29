@@ -79,14 +79,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Route-level metadata overrides these defaults. Never add a root og:image or
+    // twitter:image: every page without its own would inherit the root preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Elsewhere — The travel club built on real trips" },
-      { name: "description", content: "Personal travel stories, complete city guides, best-value stays, tickets and nightlife from first-hand trips across 25 countries." },
+      { title: "Elsewhere — Discover, plan and travel better" },
+      { name: "description", content: "Discover destinations, explore practical travel guides, compare travel options and organise your journeys with Elsewhere." },
       { name: "author", content: "Elsewhere" },
       { property: "og:title", content: "Elsewhere — The travel club built on real trips" },
       { property: "og:description", content: "Personal travel stories, complete city guides, best-value stays, tickets and nightlife from first-hand trips across 25 countries." },
