@@ -72,7 +72,7 @@ function Picks() {
             <label className="editor-label">Recommended booking provider<input value={pick.provider} onChange={(e) => edit('provider', e.target.value)} placeholder="e.g. the venue’s own site" maxLength={120}/></label>
           </div>
           <label className="editor-label">{pick.source === 'personal' ? 'My experience and honest recommendation' : 'Why it is recommended'}<textarea rows={4} value={pick.experience} onChange={(e) => edit('experience', e.target.value)} maxLength={5000}/></label>
-          <label className="editor-label">Who can see it once published<select value={pick.is_free ? 'free' : 'premium'} onChange={(e) => edit('is_free', e.target.value === 'free')}><option value="premium">Premium members only</option><option value="free">Everyone (free preview)</option></select></label>
+          <label className="editor-label">Beta visibility<select value={pick.is_free ? 'free' : 'premium'} onChange={(e) => edit('is_free', e.target.value === 'free')}><option value="free">Everyone — free during beta</option></select></label>
           {kind !== 'activity' && <><div className="editor-fields">
             <label className="editor-label">Address<input value={pick.address} onChange={(e) => edit('address', e.target.value)} maxLength={300}/></label>
             <label className="editor-label">Latitude (for the map)<input inputMode="decimal" value={pick.latitude ?? ''} onChange={(e) => edit('latitude', number(e.target.value))} placeholder="e.g. 38.7139"/></label>
@@ -82,7 +82,7 @@ function Picks() {
           <CoverField label="Photo" value={pick.cover_image} onChange={(path) => edit('cover_image', path)}/>
           <label className="editor-label">Last verified (the day you last checked the price and link)<input type="date" value={pick.verified_at} onChange={(e) => edit('verified_at', e.target.value)}/></label>
           <label className="editor-label">Direct booking link<input type="url" value={pick.booking_url} onChange={(e) => edit('booking_url', e.target.value)} placeholder="https://" maxLength={600}/></label>
-          <div className="editor-save">{pick.id && <button className="editor-button secondary" disabled={removing.isPending} onClick={() => pick.id && removing.mutate({ data: { id: pick.id, kind: pick.kind } })}>Remove</button>}<button className="editor-button secondary" disabled={saving.isPending} onClick={() => submit(false)}>{saving.isPending ? 'Saving…' : 'Save private draft'}</button><button className="editor-button" disabled={saving.isPending} onClick={() => submit(true)}>{saving.isPending ? 'Saving…' : 'Publish for members'}</button></div>
+          <div className="editor-save">{pick.id && <button className="editor-button secondary" disabled={removing.isPending} onClick={() => pick.id && removing.mutate({ data: { id: pick.id, kind: pick.kind } })}>Remove</button>}<button className="editor-button secondary" disabled={saving.isPending} onClick={() => submit(false)}>{saving.isPending ? 'Saving…' : 'Save private draft'}</button><button className="editor-button" disabled={saving.isPending} onClick={() => submit(true)}>{saving.isPending ? 'Saving…' : 'Publish for everyone'}</button></div>
         </> : <div className="editor-empty"><h2>Your recommendations</h2><p>Choose one to edit, or add a new {config.singular}.</p><button className="editor-button" onClick={() => start(blankPick(kind))}><Plus size={16}/>New {config.singular}</button></div>}
       </section>
     </div>
