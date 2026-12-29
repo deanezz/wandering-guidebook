@@ -23,12 +23,48 @@ function Notifications() {
   const [draft, setDraft] = useState({ title: '', detail: '', date: '' });
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) setItems(parsed.filter((x) => x && typeof x.id === 'string')); }
-      const prefs = localStorage.getItem(PREF_KEY);
-      if (prefs) setPreferences((p) => ({ ...p, ...JSON.parse(prefs) }));
-    } catch { /* Keep the centre usable if local data is damaged. */ }
+    const preserveRecovery = (key: string, raw: string) => {
+      try {
+        const recoveryKey = key + '-recovery';
+        if (localStorage.getItem(recoveryKey) === null) localStorage.setItem(recoveryKey, raw);
+      } catch {
+        // Storage may be full or disabled; keep the current session usable.
+      }
+    };
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Invalid notification data');
+        const valid = parsed.filter((item): item is Notice =>
+          !!item && typeof item === 'object' &&
+          typeof item.id === 'string' && typeof item.title === 'string' &&
+          typeof item.detail === 'string' &&
+          ['reminder', 'trip', 'booking'].includes(item.category) &&
+          typeof item.date === 'string' && typeof item.read === 'boolean' &&
+          typeof item.createdAt === 'string'
+        );
+        if (valid.length !== parsed.length) preserveRecovery(KEY, raw);
+        setItems(valid.slice(0, 100));
+      } catch {
+        preserveRecovery(KEY, raw);
+      }
+    }
+    const prefs = localStorage.getItem(PREF_KEY);
+    if (prefs) {
+      try {
+        const parsed: unknown = JSON.parse(prefs);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid preferences');
+        const value = parsed as Partial<Preferences>;
+        setPreferences({
+          reminders: typeof value.reminders === 'boolean' ? value.reminders : true,
+          tripUpdates: typeof value.tripUpdates === 'boolean' ? value.tripUpdates : true,
+          bookingUpdates: typeof value.bookingUpdates === 'boolean' ? value.bookingUpdates : true,
+        });
+      } catch {
+        preserveRecovery(PREF_KEY, prefs);
+      }
+    }
     setReady(true);
   }, []);
   useEffect(() => { if (ready) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* Storage may be unavailable. */ } } }, [items, ready]);
