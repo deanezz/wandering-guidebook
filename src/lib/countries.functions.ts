@@ -39,8 +39,8 @@ export const readDestination = createServerFn({ method: 'GET' }).inputValidator(
   const { cover_image, average_daily_budget, ...destination } = found.data;
   const [signed, plans] = await Promise.all([
     cover_image ? client.storage.from(BUCKET).createSignedUrl(cover_image,MEDIA_LINK_SECONDS) : null,
-    // Itineraries marked as free; Premium ones are only released after a membership check.
-    client.from('itineraries').select('id,title,description,duration_days,estimated_budget,currency').eq('destination_id', found.data.id).eq('published', true).eq('premium_only', false).order('duration_days').limit(50),
+    // Every published itinerary is free during the beta.
+    client.from('itineraries').select('id,title,description,duration_days,estimated_budget,currency').eq('destination_id', found.data.id).eq('published', true).order('duration_days').limit(50),
   ]);
   if (plans.error) throw new Error('This destination could not be loaded. Please try again.');
   return { itineraries: (plans.data ?? []).map((i) => ({ ...i, estimated_budget: i.estimated_budget === null ? null : Number(i.estimated_budget) })), country: { slug: country.data.slug, name: country.data.name, flag: country.data.flag, continent: country.data.continent }, destination: { ...destination, average_daily_budget: average_daily_budget === null ? null : Number(average_daily_budget), image: signed?.data?.signedUrl ?? '' } };
