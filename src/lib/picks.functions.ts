@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { ownsCover } from './countries';
 import { PICK_KIND_KEYS, pickSchema, type Pick } from './picks';
 
-// Free preview: how many published recommendations exist per destination and group. Never names, prices or notes.
+// Public aggregate counts for published recommendations.
 export const getPickCounts = createServerFn({ method: 'GET' }).handler(async () => {
   const { publicClient } = await import('./posts.server');
   const { data, error } = await publicClient().rpc('club_pick_counts');
@@ -21,7 +21,7 @@ export const listFreePicks = createServerFn({ method: 'GET' }).inputValidator(z.
 export const listPicks = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ context, data }) => {
   const [{ mayReadPremium }, { loadPicks }] = await Promise.all([import('./membership.server'), import('./picks.server')]);
   if (!(await mayReadPremium(context.supabase, context.userId))) return { access: false as const, picks: [] as Pick[] };
-  // Membership is verified above; only then are the published recommendations read with elevated access.
+  // Authentication is verified above; all published recommendations are free during the beta.
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   return { access: true as const, picks: await loadPicks(supabaseAdmin, data.kind, { mode: 'published' }, 1000) };
 });
