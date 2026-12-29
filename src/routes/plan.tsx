@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Bus, CalendarDays, Check, CheckCircle2, Circle, Compass, Download, FileText, MapPin, MoreHorizontal, Plane, Plus, Share2, Sparkles, Ticket, Trash2, Utensils, Upload, Wallet, Users, X } from 'lucide-react';
 import { pageMeta } from '@/lib/page-meta';
 import { travelImage } from '@/lib/travel-images';
+import { summarizeTripBudget } from '@/lib/trip-budget';
 import './trip-workspace.css';
 
 export const Route = createFileRoute('/plan')({
@@ -157,11 +158,10 @@ function Plan() {
   const visibleStops = trip.stops.filter((s) => !selectedDate || s.date === selectedDate);
   const completed = trip.tasks.filter((t) => t.done).length;
   const progress = trip.tasks.length ? Math.round(completed / trip.tasks.length * 100) : 0;
-  const budgetLimit = Number(trip.budget) || 0;
-  const expenseTotal = trip.expenses.reduce((sum, item) => sum + item.amount, 0);
-  const travellerCount = Math.max(1, Math.min(50, Number(trip.travellers) || 1));
-  const perPerson = expenseTotal / travellerCount;
-  const remainingBudget = budgetLimit > 0 ? budgetLimit - expenseTotal : null;
+  const budgetSummary = summarizeTripBudget(trip.expenses, trip.budget, trip.travellers);
+  const expenseTotal = budgetSummary.total;
+  const perPerson = budgetSummary.perPerson;
+  const remainingBudget = budgetSummary.remaining;
   const currencyFormat = (value: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: /^[A-Z]{3}$/.test(trip.currency) ? trip.currency : 'EUR', maximumFractionDigits: 2 }).format(value);
   const mapQuery = encodeURIComponent([visibleStops[0]?.location, trip.destination].filter(Boolean).join(', ') || trip.destination || 'World');
   const setField = (field: 'name' | 'destination' | 'start' | 'end' | 'budget' | 'notes', value: string) => setTrip((t) => ({ ...t, [field]: value }));
@@ -332,7 +332,7 @@ function Plan() {
         {tab === 'budget' && <div className="trip-content-panel"><div className="trip-day-heading"><div><span className="trip-section-kicker">SPEND WITH CLARITY</span><h2>Trip budget</h2><p>Track expenses you enter yourself. These are personal records, not live price estimates.</p></div></div>
           <div className="trip-form-grid"><label>Budget limit<input type="number" min="0" step="0.01" value={trip.budget} onChange={(e) => setField('budget', e.target.value)} placeholder="Optional total budget"/></label><label>Currency<select value={trip.currency} onChange={(e) => setTrip((t) => ({ ...t, currency: e.target.value }))}>{['EUR','USD','GBP','CHF','JPY','AUD','CAD','BRL','INR','THB'].map((code) => <option key={code} value={code}>{code}</option>)}</select></label><label>Travellers<input type="number" min="1" max="50" step="1" value={trip.travellers} onChange={(e) => setTrip((t) => ({ ...t, travellers: e.target.value }))}/></label></div>
           <div className="trip-overview-strip"><div className="trip-overview-stat"><span className="trip-stat-icon"><Wallet size={17}/></span><div><small>RECORDED SPEND</small><strong>{currencyFormat(expenseTotal)}</strong></div></div><div className="trip-overview-stat"><span className="trip-stat-icon"><Users size={17}/></span><div><small>PER PERSON</small><strong>{currencyFormat(perPerson)}</strong></div></div><div className="trip-overview-stat"><span className="trip-stat-icon"><Circle size={17}/></span><div><small>{remainingBudget === null ? 'BUDGET STATUS' : remainingBudget >= 0 ? 'REMAINING' : 'OVER BUDGET'}</small><strong>{remainingBudget === null ? 'No limit set' : currencyFormat(Math.abs(remainingBudget))}</strong></div></div></div>
-          {budgetLimit > 0 && <div className="trip-progress-track"><span style={{ width: Math.min(100, expenseTotal / budgetLimit * 100) + '%' }}/></div>}
+          {budgetSummary.limit !== null && <div className="trip-progress-track"><span style={{ width: budgetSummary.progress + '%' }}/></div>}
           <form className="trip-form-card" onSubmit={addExpense}><div className="trip-form-head"><strong>Record an expense</strong></div><div className="trip-form-grid"><label>Description<input required maxLength={120} value={expenseDraft.label} onChange={(e) => setExpenseDraft({ ...expenseDraft, label: e.target.value })} placeholder="Train tickets"/></label><label>Category<select value={expenseDraft.category} onChange={(e) => setExpenseDraft({ ...expenseDraft, category: e.target.value })}>{['Transport','Accommodation','Food','Activities','Nightlife','Shopping','Other'].map((category) => <option key={category}>{category}</option>)}</select></label><label>Amount ({trip.currency})<input required type="number" min="0.01" step="0.01" value={expenseDraft.amount} onChange={(e) => setExpenseDraft({ ...expenseDraft, amount: e.target.value })} placeholder="0.00"/></label><label>Paid by<input maxLength={80} value={expenseDraft.paidBy} onChange={(e) => setExpenseDraft({ ...expenseDraft, paidBy: e.target.value })} placeholder="Optional name"/></label></div><div className="trip-form-actions"><button className="trip-primary-button"><Plus size={15}/> Add expense</button></div></form>
           {trip.expenses.length ? <div className="trip-booking-list">{trip.expenses.map((expense) => <div className="trip-booking-card" key={expense.id}><span className="trip-booking-icon"><Wallet size={18}/></span><div><strong>{expense.label}</strong><p>{expense.category}{expense.paidBy ? ' · Paid by ' + expense.paidBy : ''}</p></div><strong>{currencyFormat(expense.amount)}</strong><button type="button" aria-label={'Remove ' + expense.label} onClick={() => setTrip((t) => ({ ...t, expenses: t.expenses.filter((item) => item.id !== expense.id) }))}><Trash2 size={16}/></button></div>)}</div> : <div className="trip-empty-state"><span><Wallet size={24}/></span><h3>No expenses recorded</h3><p>Add what you spend to see your trip total and per-person share.</p></div>}
         </div>}
