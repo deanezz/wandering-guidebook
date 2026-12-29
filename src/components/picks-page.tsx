@@ -1,15 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import './unified-search.css';
 import { PicksResultsMap } from '@/components/picks-results-map';
 import { AddToTripButton } from '@/components/add-to-trip-button';
-import { ArrowUpRight, Crown, Lock, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
-import { useSession } from '@/hooks/use-session';
-import { listPicks } from '@/lib/picks.functions';
-import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
-import { sameCountry } from '@/lib/countries';
+import { ArrowUpRight, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
+import { freePicksOptions } from '@/lib/post-queries';
 import { SaveButton } from '@/components/save-button';
 import { FREE_CATEGORY, PASS_CATEGORY, filterPicks, kindConfig, passComparison, priceLabel, sortByValue, type Pick, type PickKind, type PickSearch } from '@/lib/picks';
 
@@ -48,34 +44,14 @@ export function PicksPage({ kind, search, onSearch }: { kind: PickKind; search: 
 
 // The recommendations of one kind, for the whole club or for one destination (`place`).
 export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind; search: PickSearch; onSearch: (next: PickSearch) => void; place?: PicksPlace }) {
-  const config = kindConfig(kind);
   const copy = COPY[kind];
-  const { user, ready } = useSession();
-  const load = useServerFn(listPicks);
-  const { data: counts } = useSuspenseQuery(pickCountsOptions());
-  const { data: allFree } = useSuspenseQuery(freePicksOptions(kind));
-  const query = useQuery({ queryKey: ['picks', kind, user?.id ?? ''], queryFn: () => load({ data: { kind } }), enabled: ready && !!user, staleTime: 60000 });
-  const here = (list: Pick[]) => (place ? list.filter((p) => p.destination_id === place.id) : list);
-  const free = here(allFree);
-  const mine = counts.filter((c) => c.kind === kind && (!place || (sameCountry(c.city, place.name) && sameCountry(c.country, place.country))));
-  const total = mine.reduce((sum, c) => sum + c.picks, 0);
-  const checking = !ready || (!!user && query.isPending);
+  const { data: allPicks } = useSuspenseQuery(freePicksOptions(kind));
+  const picks = place ? allPicks.filter((p) => p.destination_id === place.id) : allPicks;
   const change = (next: PickSearch) => onSearch(clean(next));
-  if (query.data?.access) return <MemberPicks kind={kind} picks={here(query.data.picks)} search={search} onSearch={change} empty={place ? `Nothing for ${place.name} here yet` : copy.empty} fixed={!!place}/>;
-  if (place && total === 0) return <div className="empty-state"><h2>Nothing for {place.name} here yet</h2><p>{copy.empty}</p></div>;
-  const cities = new Set(mine.map((c) => c.city)).size;
-  return <>
-    {free.length > 0 && <section className="section" aria-label="Free preview"><div className="section-heading"><div><div className="eyebrow">Public recommendations</div><h2>Explore what’s available</h2></div></div><MemberPicks kind={kind} picks={free} search={search} onSearch={change} empty={copy.empty} fixed={!!place}/></section>}
-    <section className="picks-preview" aria-label="What is inside">
-      {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{categoryGuidance(kind, category)}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'} published` : 'Guide category · recommendations being curated'}</span></article>; })}
-    </section>
-    <aside className="premium-guide locked" aria-label="Full recommendations">
-      <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
-      <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>{user && query.data ? 'The full list, with prices, practical notes and direct booking links, is for Premium members. Premium is not on sale during the free beta; the public recommendations stay free to read.' : 'The full list, with prices, practical notes and direct booking links, is for Premium members. Members can sign in to see it. Personal experiences and researched recommendations are always labelled.'}</p>
-      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : user ? null : <Link to="/auth" search={{ next: "account" }} className="cta-button">Member sign-in <ArrowUpRight size={16}/></Link>}
-    </aside>
-  </>;
+  return <section className="section" aria-label="Published recommendations">
+    <div className="section-heading"><div><div className="eyebrow">Free during beta</div><h2>Explore published recommendations</h2><p>Every published recommendation is available without a membership. Prices are shown as entered, estimates are labelled and availability is not live-verified unless explicitly stated.</p></div></div>
+    <MemberPicks kind={kind} picks={picks} search={search} onSearch={change} empty={place ? `Nothing for ${place.name} here yet` : copy.empty} fixed={!!place}/>
+  </section>;
 }
 
 function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { kind: PickKind; picks: Pick[]; search: PickSearch; onSearch: (next: PickSearch) => void; empty: string; fixed?: boolean }) {
