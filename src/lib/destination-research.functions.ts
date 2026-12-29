@@ -1,0 +1,28 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+
+// Read only currently published research for one published destination.
+// If migration 0017 has not yet been applied, return a deliberate unavailable state
+// so destination pages remain usable and never pretend the research store is populated.
+export const listDestinationResearch = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ destinationId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { publicClient } = await import('./posts.server');
+    const client = publicClient();
+    const result = await client
+      .from('destination_research_entries')
+      .select('id,category,subtype,title,summary,details,area,price_min,price_max,currency,price_unit,price_context,confidence,checked_at,valid_until,sources:destination_research_sources(id,source_type,label,url,checked_at,note)')
+      .eq('destination_id', data.destinationId)
+      .eq('status', 'published')
+      .order('category')
+      .order('title');
+    if (result.error) {
+      if (result.error.code === '42P01' || result.error.code === 'PGRST205') {
+        return { available: false as const, entries: [] };
+      }
+      throw new Error('Destination research could not be loaded. Please try again.');
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const entries = (result.data ?? []).filter((entry) => !entry.valid_until || entry.valid_until >= today);
+    return { available: true as const, entries };
+  });
