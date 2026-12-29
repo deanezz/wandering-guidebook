@@ -228,7 +228,7 @@ export const CITY_RESEARCH: CityResearch[] = [
   },
 ];
 
-const cityKey = (value: string) => value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\\s+/g, ' ');
+const cityKey = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 
 export const cityResearchFor = (country: string, city: string) =>
   CITY_RESEARCH.find((entry) => cityKey(entry.country) === cityKey(country)
