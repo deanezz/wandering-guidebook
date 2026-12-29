@@ -10,14 +10,16 @@ vi.mock('@/lib/membership.functions', () => ({ readPremiumGuide: vi.fn() }));
 afterEach(() => { cleanup(); call.mockReset(); });
 const renderGuide = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><PremiumGuide slug="lisbon" sections={['stay', 'gems']} /></QueryClientProvider>);
 
-describe('published guide details', () => {
-  it('loads published guide details without requiring membership', async () => {
-    call.mockResolvedValue({ access: true, sections: [{ key: 'stay', title: 'Where to stay', text: 'Stay near the river.', source: 'researched' }] });
+describe('published guide previews', () => {
+  it('shows public section titles and generic teasers without private guide text', async () => {
+    call.mockResolvedValue({ access: true, sections: [{ key: 'stay', title: 'Where to stay', teaser: 'Handpicked places to stay with the best value for money.' }] });
     renderGuide();
-    expect(await screen.findByText('Stay near the river.')).toBeInTheDocument();
+    expect(await screen.findByText('Where to stay')).toBeInTheDocument();
+    expect(screen.getByText('Handpicked places to stay with the best value for money.')).toBeInTheDocument();
     expect(screen.getByText('Free guide')).toBeInTheDocument();
+    expect(screen.queryByText('Stay near the river.')).toBeNull();
   });
-  it('renders nothing when a published guide has no extra sections', async () => {
+  it('renders nothing when a published guide has no preview sections', async () => {
     call.mockResolvedValue({ access: true, sections: [] });
     renderGuide();
     await waitFor(() => expect(call).toHaveBeenCalled());
