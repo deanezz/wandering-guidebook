@@ -22,7 +22,7 @@ function Membership() {
   });
   const m = membership.data;
   return <main className="page-container membership">
-    <div className="article-title"><div className="eyebrow">Elsewhere access</div><h1>Everything is open.</h1><p>All published destination guides, practical recommendations, live flight searches and price comparisons are free. You do not need a paid membership to explore.</p></div>
+    <div className="article-title"><div className="eyebrow">Elsewhere access</div><h1>Everything is open.</h1><p>All published destination guides are free to read. During the beta, signed-in travellers can also access the full published recommendation lists, flight searches and price comparisons. No paid membership is required.</p></div>
     {joined && !m?.member && <p role="status" className="editor-success">Your payment confirmation is still being checked. Your access to Elsewhere does not depend on it.</p>}
     {m?.member && <section className="member-status" aria-label="Legacy membership and billing">
       <div className="eyebrow">Existing membership</div>
@@ -32,7 +32,7 @@ function Membership() {
       {m.monthly?.periodEnd && <p>Your current billing period ends {formatDate(m.monthly.periodEnd)}.</p>}
     </section>}
     <section className="plans" aria-label="Free access">
-      <article className="plan-card featured"><div className="eyebrow">Free access</div><h2>€0 <span>for everyone</span></h2><ul><li>All published destination guides</li><li>All published stays, restaurants and activities</li><li>Live flight search and price comparison</li><li>Save places and plan trips with an account</li></ul><Link to="/destinations" className="editor-button">Explore destinations</Link></article>
+      <article className="plan-card featured"><div className="eyebrow">Free access</div><h2>€0 <span>for everyone</span></h2><ul><li>All published destination guides</li><li>Full published stays, restaurants and activities (free account)</li><li>Live flight search and price comparison</li><li>Save places and plan trips with a free account</li></ul><Link to="/destinations" className="editor-button">Explore destinations</Link></article>
     </section>
     {ready && user && <p className="member-account">Signed in as {user.email}. <Link to="/account" className="text-link">My account</Link> <button className="text-link" onClick={() => supabase.auth.signOut()}>Sign out</button></p>}
   </main>;
