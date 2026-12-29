@@ -101,7 +101,7 @@ function Dashboard({ data }: { data: AccountData }) {
         {saved.isLoading ? <p className="quiet">Loading your saved collection…</p> : savedCount ? <div className="dashboard-saved-list">{(saved.data?.destinations ?? []).slice(0,3).map((item) => <Link key={item.id} to="/destinations/$country/$destination" params={{country:item.country,destination:item.slug}}><strong>{item.name}</strong><small>{item.countryName}</small></Link>)}{(saved.data?.recommendations ?? []).slice(0,2).map((item) => <span key={item.id}><strong>{item.name}</strong><small>{item.kind} · {item.city}</small></span>)}</div> : <p className="quiet">Save destinations and recommendations to build your personal travel collection.</p>}
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Crown size={14}/> Membership & spending</div><h2>Your account value</h2></div><Link to="/account" search={{tab:'billing'}} className="text-link">Receipts <ArrowUpRight size={14}/></Link></div>
-        <p>{data.membership.member ? (data.membership.lifetime ? 'Lifetime membership is active.' : 'Your Premium membership is active.') : 'You are currently on the free Explorer level.'}</p>
+        <p>{data.membership.member ? (data.membership.lifetime ? 'Lifetime membership is active.' : 'Your Premium membership is active.') : 'You have free beta access.'}</p>
         <div className="dashboard-spend"><strong>{paid.length}</strong><span>verified membership payments</span></div>
         {Object.entries(totals).map(([currency, amount]) => <p key={currency} className="quiet">Membership payments recorded: {formatMinor(amount, currency)}. This is not your total travel spending.</p>)}
         <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
@@ -155,20 +155,19 @@ function usePortal() {
 function MembershipPanel({ data }: { data: AccountData }) {
   const m = data.membership;
   const portal = usePortal();
-  return <section className="account-panel" aria-labelledby="membership-title"><h2 id="membership-title">Premium membership</h2>
+  return <section className="account-panel" aria-labelledby="membership-title"><h2 id="membership-title">Free beta access</h2>
     {m.member ? <>
       <p className="premium-badge"><Crown size={14}/>{m.lifetime ? 'Lifetime member' : 'Monthly member'}</p>
-      <p>{m.lifetime ? 'Every complete guide is unlocked, for good. There is nothing to renew.' : m.monthly?.ending ? `Your monthly plan has been cancelled. You keep access until ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your last payment didn’t go through. Please update your payment method to keep your access.' : `Your monthly plan renews on ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
+      <p>All Elsewhere beta features are free. Your legacy {m.lifetime ? 'lifetime' : 'monthly'} membership record is retained for your billing history; it is no longer needed for access.</p>
       <div className="member-actions">
-        {!m.lifetime && <Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button">Switch to lifetime</Link>}
+        
         {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel plan'}<ArrowUpRight size={15}/></button>}
       </div>
       {!m.lifetime && <p className="quiet">Cancelling opens our payment provider’s secure page in a new tab. You keep access until the end of the paid month.</p>}
       {portal.failed && <p role="alert" className="editor-error">That page could not be opened. Please try again.</p>}
     </> : <>
-      <p>You are on the free level. Premium unlocks the complete guides, verified deals and the price comparison.</p>
-      <div className="member-actions"><Link to="/checkout" search={{ plan: 'monthly' }} className="editor-button">Join monthly · €9.99</Link><Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button secondary">Lifetime · €49.99</Link></div>
-      <p className="quiet"><Link to="/membership" className="text-link">Compare Free and Premium</Link></p>
+      <p>You have free beta access. Published guides are open to everyone; sign in to use the full recommendation lists, save places and organise trips. No subscription or payment is required.</p>
+      <p className="quiet"><Link to="/membership" className="text-link">See what is included in the free beta</Link></p>
     </>}
   </section>;
 }
