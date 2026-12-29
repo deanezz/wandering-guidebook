@@ -46,6 +46,8 @@ const official = {
   grabThailand: 'https://www.grab.com/th/blog/pha-pi-du-withi-kar-reiyk-grab/',
   grabTaxiThailand: 'https://www.grab.com/th/en/transport/taxi/',
   hanoiMetro: 'https://metrohanoi.vn/en/metro-network/thong-tin-nha-ga/',
+  hanoiFare: 'https://metrohanoi.vn/en/afc-tickets/gia-ve-cac-tuyen-metro-1/',
+  hanoiTicketTypes: 'https://metrohanoi.vn/en/afc-tickets/cac-loai-the-ve/',
   hanoiIntegrated: 'https://dtinews.dantri.com.vn/vietnam-today/hanoi-launches-integrated-ticket-for-buses-metro-20261002094341975.htm',
   grabVietnam: 'https://www.grab.com/vn/en/transport/car/',
   uberMedellin: 'https://www.uber.com/global/en/r/cities/medellin-antioquia-co/',
@@ -76,7 +78,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Lisboa Card city pass', amount: '24h €31 · 48h €51 · 72h €62', detail: 'Adult prices valid until 31 March 2027; includes unlimited public transport and free entry to 50+ museums/attractions. Some attractions require timed reservations. Compare the attractions you will actually visit before buying.', sourceLabel: 'Visit Lisboa – official Lisboa Card shop', sourceUrl: official.lisboaCard },
     ],
     taxis: [
-      { label: 'Lisbon Airport fixed-fare taxi voucher', amount: '€16–€19 day · €20–€23 night/weekend', detail: 'For participating taxis leaving the official Humberto Delgado Airport rank: Zone 1 €16 by weekday day / €20 at night, weekends and public holidays; Zone 2 €19 / €23. Applies to up to four passengers and ordinary luggage. The scheme began 15 October 2026; it is not a universal fare for every taxi trip or every taxi.', sourceLabel: 'Lisbon City Council – airport taxi fixed fares', sourceUrl: official.lisbonTaxi },
+      { label: 'Lisbon Airport fixed-fare taxi voucher', amount: '€16 Zone 1 · €19 Zone 2', detail: 'For participating taxis leaving the official Humberto Delgado Airport rank: Zone 1 €16 for the nearer parishes and Zone 2 €19 for the farther parishes. The scheme began 15 October 2026 and applies to journeys from the airport to points within Lisbon city; it is not a universal fare for every taxi trip.', sourceLabel: 'Lisbon City Council – airport taxi fixed fares', sourceUrl: official.lisbonTaxi },
     ],
     rideHailing: [
       { label: 'Uber', detail: 'Uber confirms 24/7 service in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote. A 2026 Reddit post mentions an airport-to-centre fare around €12, but that is a single anecdote, not a reliable tariff or current quote.', sourceLabel: 'Uber – Lisbon', sourceUrl: 'https://www.uber.com/global/en/r/cities/lisboa-lisboa-pt/' },
@@ -101,10 +103,10 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     passes: [
       { label: 'Andante 24-hour Z2', amount: '€5.35', detail: 'Unlimited journeys within the selected two-zone area for 24 hours; higher zones cost more.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
       { label: 'Andante Tour 1 / Tour 3', amount: '€7.50 / €16.00', detail: 'Unlimited travel across the Andante intermodal network for 24 or 72 consecutive hours. Not valid on the Guindais Funicular or historic trams.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
-      { label: 'Porto Card with transport', amount: '1 day €13 · 2 days €20 · 3 days €25 · 4 days €33', detail: 'Official visitor-card FAQ lists these transport-inclusive options. It includes unlimited travel on participating Andante metro/bus/train operators and one funicular trip; it does not include historic trams. Check the exact card option and included attractions before purchase.', sourceLabel: 'Visit Porto – Port.CARD FAQ', sourceUrl: official.portoCard },
+      { label: 'Porto Card with transport', amount: '1 day €13 · 2 days €20 · 3 days €25 · 4 days €33', detail: 'Official visitor-card FAQ lists these transport-inclusive options. It includes unlimited travel on participating Andante metro/bus/train operators and a 25% discount on one funicular trip; it does not include historic trams. Check the exact card option and included attractions before purchase.', sourceLabel: 'Visit Porto – Port.CARD FAQ', sourceUrl: official.portoCard },
     ],
     taxis: [
-      { label: 'Licensed taxis', amount: 'Airport to city centre: about €20–€25', detail: 'Porto’s official visitor information gives an indicative airport-to-city-centre taxi fare of €20–€25 (about 20 minutes). For ordinary city trips, taxis are metered and the applicable tariff is displayed on the vehicle; the final fare depends on distance, time and supplements.', sourceLabel: 'Visit Porto – practical information', sourceUrl: official.portoAirport },
+      { label: 'Licensed taxis', detail: 'Use a licensed taxi rank or dispatch service and check that the meter is running. A current official Porto airport-to-centre fare estimate was not confirmed in this research batch, so no fixed amount is published; request a live quote or ask the driver for the applicable tariff before departure.', sourceLabel: 'IMT – taxi information', sourceUrl: 'https://www.imt-ip.pt/' },
     ],
     rideHailing: [
       { label: 'Uber', detail: 'Uber confirms 24/7 service in Porto. Fares are dynamic; enter the exact route in the app for a current quote.', sourceLabel: 'Uber – Porto', sourceUrl: 'https://www.uber.com/global/en/r/cities/porto-norte-pt/' },
@@ -149,7 +151,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     ],
     fares: [
       { label: 'Cívica eventual / occasional fare', amount: 'From COP 4,400', detail: 'The Metro operator lists COP 4,400 for “al portador y eventual” on integration types 1–4; higher integration types cost more (for example, COP 5,150 for types 5–7 and COP 5,900 for type 8). Check the fare type for the route.', sourceLabel: 'Metro de Medellín – fares', sourceUrl: official.medellinMetro },
-      { label: 'Cívica eventual card issue fee', amount: 'COP 10,000', detail: 'One-time card cost for an occasional/tourist Cívica card; trip balance is additional.', sourceLabel: 'Metro de Medellín – how to travel', sourceUrl: official.civica },
+      { label: 'Cívica eventual card issue fee', amount: 'COP 12,100', detail: 'One-time issue fee for an occasional Cívica card; trip balance is additional.', sourceLabel: 'Metro de Medellín – how to travel', sourceUrl: official.civica },
     ],
     passes: [
       { label: 'Tourist unlimited day pass', amount: 'No citywide unlimited tourist day pass verified', detail: 'Cívica is a stored-value/integrated fare card, not an unlimited attraction or transport pass. Compare the actual number of trips before loading balance.', sourceLabel: 'Cívica – card information', sourceUrl: 'https://civica.metrodemedellin.gov.co/tarjeta-civica' },
@@ -231,8 +233,8 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Walking and cycling', detail: 'Walking is practical in the Old Quarter and around Hoan Kiem Lake, but pavements are often obstructed. Shared cycling is less comprehensive than in many European cities; check local availability rather than assuming docked bike share.', sourceLabel: 'Visit Hanoi – getting around', sourceUrl: 'https://visithanoi.hanoi.gov.vn/' },
     ],
     fares: [
-      { label: 'Metro single journey', amount: 'VND 9,000–19,000', detail: 'Distance-based fare range shown by Hanoi Metro.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
-      { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited journeys for one operating day or seven operating days on the metro line covered by the ticket; this is not the same as the integrated bus + metro pass.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
+      { label: 'Metro single journey', amount: 'VND 9,000–19,000', detail: 'Distance-based fare range shown by Hanoi Metro.', sourceLabel: 'Hanoi Metro – fare table', sourceUrl: official.hanoiFare },
+      { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited journeys for one operating day or seven operating days on the metro line covered by the ticket; this is not the same as the integrated bus + metro pass.', sourceLabel: 'Hanoi Metro – ticket types', sourceUrl: official.hanoiTicketTypes },
     ],
     passes: [
       { label: 'Integrated bus + metro day pass', amount: 'VND 50,000', detail: 'Reported by the Public Transport Management and Operation Centre as valid on subsidised buses and both metro lines from 1 October 2026.', sourceLabel: 'DTiNews / TTXVN – integrated ticket', sourceUrl: official.hanoiIntegrated },
