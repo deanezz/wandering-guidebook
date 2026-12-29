@@ -1,0 +1,245 @@
+export type TransportFact = {
+  label: string;
+  detail: string;
+  sourceLabel: string;
+  sourceUrl: string;
+};
+export type TransportPrice = {
+  label: string;
+  amount: string;
+  detail: string;
+  sourceLabel: string;
+  sourceUrl: string;
+};
+export type CityTransportResearch = {
+  country: string;
+  city: string;
+  verifiedAt: string;
+  summary: string;
+  modes: TransportFact[];
+  fares: TransportPrice[];
+  passes: TransportPrice[];
+  taxis: TransportFact[];
+  rideHailing: TransportFact[];
+  caveat: string;
+};
+
+const official = {
+  lisbonMetro: 'https://www.metrolisboa.pt/en/buy/',
+  carris: 'https://www.carris.pt/en/buy/occasional-journeys-2/',
+  lisboaCard: 'https://shop.visitlisboa.com/products/lisboa-card',
+  portoAndante: 'https://andante.pt/comprar/andante-azul/',
+  portoTour: 'https://stcp.pt/en/tourist-titles',
+  spTrans: 'https://www.sptrans.com.br/tarifas',
+  spMetro: 'https://www.metro.sp.gov.br/wp-content/uploads/2026/01/Painel-tarifario.pdf',
+  medellinMetro: 'https://www.metrodemedellin.gov.co/usuarios',
+  civica: 'https://metrodemedellin.gov.co/en/users/how-to-travel-in-the-medellin-metro',
+  tokyoSubway: 'https://www.tokyometro.jp/en/ticket/travel/index.html',
+  tokyoTaxi: 'https://www.taxi-tokyo.or.jp/english/call/pricelist.html',
+  bangkokBts: 'https://www.bts.co.th/eng/tickets/ticket-daypass.html',
+  bangkokTransport: 'https://invest.bangkok.go.th/transportation/',
+  bangkokTaxi: 'https://thailand.go.th/public/issue-focus-detail/001_08_001',
+  grabThailand: 'https://www.grab.com/th/blog/pha-pi-du-withi-kar-reiyk-grab/',
+  grabTaxiThailand: 'https://www.grab.com/th/en/transport/taxi/',
+  hanoiMetro: 'https://metrohanoi.vn/en/metro-network/thong-tin-nha-ga/',
+  hanoiIntegrated: 'https://dtinews.dantri.com.vn/vietnam-today/hanoi-launches-integrated-ticket-for-buses-metro-20261002094341975.htm',
+  grabVietnam: 'https://www.grab.com/vn/en/transport/car/',
+  uberMedellin: 'https://www.uber.com/global/en/r/cities/medellin-antioquia-co/',
+};
+
+export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
+  {
+    country: 'Portugal', city: 'Lisbon', verifiedAt: '2026-12-29',
+    summary: 'Lisbon combines Metro, Carris buses and trams, suburban CP trains, Transtejo ferries and steep-hill funiculars. The best ticket depends on whether you are staying inside the city or making rail/ferry day trips.',
+    modes: [
+      { label: 'Metro', detail: 'Four-line urban metro; useful for airport access and longer cross-city trips. Occasional tickets are loaded to a Navegante occasional card or paid by supported contactless methods.', sourceLabel: 'Metropolitano de Lisboa – tickets', sourceUrl: official.lisbonMetro },
+      { label: 'Buses and trams', detail: 'Carris operates the city bus and tram network. On-board tickets cost more than pre-purchased Carris/Metro tickets; historic trams can be crowded and are not a substitute for the whole network.', sourceLabel: 'Carris – occasional journeys', sourceUrl: official.carris },
+      { label: 'Suburban rail', detail: 'CP urban trains connect central Lisbon with places including Sintra and Cascais. Use the correct rail-inclusive pass; a basic Carris/Metro ticket does not cover these suburban journeys.', sourceLabel: 'CP – 24-hour Carris/Metro/CP ticket', sourceUrl: 'https://www.cp.pt/info/en/w/24-hours-ticket' },
+      { label: 'Ferries', detail: 'Transtejo links Cais do Sodré with Cacilhas; a ferry-inclusive 24-hour ticket exists for this connection. Other ferry routes and terminals require checking separately.', sourceLabel: 'Metropolitano de Lisboa – 24-hour options', sourceUrl: official.lisbonMetro },
+      { label: 'Funiculars and lifts', detail: 'The city has historic funiculars and the Santa Justa Lift. These have separate fares unless covered by a qualifying pass; check the current operator terms.', sourceLabel: 'Carris – on-board tickets', sourceUrl: official.carris },
+      { label: 'Walking and cycling', detail: 'Walking is practical in central districts but the hills and polished calçada paving are significant. GIRA public bike share and private e-scooters can help on flatter routes; check live availability in their apps.', sourceLabel: 'Visit Lisboa – city guide', sourceUrl: 'https://www.visitlisboa.com/en/regions/lisboa-centro' },
+    ],
+    fares: [
+      { label: 'Carris/Metro occasional ticket', amount: '€1.90', detail: 'One journey with 60-minute validity on Carris and Metro; not valid for consecutive Metro journeys.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
+      { label: 'Carris bus / tram bought on board', amount: 'Bus €2.30 · Tram €3.30', detail: 'On-board ticket; valid only on the vehicle where purchased. Pre-purchase is cheaper.', sourceLabel: 'Carris – occasional journeys', sourceUrl: official.carris },
+    ],
+    passes: [
+      { label: 'Carris/Metro 24-hour ticket', amount: '€7.25', detail: 'Unlimited Carris and Metro journeys for 24 hours after first validation.', sourceLabel: 'Carris – occasional journeys', sourceUrl: official.carris },
+      { label: 'Carris/Metro/Transtejo 24-hour ticket', amount: '€10.35', detail: 'Adds the Cacilhas ferry connection.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
+      { label: 'Carris/Metro/CP 24-hour ticket', amount: '€11.40', detail: 'Adds CP urban trains on the listed lines, including Sintra and Cascais. Navegante occasional card may cost an additional €0.50.', sourceLabel: 'CP – 24-hour ticket', sourceUrl: 'https://www.cp.pt/info/en/w/24-hours-ticket' },
+      { label: 'Lisboa Card city pass', amount: '24h €31 · 48h €51 · 72h €62', detail: 'Adult prices valid until 31 March 2027; includes unlimited public transport and free entry to 50+ museums/attractions. Some attractions require timed reservations. Compare the attractions you will actually visit before buying.', sourceLabel: 'Visit Lisboa – official Lisboa Card shop', sourceUrl: official.lisboaCard },
+    ],
+    taxis: [
+      { label: 'Licensed taxis', detail: 'Use a metered licensed taxi or a reputable dispatch app. A single reliable citywide example fare was not confirmed from an official current tariff in this research batch; do not rely on a guessed 5 km price. Ask for the meter and check the receipt.', sourceLabel: 'Visit Lisboa – official city guide', sourceUrl: 'https://www.visitlisboa.com/en' },
+    ],
+    rideHailing: [
+      { label: 'Uber / Bolt', detail: 'Both are commonly used in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote. No fixed citywide Uber estimate is published here.', sourceLabel: 'Uber – price estimate', sourceUrl: 'https://www.uber.com/global/en/price-estimate/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. Tickets, card media costs, airport rules and service disruptions can change; confirm the exact zone and route before travel.',
+  },
+  {
+    country: 'Portugal', city: 'Porto', verifiedAt: '2026-12-29',
+    summary: 'Porto uses the integrated Andante network across Metro do Porto, STCP buses, CP urban trains and participating UNIR services. Fares depend on zones, not the vehicle type. The historic tram and Guindais funicular have separate tourist-oriented tickets.',
+    modes: [
+      { label: 'Metro do Porto', detail: 'The six-line light-rail/metro network serves the airport, central Porto and several neighbouring municipalities. Validate the correct Andante zone before boarding.', sourceLabel: 'Andante – tickets and fares', sourceUrl: official.portoAndante },
+      { label: 'STCP buses', detail: 'City buses cover districts outside the Metro network and provide useful late-evening connections. Integrated Andante tickets are valid on participating services.', sourceLabel: 'STCP – tariff', sourceUrl: 'https://stcp.pt/en/travel/tariff' },
+      { label: 'CP urban rail', detail: 'Useful for suburban trips such as the coastal line. Andante coverage depends on the route and zone; check the route planner before assuming a ticket is valid.', sourceLabel: 'Andante – network', sourceUrl: 'https://andante.pt/' },
+      { label: 'Historic tram and funicular', detail: 'The historic tram routes and Guindais funicular are not included in the Andante Tour tourist ticket; buy the operator's separate ticket.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
+      { label: 'Walking, cycling and taxi', detail: 'The historic centre is walkable but steep. Shared bikes and e-scooters are available in parts of the city; availability is app-based. Use a licensed taxi rank or app for longer or uphill journeys.', sourceLabel: 'Visit Porto', sourceUrl: 'https://visitporto.travel/en-GB' },
+    ],
+    fares: [
+      { label: 'Andante occasional Z2', amount: '€1.40', detail: 'Single journey for two zones; the required zone count depends on the origin and destination.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
+      { label: 'Andante occasional Z3', amount: '€1.85', detail: 'Single journey for three zones.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
+    ],
+    passes: [
+      { label: 'Andante 24-hour Z2', amount: '€5.35', detail: 'Unlimited journeys within the selected two-zone area for 24 hours; higher zones cost more.', sourceLabel: 'Andante – Blue card tariff', sourceUrl: official.portoAndante },
+      { label: 'Andante Tour 1 / Tour 3', amount: '€7.50 / €16.00', detail: 'Unlimited travel across the Andante intermodal network for 24 or 72 consecutive hours. Not valid on the Guindais Funicular or historic trams.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
+      { label: 'Porto Card', amount: 'Check current official price', detail: 'A sightseeing discount card exists, but do not assume it includes all public transport or that it is better value than Andante Tour. Check the current inclusions for the version being sold.', sourceLabel: 'Visit Porto – Porto Card', sourceUrl: 'https://visitporto.travel/en-GB/porto-card' },
+    ],
+    taxis: [
+      { label: 'Licensed taxis', detail: 'Use the meter or an official taxi dispatch service. A current official municipal tariff with a standard sample journey was not confirmed in this research batch, so no made-up 5 km estimate is shown.', sourceLabel: 'IMT – taxi information', sourceUrl: 'https://www.imt-ip.pt/' },
+    ],
+    rideHailing: [
+      { label: 'Uber / Bolt', detail: 'Ride-hailing options operate in Porto. Fares are dynamic; enter the exact route in the app for a current quote rather than relying on a generic estimate.', sourceLabel: 'Uber – price estimate', sourceUrl: 'https://www.uber.com/global/en/price-estimate/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. Andante fares are zone-dependent. Confirm the zone sequence and the current tourist-ticket exclusions before boarding.',
+  },
+  {
+    country: 'Brazil', city: 'São Paulo', verifiedAt: '2026-12-29',
+    summary: 'São Paulo is a large metropolitan network: Metro and CPTM commuter rail connect with SPTrans municipal buses. Bilhete Único integrates eligible bus and rail journeys; plan around the exact station and district because road traffic can make taxis slow.',
+    modes: [
+      { label: 'Metro and CPTM commuter rail', detail: 'The rail network is the fastest way across many central and longer-distance corridors. Metro and CPTM have a standard single fare; integration with municipal buses uses Bilhete Único.', sourceLabel: 'Metrô – 2026 fare panel', sourceUrl: official.spMetro },
+      { label: 'SPTrans municipal buses', detail: 'Extensive city bus network. A standard bus fare is separate from rail unless using an eligible integrated fare/product.', sourceLabel: 'SPTrans – current fares', sourceUrl: official.spTrans },
+      { label: 'Bicycle share and walking', detail: 'Bike Itaú and cycle routes can be useful for selected districts; check dock/app availability and route safety. Walking is practical within neighbourhood clusters, but avoid assuming short map distances mean quick cross-city trips.', sourceLabel: 'Prefeitura de São Paulo – mobility', sourceUrl: 'https://www.prefeitura.sp.gov.br/cidade/secretarias/mobilidade/' },
+    ],
+    fares: [
+      { label: 'Municipal bus', amount: 'R$5.30', detail: 'Standard adult fare shown by SPTrans; Sunday free-bus programme applies to eligible municipal bus journeys, not all rail services.', sourceLabel: 'SPTrans – fares updated 6 Jan 2026', sourceUrl: official.spTrans },
+      { label: 'Metro / CPTM single journey', amount: 'R$5.40', detail: 'Standard adult rail fare shown on the 2026 official fare panel.', sourceLabel: 'Metrô – 2026 fare panel', sourceUrl: official.spMetro },
+      { label: 'Bus + Metro/CPTM integration', amount: 'R$9.38', detail: 'Standard integrated fare; eligibility and transfer rules depend on Bilhete Único and the product used.', sourceLabel: 'SPTrans – current fares', sourceUrl: official.spTrans },
+    ],
+    passes: [
+      { label: '24-hour rail pass', amount: 'R$20.50', detail: 'Bilhete Único 24-hour product for the metro/rail system.', sourceLabel: 'Metrô – 2026 fare panel', sourceUrl: official.spMetro },
+      { label: '24-hour integrated bus + rail', amount: 'R$27.28', detail: 'Integrated 24-hour product for municipal buses and metro/rail, subject to Bilhete Único conditions.', sourceLabel: 'Metrô – 2026 fare panel', sourceUrl: official.spMetro },
+      { label: 'Tourist city pass', amount: 'No official citywide sightseeing pass verified', detail: 'The transport products above are not an attraction pass. Do not market a city pass unless a current official product is found.', sourceLabel: 'SPTrans – current fares', sourceUrl: official.spTrans },
+    ],
+    taxis: [
+      { label: 'Licensed taxis', detail: 'São Paulo has regulated taxi services and official taxi stands. Fares depend on the meter, tariff band and any applicable supplements; this research batch does not have a current municipal fare table to support a sample amount.', sourceLabel: 'Prefeitura de São Paulo – mobility', sourceUrl: 'https://www.prefeitura.sp.gov.br/cidade/secretarias/mobilidade/' },
+    ],
+    rideHailing: [
+      { label: 'Uber / 99', detail: 'Both are used in São Paulo. Uber publishes sample route estimates on its city page, but those examples are route-specific and fluctuate; use the app's live quote for your exact trip.', sourceLabel: 'Uber – São Paulo city page', sourceUrl: 'https://www.uber.com/global/en/r/cities/sao-paulo-sp-br/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. Sunday free-bus eligibility and Bilhete Único integration rules must be checked against the current operator conditions.',
+  },
+  {
+    country: 'Colombia', city: 'Medellín', verifiedAt: '2026-12-29',
+    summary: 'Medellín’s integrated system includes Metro trains, Metrocable cable cars, the Ayacucho tram, Metroplús BRT and integrated feeder buses. Cívica is the key payment card; a tourist/occasional Cívica card is available, with journey balance purchased separately.',
+    modes: [
+      { label: 'Metro trains', detail: 'The backbone of the network, connecting central corridors and interchange stations.', sourceLabel: 'Metro de Medellín – users and fares', sourceUrl: official.medellinMetro },
+      { label: 'Metrocable', detail: 'Cable-car lines connect hillside neighbourhoods and provide access to some outer districts and Parque Arví. Some tourist excursions have separate entry or card conditions.', sourceLabel: 'Metro de Medellín – how to travel', sourceUrl: 'https://www.metrodemedellin.gov.co/en/users/how-to-travel-in-the-medellin-metro' },
+      { label: 'Tram, Metroplús and integrated buses', detail: 'The Ayacucho tram, Metroplús BRT and participating feeder buses connect to the Metro system. Integrated-fare benefits depend on the route and use of Cívica.', sourceLabel: 'Cívica – integrated fares', sourceUrl: 'https://civica.metrodemedellin.gov.co/tarjeta-civica' },
+      { label: 'EnCicla bike share', detail: 'Public bicycle-share stations operate in selected corridors. Registration and eligibility rules can apply; check the official system before relying on it as a visitor.', sourceLabel: 'EnCicla – official system', sourceUrl: 'https://encicla.metropol.gov.co/' },
+    ],
+    fares: [
+      { label: 'Cívica eventual / occasional fare', amount: 'From COP 4,400', detail: 'The Metro operator lists COP 4,400 for “al portador y eventual” on integration types 1–4; higher integration types cost more (for example, COP 5,150 for types 5–7 and COP 5,900 for type 8). Check the fare type for the route.', sourceLabel: 'Metro de Medellín – fares', sourceUrl: official.medellinMetro },
+      { label: 'Cívica eventual card issue fee', amount: 'COP 10,000', detail: 'One-time card cost for an occasional/tourist Cívica card; trip balance is additional.', sourceLabel: 'Metro de Medellín – how to travel', sourceUrl: official.civica },
+    ],
+    passes: [
+      { label: 'Tourist unlimited day pass', amount: 'No citywide unlimited tourist day pass verified', detail: 'Cívica is a stored-value/integrated fare card, not an unlimited attraction or transport pass. Compare the actual number of trips before loading balance.', sourceLabel: 'Cívica – card information', sourceUrl: 'https://civica.metrodemedellin.gov.co/tarjeta-civica' },
+    ],
+    taxis: [
+      { label: 'Licensed taxis', detail: 'Use an official taxi rank or a dispatch app; agree the meter/official tariff applies and keep the receipt. A current 2026 city tariff was not confirmed in this research batch.', sourceLabel: 'Medellín Metro – visitor transport', sourceUrl: 'https://www.metrodemedellin.gov.co/' },
+    ],
+    rideHailing: [
+      { label: 'Uber', detail: 'Uber confirms service in Medellín, including UberX and local taxi requests. The app shows a route-specific live estimate; sample route averages vary and should not be treated as a universal fare.', sourceLabel: 'Uber – Medellín city page', sourceUrl: official.uberMedellin },
+    ],
+    caveat: 'Prices checked 29 December 2026. Colombian peso values are COP. Integrated fare category depends on the full journey; a tourist card issue fee is separate from travel credit.',
+  },
+  {
+    country: 'Japan', city: 'Tokyo', verifiedAt: '2026-12-29',
+    summary: 'Tokyo has several separate operators: Tokyo Metro, Toei Subway, JR East, private railways, buses and the Tokyo Monorail. The 24/48/72-hour visitor subway ticket covers Tokyo Metro and Toei Subway only, not JR or every private railway.',
+    modes: [
+      { label: 'Tokyo Metro and Toei Subway', detail: 'The visitor subway pass covers all lines of these two operators for its chosen duration.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
+      { label: 'JR East and private rail', detail: 'JR Yamanote and other JR/private lines are not included in the Tokyo Subway Ticket. Use an IC card or operator ticket for those journeys.', sourceLabel: 'JR East – tickets', sourceUrl: 'https://www.jreast.co.jp/e/' },
+      { label: 'Buses and streetcar', detail: 'Toei buses and the Toden Arakawa streetcar are useful in areas not served directly by the subway; subway passes do not automatically cover all bus or JR journeys.', sourceLabel: 'Toei Transportation', sourceUrl: 'https://www.kotsu.metro.tokyo.jp/eng/' },
+      { label: 'Monorail and water transport', detail: 'Tokyo Monorail links Haneda Airport with Hamamatsucho. River and bay boats are mainly sightseeing/limited-route services; check the specific operator timetable.', sourceLabel: 'Tokyo Monorail', sourceUrl: 'https://www.tokyo-monorail.co.jp/english/' },
+      { label: 'Bike share and walking', detail: 'Bike-share systems operate in selected wards; check the local app and return-zone rules. Walking is often the easiest way to connect nearby station exits and neighbourhoods.', sourceLabel: 'GO TOKYO – getting around', sourceUrl: 'https://www.gotokyo.org/en/plan/getting-around/' },
+    ],
+    fares: [
+      { label: 'Tokyo Subway Ticket – 24 hours', amount: '¥1,000', detail: 'Adult price; all Tokyo Metro and Toei Subway lines.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
+      { label: 'Tokyo Subway Ticket – 48 hours', amount: '¥1,500', detail: 'Adult price; all Tokyo Metro and Toei Subway lines.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
+      { label: 'Tokyo Subway Ticket – 72 hours', amount: '¥2,000', detail: 'Adult price; all Tokyo Metro and Toei Subway lines.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
+    ],
+    passes: [
+      { label: 'Tokyo Subway Ticket', amount: '24h ¥1,000 · 48h ¥1,500 · 72h ¥2,000', detail: 'A visitor pass for Tokyo Metro + Toei Subway. Not valid on JR East, most private railways, buses or the Monorail. Check your itinerary before buying.', sourceLabel: 'Tokyo Metro – visitor tickets', sourceUrl: official.tokyoSubway },
+    ],
+    taxis: [
+      { label: 'Standard taxi – Tokyo 23 wards', detail: 'Meter starts at ¥500 for the first 1.0 km, then ¥100 per additional 232 m; when moving below 10 km/h, ¥100 per 1 min 25 sec. A 5 km distance-only illustration is about ¥2,200 before traffic time, pickup fee or tolls. A 20% late-night surcharge applies 22:00–05:00.', sourceLabel: 'Tokyo Hire-Taxi Association – rates', sourceUrl: official.tokyoTaxi },
+    ],
+    rideHailing: [
+      { label: 'Uber Taxi / GO', detail: 'Ride-hailing apps can dispatch licensed taxis. Fares are generally metered or app-quoted according to the product; use the exact pickup and destination for a live estimate. Dispatch/pickup fees can vary by operator.', sourceLabel: 'GO TOKYO – taxis', sourceUrl: 'https://www.gotokyo.org/en/plan/getting-around/taxis/index.html' },
+    ],
+    caveat: 'Prices checked 29 December 2026. The ¥2,200 taxi example is a distance-only calculation for 5 km in the 23 wards, not a guaranteed quote; congestion, waiting, pickup charges and tolls change the final fare.',
+  },
+  {
+    country: 'Thailand', city: 'Bangkok', verifiedAt: '2026-12-29',
+    summary: 'Bangkok’s rail systems are operated separately: BTS Skytrain, MRT, Airport Rail Link and SRT Red Line do not share one universal tourist pass. River express boats and canal boats can bypass road traffic. Check which operator a pass covers before purchasing.',
+    modes: [
+      { label: 'BTS Skytrain', detail: 'Green Line and extensions serve major shopping and business corridors. Single fares are distance-based; the One-Day Pass is only for the Green Line.', sourceLabel: 'BTS – routes and fares', sourceUrl: 'https://www.bts.co.th/eng/routemap.html' },
+      { label: 'MRT Subway', detail: 'Blue and Purple lines provide separate rail coverage and ticketing from BTS. Contactless bank-card acceptance and line rules can vary; check the operator before travel.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'Airport Rail Link and SRT Red Line', detail: 'Airport Rail Link serves Suvarnabhumi Airport; SRT Red Line serves Don Mueang and northern corridors. They use separate fares from BTS/MRT.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'Buses', detail: 'BMTA and other bus operators serve routes not covered by rail. Route, air-conditioning and fare types vary; use a live route planner and carry a payment alternative.', sourceLabel: 'Thailand – public transportation in Bangkok', sourceUrl: 'https://thailand.go.th/public/guide-book-detail/002_011' },
+      { label: 'River and canal boats', detail: 'Chao Phraya river boats and canal boat services can be faster than road transport on suitable corridors. Routes, flags and fares differ by operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'Motorcycle taxis and tuk-tuks', detail: 'Useful for short last-mile trips, but agree a price before starting if it is not metered/app-quoted. Helmets and road-safety conditions matter.', sourceLabel: 'Thailand – public transportation in Bangkok', sourceUrl: 'https://thailand.go.th/public/guide-book-detail/002_011' },
+    ],
+    fares: [
+      { label: 'BTS One-Day Pass', amount: '฿150', detail: 'Unlimited rides on the BTS Green Line only, on the day of issue/registration. Not valid on MRT, Airport Rail Link or other rail operators.', sourceLabel: 'BTS – One-Day Pass', sourceUrl: official.bangkokBts },
+      { label: 'BTS single journey', amount: 'Distance-based; check route planner', detail: 'The exact fare depends on origin, destination and extensions; use the official station fare calculator rather than a generic estimate.', sourceLabel: 'BTS – routes and fares', sourceUrl: 'https://www.bts.co.th/eng/routemap.html' },
+      { label: 'MRT fare reference', amount: 'Blue Line ฿16–42', detail: 'Fare band shown by Bangkok’s official investment/tourism information; verify the exact station-to-station fare at the operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+    ],
+    passes: [
+      { label: 'BTS One-Day Pass', amount: '฿150', detail: 'Green Line only; not an integrated Bangkok transport pass. Add separate MRT, Airport Rail Link, bus or boat fares as needed.', sourceLabel: 'BTS – One-Day Pass', sourceUrl: official.bangkokBts },
+      { label: 'Unified city sightseeing/transport pass', amount: 'No integrated all-network pass verified', detail: 'Do not assume one day pass covers BTS, MRT, airport rail and boats together.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+    ],
+    taxis: [
+      { label: 'Metered taxi', detail: 'Government-published Bangkok tariff: ฿40 first kilometre for standard sedans; ฿6.50/km from 1–10 km, ฿7/km from 10–20 km, ฿8/km from 20–40 km; ฿3/min when stopped or moving at 6 km/h or less. App/phone booking adds ฿20; official airport queue adds ฿50.', sourceLabel: 'Thailand government – Bangkok taxi rates', sourceUrl: official.bangkokTaxi },
+    ],
+    rideHailing: [
+      { label: 'GrabCar / JustGrab', detail: 'Grab’s published Bangkok base structure: ฿45 for the first 0–2 km, then ฿8/km for km 2–6, ฿7/km for km 6–40 and ฿10/km beyond 40 km; traffic/time charges may apply. The app quote is dynamic and should be checked before booking.', sourceLabel: 'Grab Thailand – fare calculation', sourceUrl: official.grabThailand },
+      { label: 'GrabTaxi', detail: 'Metered taxi dispatched through Grab; booking fee is typically ฿20 for instant booking or ฿45 for advance booking, with the meter fare charged separately.', sourceLabel: 'Grab Thailand – GrabTaxi', sourceUrl: official.grabTaxiThailand },
+    ],
+    caveat: 'Prices checked 29 December 2026. BTS and MRT are separate operators. Traffic, tolls, time-based charges and booking fees can materially change taxi/ride-hailing totals.',
+  },
+  {
+    country: 'Vietnam', city: 'Hanoi', verifiedAt: '2026-12-29',
+    summary: 'Hanoi has two urban metro lines, an extensive bus network and a growing integrated ticket system. GrabCar and GrabBike are practical for door-to-door trips; motorbike traffic and crossing conditions require extra care.',
+    modes: [
+      { label: 'Hanoi Metro', detail: 'The Cat Linh–Ha Dong and Nhon–Hanoi Station routes are operating; check the live route map and service notices because the lines do not reach every tourist district.', sourceLabel: 'Hanoi Metro – station and fare information', sourceUrl: official.hanoiMetro },
+      { label: 'Public buses and BRT', detail: 'Subsidised city buses and the BRT corridor cover many districts not directly served by metro. Integrated electronic tickets can be used across eligible bus and metro services.', sourceLabel: 'DTiNews – integrated ticket rollout', sourceUrl: official.hanoiIntegrated },
+      { label: 'Taxis and motorcycle taxis', detail: 'Use a reputable app or a clearly marked licensed taxi. Confirm the vehicle and fare method in the app; do not accept unsolicited rides from touts.', sourceLabel: 'Grab Vietnam – transport services', sourceUrl: 'https://www.grab.com/vn/en/transport/' },
+      { label: 'Walking and cycling', detail: 'Walking is practical in the Old Quarter and around Hoan Kiem Lake, but pavements are often obstructed. Shared cycling is less comprehensive than in many European cities; check local availability rather than assuming docked bike share.', sourceLabel: 'Visit Hanoi – getting around', sourceUrl: 'https://visithanoi.hanoi.gov.vn/' },
+    ],
+    fares: [
+      { label: 'Metro single journey', amount: 'VND 9,000–19,000', detail: 'Distance-based fare range shown by Hanoi Metro.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
+      { label: 'Metro day / week pass', amount: 'VND 40,000 / 160,000', detail: 'Unlimited travel for one operating day or seven operating days on the metro line system; check the pass validity rules for the route being used.', sourceLabel: 'Hanoi Metro – ticket information', sourceUrl: official.hanoiMetro },
+    ],
+    passes: [
+      { label: 'Integrated bus + metro day pass', amount: 'VND 50,000', detail: 'Reported by the Public Transport Management and Operation Centre as valid on subsidised buses and both metro lines from 1 October 2026.', sourceLabel: 'DTiNews / TTXVN – integrated ticket', sourceUrl: official.hanoiIntegrated },
+      { label: 'Integrated bus + metro 7-day pass', amount: 'VND 200,000', detail: 'Reported as valid across subsidised buses and both metro lines; confirm current availability in the official ticket app before purchase.', sourceLabel: 'DTiNews / TTXVN – integrated ticket', sourceUrl: official.hanoiIntegrated },
+    ],
+    taxis: [
+      { label: 'Metered taxi', detail: 'Use a licensed taxi or book through GrabTaxi. A single current official Hanoi taxi meter tariff was not confirmed in this research batch, so no fixed citywide 5 km estimate is shown.', sourceLabel: 'Grab Vietnam – GrabTaxi', sourceUrl: 'https://www.grab.com/vn/en/transport/taxi/' },
+    ],
+    rideHailing: [
+      { label: 'GrabCar 4-seat', amount: 'Base VND 25,000 for first 2 km; then VND 8,500/km + VND 400/min', detail: 'Published Hanoi tariff table; dynamic demand pricing may apply. The exact app quote is shown before booking.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
+      { label: 'GrabCar 7-seat', amount: 'Base VND 30,000 for first 2 km; then VND 10,000/km + VND 1,000/min', detail: 'Published Hanoi tariff table; dynamic demand pricing may apply. The exact app quote is shown before booking.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
+      { label: 'GrabBike', detail: 'Motorbike ride-hailing is available in Hanoi. Fare is route- and demand-dependent; check the live app quote and wear the supplied helmet.', sourceLabel: 'Grab Vietnam – transport services', sourceUrl: 'https://www.grab.com/vn/en/transport/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. VND fares can change and ride-hailing is demand-priced. The integrated pass rollout is sourced to a news report quoting the city transport authority; confirm in the official ticket app before relying on it.',
+  },
+];
+
+export const cityTransportResearchFor = (country: string, city: string) =>
+  CITY_TRANSPORT_RESEARCH.find((entry) =>
+    entry.country.toLowerCase() === country.toLowerCase()
+    && entry.city.toLowerCase() === city.toLowerCase()
+  );
