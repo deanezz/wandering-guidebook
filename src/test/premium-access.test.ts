@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { canReadPremium } from '@/lib/membership';
 
-describe('Premium recommendations', () => {
-  it('stay closed to a signed-in visitor who is neither a member nor the owner', () => {
-    expect(canReadPremium({ owner: false, member: false })).toBe(false);
+describe('published recommendation access during the free beta', () => {
+  it('allows every authenticated traveller without requiring a paid membership', () => {
+    expect(canReadPremium({ authenticated: true, owner: false, member: false })).toBe(true);
+    expect(canReadPremium({ authenticated: true, owner: false, member: true })).toBe(true);
   });
-  it('open for a current member and for the owner', () => {
-    expect(canReadPremium({ owner: false, member: true })).toBe(true);
-    expect(canReadPremium({ owner: true, member: false })).toBe(true);
+  it('keeps anonymous readers out of the signed-in full-recommendation function', () => {
+    expect(canReadPremium({ authenticated: false, owner: false, member: false })).toBe(false);
+  });
+  it('continues to allow the owner', () => {
+    expect(canReadPremium({ authenticated: false, owner: true, member: false })).toBe(true);
   });
 });
