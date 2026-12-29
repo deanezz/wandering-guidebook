@@ -20,7 +20,7 @@ export const Route = createFileRoute('/destinations_/$country')({
     return { name: country?.name ?? named ?? '' };
   },
   head: ({ loaderData }) => loaderData ? pageMeta(loaderData.name, `Explore ${loaderData.name} with Elsewhere: destinations, stories, insider guides, places to stay, things to do and nightlife.`) : { meta: [{ title: 'Destination | Elsewhere' }, { name: 'robots', content: 'noindex' }] },
-  component: CountryPage, errorComponent: LoadError, notFoundComponent: () => <div className="empty-state"><h2>This destination isn’t here yet</h2><p>Destination draft: add its overview, places to visit, seasonal advice, travel stories and category recommendations.</p><Link to="/destinations" className="light-button">All destinations</Link></div>,
+  component: CountryPage, errorComponent: LoadError, notFoundComponent: () => <div className="empty-state"><h2>This country guide isn’t published yet</h2><p>There is no public country guide at this address. Explore the published countries and destinations instead.</p><Link to="/destinations" className="light-button">Explore destinations</Link></div>,
 });
 
 const COUNTRY_SECTIONS = [
@@ -49,7 +49,7 @@ function CountryPage() {
   return <main className="page-container country-page">
     <section className={`hero country-hero ${cover ? '' : 'plain'}`}>{cover && <img src={travelImage(cover)} alt="" width={1792} height={1008} fetchPriority="high"/>}<div className="hero-content"><Link to="/destinations" className="hero-pill"><ArrowLeft size={14}/>All destinations</Link><h1>{country?.flag ? `${country.flag} ` : ''}{name}</h1><p>{country?.continent ?? guides[0]?.region}{country?.styles.length ? ` · ${country.styles.join(' · ')}` : ''}</p></div></section>
     <div className="country-facts">
-      <article><h2>Overview</h2><p className="preserve-lines">{country?.overview || 'Draft: add a concise country introduction, the regions worth exploring, local highlights and practical context for planning a first visit.'}</p></article>
+      <article><h2>Overview</h2><p className="preserve-lines">{country?.overview || 'A country overview has not been published yet. Explore the listed destinations for current practical guidance.'}</p></article>
       <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{country?.best_time || 'Seasonal conditions vary across the country and by altitude. Check local weather, event dates and transport conditions for your chosen destinations before booking.'}</p></article>
       <article><h2><MapPin size={18}/>Cities and regions</h2>{cities.length ? <ul className="city-list">{cities.map((c) => { const place = places.find((d) => sameCountry(d.name, c)); return <li key={c}>{place ? <Link to="/destinations/$country/$destination" params={{ country: slug, destination: place.slug }}>{c}</Link> : c}</li>; })}</ul> : <p className="preserve-lines">No cities or regions have been added to this country yet.</p>}</article>
     </div>
@@ -63,7 +63,7 @@ function CountryPage() {
     </section>
     <section className="section"><div className="section-heading"><div><div className="eyebrow">Explore {name}</div><h2>Recommendations by category</h2><p>Choose a section to explore recommendations across the country and its cities.</p></div></div>
       <div className="plan-tiles">
-        {COUNTRY_SECTIONS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const cities = Array.from(new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city).filter(Boolean))); return <Link key={l.kind} to={l.to} search={{ country: name }} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? "recommendation" : "recommendations"} · ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : `${l.title} draft: ${l.text} Add verified places, prices where available, practical details and a note on whether each recommendation is first-hand or researched.`}</span></Link>; })}
+        {COUNTRY_SECTIONS.map((l) => { const n = picks.filter((p) => p.kind === l.kind).reduce((sum, p) => sum + p.picks, 0); const cities = Array.from(new Set(picks.filter((p) => p.kind === l.kind).map((p) => p.city).filter(Boolean))); return <Link key={l.kind} to={l.to} search={{ country: name }} className="plan-tile"><l.icon size={22}/><h3>{l.title}</h3><p>{l.text}</p><span>{n ? `${n} ${n === 1 ? "recommendation" : "recommendations"} · ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : `No published ${l.title.toLowerCase()} recommendations yet. This section will appear when verified entries are added.`}</span></Link>; })}
       </div>
     </section>
   </main>;
