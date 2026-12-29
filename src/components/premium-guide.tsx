@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { BookOpen } from 'lucide-react';
 import { readPremiumGuide } from '@/lib/membership.functions';
+import { SOURCE_LABEL } from '@/lib/guide-sections';
 
 export function PremiumGuide({ slug, sample = false }: { slug: string; sections: readonly string[]; sample?: boolean }) {
   const read = useServerFn(readPremiumGuide);
@@ -28,7 +29,8 @@ export function PremiumGuide({ slug, sample = false }: { slug: string; sections:
     <h2>The practical guide</h2>
     <div className="premium-sections">{content.map((section) => <section key={section.key}>
       <h3>{section.title}</h3>
-      <p>{section.teaser}</p>
+      <span className={`source-tag ${section.source}`}>{SOURCE_LABEL[section.source]}</span>
+      <p className="preserve-lines">{section.text}</p>
     </section>)}</div>
   </aside>;
 }
