@@ -28,18 +28,20 @@ export const listSavedDetails = createServerFn({ method: 'GET' }).middleware([re
   if (saved.error) throw new Error('Your saved places could not be loaded.');
   const ids = (type: SavedType) => (saved.data ?? []).filter((s) => s.item_type === type).map((s) => s.item_id);
   const [destinationIds, placeIds, activityIds] = [ids('destination'), ids('place'), ids('activity')];
-  // Saved IDs came from this user's RLS-protected rows. During the free beta, resolve only published recommendations for those IDs.
-  const reader = (placeIds.length || activityIds.length) ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : context.supabase;
+  // Saved recommendation IDs are caller-owned; elevated reads return published rows only.
+  // Drafts and recommendations attached to unpublished destinations remain private.
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const reader = supabaseAdmin;
   const place = 'destination:destinations(name,slug,published,country:club_countries(name,slug,published))';
   const [destinations, places, activities] = await Promise.all([
-    destinationIds.length ? context.supabase.from('destinations').select('id,name,slug,country:club_countries(name,slug)').in('id', destinationIds).eq('published', true) : null,
+    destinationIds.length ? context.supabase.from('destinations').select('id,name,slug,country:club_countries(name,slug,published)').in('id', destinationIds).eq('published', true) : null,
     placeIds.length ? reader.from('club_picks').select(`id,kind,name,${place}`).in('id', placeIds).eq('published', true) : null,
     activityIds.length ? reader.from('activities').select(`id,name,${place}`).in('id', activityIds).eq('published', true) : null,
   ]);
   if (destinations?.error || places?.error || activities?.error) throw new Error('Your saved places could not be loaded.');
   const item = (type: SavedType, kind: PickKind, row: { id: string; name: string; destination: PlaceRef }) => ({ type, kind, id: row.id, name: row.name, city: row.destination?.name ?? '', destination: row.destination?.slug ?? '', country: row.destination?.country?.slug ?? '' });
   return {
-    destinations: ((destinations?.data ?? []) as unknown as { id: string; name: string; slug: string; country: { name: string; slug: string } | null }[]).map((d) => ({ id: d.id, name: d.name, slug: d.slug, country: d.country?.slug ?? '', countryName: d.country?.name ?? '' })).filter((d) => d.country),
+    destinations: ((destinations?.data ?? []) as unknown as { id: string; name: string; slug: string; country: { name: string; slug: string; published: boolean } | null }[]).filter((d) => d.country?.published).map((d) => ({ id: d.id, name: d.name, slug: d.slug, country: d.country?.slug ?? '', countryName: d.country?.name ?? '' })).filter((d) => d.country),
     recommendations: [
       ...((places?.data ?? []) as unknown as { id: string; kind: string; name: string; destination: PlaceRef }[]).filter((p) => p.destination?.published && p.destination.country?.published).map((p) => item('place', PICK_KIND_KEYS.find((k) => k === p.kind) ?? 'stay', p)),
       ...((activities?.data ?? []) as unknown as { id: string; name: string; destination: PlaceRef }[]).filter((a) => a.destination?.published && a.destination.country?.published).map((a) => item('activity', 'activity', a)),
