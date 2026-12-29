@@ -37,9 +37,7 @@ Prices are nullable. Do not fill missing price fields with guesses. Always store
 
 ## Completion rule
 
-A destination is complete only when all 11 categories have either:
-- at least one published, source-backed entry; or
-- a reviewed, explicit no-evidence/does-not-apply decision documented for that category.
+A destination is complete only when all 11 categories have at least one current, published, source-backed entry. If a service or product genuinely does not exist (for example, no city-wide visitor pass), publish an explicit verified finding in that category with an authoritative source and a clear explanation. "No reliable source found" is not proof that something does not exist and remains an open research gap.
 
 An empty category is a visible research gap, not permission to insert generic filler. A destination with any missing category is not complete. A country page must not imply all its cities are researched because one city has coverage.
 
