@@ -27,11 +27,13 @@ export type CityTransportResearch = {
 
 const official = {
   lisbonMetro: 'https://www.metrolisboa.pt/en/buy/',
+  lisbonTaxi: 'https://www.lisboa.pt/cidade-informa/noticias/detalhe/taxis-do-aeroporto-de-lisboa-terao-tarifas-fixas',
   carris: 'https://www.carris.pt/en/buy/occasional-journeys-2/',
   lisboaCard: 'https://shop.visitlisboa.com/products/lisboa-card',
   portoAndante: 'https://andante.pt/comprar/andante-azul/',
   portoTour: 'https://stcp.pt/en/tourist-titles',
   portoCard: 'https://backoffice.visitporto.travel/en-GB/porto-card-faqs',
+  portoAirport: 'https://visitporto.travel/en-GB/plan-your-trip-essential',
   spTrans: 'https://www.sptrans.com.br/tarifas',
   spMetro: 'https://www.metro.sp.gov.br/wp-content/uploads/2026/01/Painel-tarifario.pdf',
   medellinMetro: 'https://www.metrodemedellin.gov.co/usuarios',
@@ -64,18 +66,20 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     fares: [
       { label: 'Carris/Metro occasional ticket', amount: '€1.90', detail: 'One journey with 60-minute validity on Carris and Metro; not valid for consecutive Metro journeys.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
       { label: 'Carris bus / tram bought on board', amount: 'Bus €2.30 · Tram €3.30', detail: 'On-board ticket; valid only on the vehicle where purchased. Pre-purchase is cheaper.', sourceLabel: 'Carris – occasional journeys', sourceUrl: official.carris },
+      { label: 'Zapping stored-value journey', amount: 'Metro €1.72', detail: 'Prepaid balance on a Navegante occasional card. Each operator change deducts that operator’s fare; it is not the same as a 60-minute Carris/Metro ticket.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
     ],
     passes: [
       { label: 'Carris/Metro 24-hour ticket', amount: '€7.25', detail: 'Unlimited Carris and Metro journeys for 24 hours after first validation.', sourceLabel: 'Carris – occasional journeys', sourceUrl: official.carris },
       { label: 'Carris/Metro/Transtejo 24-hour ticket', amount: '€10.35', detail: 'Adds the Cacilhas ferry connection.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
-      { label: 'Carris/Metro/CP 24-hour ticket', amount: '€11.40', detail: 'Adds CP urban trains on the listed lines, including Sintra and Cascais. Navegante occasional card may cost an additional €0.50.', sourceLabel: 'CP – 24-hour ticket', sourceUrl: 'https://www.cp.pt/info/en/w/24-hours-ticket' },
+      { label: 'Carris/Metro/CP 24-hour ticket', amount: '€11.40', detail: 'Adds CP urban trains on the listed lines, including Sintra and Cascais. Navegante occasional card may cost an additional €0.50.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
+      { label: 'Navegante monthly pass', amount: 'Municipal €30 · Metropolitan Area €40', detail: 'Resident-oriented monthly pass, not usually the best choice for a short visit. Municipal covers the municipality; Metropolitan covers the wider Lisbon Metropolitan Area.', sourceLabel: 'Metropolitano de Lisboa – buy', sourceUrl: official.lisbonMetro },
       { label: 'Lisboa Card city pass', amount: '24h €31 · 48h €51 · 72h €62', detail: 'Adult prices valid until 31 March 2027; includes unlimited public transport and free entry to 50+ museums/attractions. Some attractions require timed reservations. Compare the attractions you will actually visit before buying.', sourceLabel: 'Visit Lisboa – official Lisboa Card shop', sourceUrl: official.lisboaCard },
     ],
     taxis: [
-      { label: 'Lisbon Airport fixed-fare taxi voucher', detail: 'For participating taxis leaving the official Humberto Delgado Airport rank: Zone 1 €16 by weekday day / €20 at night, weekends and public holidays; Zone 2 €19 / €23. Applies to up to four passengers and ordinary luggage. The scheme began 15 October 2026; it is not a universal fare for every taxi trip or every taxi.', sourceLabel: 'Lisbon City Council – airport taxi fixed fares', sourceUrl: 'https://www.lisboa.pt/cidade-informa/noticias/detalhe/taxis-do-aeroporto-de-lisboa-terao-tarifas-fixas' },
+      { label: 'Lisbon Airport fixed-fare taxi voucher', amount: '€16–€19 day · €20–€23 night/weekend', detail: 'For participating taxis leaving the official Humberto Delgado Airport rank: Zone 1 €16 by weekday day / €20 at night, weekends and public holidays; Zone 2 €19 / €23. Applies to up to four passengers and ordinary luggage. The scheme began 15 October 2026; it is not a universal fare for every taxi trip or every taxi.', sourceLabel: 'Lisbon City Council – airport taxi fixed fares', sourceUrl: official.lisbonTaxi },
     ],
     rideHailing: [
-      { label: 'Uber', detail: 'Uber confirms 24/7 service in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote.', sourceLabel: 'Uber – Lisbon', sourceUrl: 'https://www.uber.com/global/en/r/cities/lisboa-lisboa-pt/' },
+      { label: 'Uber', detail: 'Uber confirms 24/7 service in Lisbon. Prices are route-, time- and demand-dependent; enter the exact pickup and destination in the app for a live quote. A 2026 Reddit post mentions an airport-to-centre fare around €12, but that is a single anecdote, not a reliable tariff or current quote.', sourceLabel: 'Uber – Lisbon', sourceUrl: 'https://www.uber.com/global/en/r/cities/lisboa-lisboa-pt/' },
       { label: 'Bolt', detail: 'Bolt ride-hailing is available in Lisbon. Check the app for the live quote and vehicle class.', sourceLabel: 'Bolt – Lisbon', sourceUrl: 'https://bolt.eu/en/cities/lisbon/' },
     ],
     caveat: 'Prices checked 29 December 2026. Tickets, card media costs, airport rules and service disruptions can change; confirm the exact zone and route before travel.',
@@ -100,7 +104,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Porto Card with transport', amount: '1 day €13 · 2 days €20 · 3 days €25 · 4 days €33', detail: 'Official visitor-card FAQ lists these transport-inclusive options. It includes unlimited travel on participating Andante metro/bus/train operators and one funicular trip; it does not include historic trams. Check the exact card option and included attractions before purchase.', sourceLabel: 'Visit Porto – Port.CARD FAQ', sourceUrl: official.portoCard },
     ],
     taxis: [
-      { label: 'Licensed taxis', detail: 'Porto’s official visitor information gives an indicative airport-to-city-centre taxi fare of €20–€25 (about 20 minutes). For ordinary city trips, taxis are metered and the applicable tariff is displayed on the vehicle; the final fare depends on distance, time and supplements.', sourceLabel: 'Visit Porto – practical information', sourceUrl: 'https://visitporto.travel/en-GB/plan-your-trip-essential' },
+      { label: 'Licensed taxis', amount: 'Airport to city centre: about €20–€25', detail: 'Porto’s official visitor information gives an indicative airport-to-city-centre taxi fare of €20–€25 (about 20 minutes). For ordinary city trips, taxis are metered and the applicable tariff is displayed on the vehicle; the final fare depends on distance, time and supplements.', sourceLabel: 'Visit Porto – practical information', sourceUrl: official.portoAirport },
     ],
     rideHailing: [
       { label: 'Uber', detail: 'Uber confirms 24/7 service in Porto. Fares are dynamic; enter the exact route in the app for a current quote.', sourceLabel: 'Uber – Porto', sourceUrl: 'https://www.uber.com/global/en/r/cities/porto-norte-pt/' },
@@ -197,7 +201,11 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     ],
     fares: [
       { label: 'BTS One-Day Pass', amount: '฿150', detail: 'Unlimited rides on the BTS Green Line only, on the day of issue/registration. Not valid on MRT, Airport Rail Link or other rail operators.', sourceLabel: 'BTS – One-Day Pass', sourceUrl: official.bangkokBts },
-      { label: 'BTS single journey', amount: 'Distance-based; check route planner', detail: 'The exact fare depends on origin, destination and extensions; use the official station fare calculator rather than a generic estimate.', sourceLabel: 'BTS – routes and fares', sourceUrl: 'https://www.bts.co.th/eng/routemap.html' },
+      { label: 'BTS single journey', amount: 'About ฿15–฿62', detail: 'Distance-based fare range shown by Bangkok’s official transport information; extension lines can affect the total. Check the exact station-to-station fare at the operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'MRT Purple Line', amount: '฿14–฿20', detail: 'Fare range shown by Bangkok’s official transport information; check the exact station pair at the operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'City bus', amount: 'Starts around ฿8; up to ฿60', detail: 'Bangkok’s official transport guide lists a broad fare range because vehicle type and route vary.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'BRT', amount: 'Starts around ฿15', detail: 'BRT fare reference from the official Bangkok transport guide; check the operator for the full route fare.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
+      { label: 'Motorcycle taxi / tuk-tuk', amount: 'Starts around ฿20 / ฿40', detail: 'Indicative starting figures from the official Bangkok transport guide. Tuk-tuk fares are usually agreed before departure; confirm the price and route first.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
       { label: 'MRT fare reference', amount: 'Blue Line ฿16–42', detail: 'Fare band shown by Bangkok’s official investment/tourism information; verify the exact station-to-station fare at the operator.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
     ],
     passes: [
@@ -205,11 +213,11 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Unified city sightseeing/transport pass', amount: 'No integrated all-network pass verified', detail: 'Do not assume one day pass covers BTS, MRT, airport rail and boats together.', sourceLabel: 'Bangkok – transportation overview', sourceUrl: official.bangkokTransport },
     ],
     taxis: [
-      { label: 'Metered taxi', detail: 'Government-published Bangkok tariff: ฿40 first kilometre for standard sedans; ฿6.50/km from 1–10 km, ฿7/km from 10–20 km, ฿8/km from 20–40 km; ฿3/min when stopped or moving at 6 km/h or less. App/phone booking adds ฿20; official airport queue adds ฿50.', sourceLabel: 'Thailand government – Bangkok taxi rates', sourceUrl: official.bangkokTaxi },
+      { label: 'Metered taxi', amount: 'About ฿66 for 5 km before traffic time', detail: 'Government tariff: ฿40 first kilometre; ฿6.50/km from 1–10 km; ฿7/km from 10–20 km; ฿8/km from 20–40 km; ฿3/min when stopped or moving at 6 km/h or less. A 5 km free-flow distance calculation is about ฿66. App/phone booking adds ฿20; official airport queue adds ฿50.', sourceLabel: 'Thailand government – Bangkok taxi rates', sourceUrl: official.bangkokTaxi },
     ],
     rideHailing: [
-      { label: 'GrabCar / JustGrab', detail: 'Grab’s published Bangkok base structure: ฿45 for the first 0–2 km, then ฿8/km for km 2–6, ฿7/km for km 6–40 and ฿10/km beyond 40 km; traffic/time charges may apply. The app quote is dynamic and should be checked before booking.', sourceLabel: 'Grab Thailand – fare calculation', sourceUrl: official.grabThailand },
-      { label: 'GrabTaxi', detail: 'Metered taxi dispatched through Grab; booking fee is typically ฿20 for instant booking or ฿45 for advance booking, with the meter fare charged separately.', sourceLabel: 'Grab Thailand – GrabTaxi', sourceUrl: official.grabTaxiThailand },
+      { label: 'GrabCar / JustGrab', amount: 'About ฿69 for 5 km (distance component)', detail: 'Grab’s published Bangkok base structure: ฿45 for the first 0–2 km, then ฿8/km for km 2–6, ฿7/km for km 6–40 and ฿10/km beyond 40 km. A 5 km distance component is about ฿69; the app’s upfront quote may differ and expressway tolls are extra.', sourceLabel: 'Grab Thailand – 2026 fare calculation', sourceUrl: official.grabThailand },
+      { label: 'GrabTaxi', detail: 'Metered taxi dispatched through Grab; the official Grab Thailand 2026 fare guide says the meter fare is charged plus an app booking fee of about ฿20.', sourceLabel: 'Grab Thailand – 2026 fare calculation', sourceUrl: official.grabThailand },
     ],
     caveat: 'Prices checked 29 December 2026. BTS and MRT are separate operators. Traffic, tolls, time-based charges and booking fees can materially change taxi/ride-hailing totals.',
   },
@@ -234,8 +242,8 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Metered taxi', detail: 'Use a licensed taxi or book through GrabTaxi. A single current official Hanoi taxi meter tariff was not confirmed in this research batch, so no fixed citywide 5 km estimate is shown.', sourceLabel: 'Grab Vietnam – GrabTaxi', sourceUrl: 'https://www.grab.com/vn/en/transport/taxi/' },
     ],
     rideHailing: [
-      { label: 'GrabCar 4-seat', amount: 'Base VND 25,000 for first 2 km; then VND 8,500/km + VND 400/min', detail: 'Published Hanoi tariff table; dynamic demand pricing may apply. The exact app quote is shown before booking.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
-      { label: 'GrabCar 7-seat', amount: 'Base VND 30,000 for first 2 km; then VND 10,000/km + VND 1,000/min', detail: 'Published Hanoi tariff table; dynamic demand pricing may apply. The exact app quote is shown before booking.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
+      { label: 'GrabCar 4-seat', amount: '5 km distance component ≈ VND 50,500 + VND 400/min', detail: 'Published Hanoi tariff table: VND 25,000 for the first 2 km, then VND 8,500/km plus VND 400/min. This illustration excludes time component and any dynamic pricing; check the exact upfront app quote.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
+      { label: 'GrabCar 7-seat', amount: '5 km distance component ≈ VND 60,000 + VND 1,000/min', detail: 'Published Hanoi tariff table: VND 30,000 for the first 2 km, then VND 10,000/km plus VND 1,000/min. This illustration excludes time component and any dynamic pricing; check the exact upfront app quote.', sourceLabel: 'Grab Vietnam – GrabCar fares', sourceUrl: official.grabVietnam },
       { label: 'GrabBike', detail: 'Motorbike ride-hailing is available in Hanoi. Fare is route- and demand-dependent; check the live app quote and wear the supplied helmet.', sourceLabel: 'Grab Vietnam – transport services', sourceUrl: 'https://www.grab.com/vn/en/transport/' },
     ],
     caveat: 'Prices checked 29 December 2026. VND fares can change and ride-hailing is demand-priced. The integrated pass rollout is sourced to a news report quoting the city transport authority; confirm in the official ticket app before relying on it.',
