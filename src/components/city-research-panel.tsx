@@ -1,7 +1,11 @@
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { destinationResearchOptions } from '@/lib/post-queries';
 import { cityResearchFor } from '@/lib/city-research';
 import { cityTransportResearchFor } from '@/lib/city-transport-research';
 
-export function CityResearchPanel({ country, city, kind }: { country: string; city: string; kind: string }) {
+export function CityResearchPanel({ destinationId, country, city, kind }: { destinationId: string; country: string; city: string; kind: string }) {
+  const { data: destinationResearch } = useSuspenseQuery(destinationResearchOptions(destinationId));
+  const researchedEntries = destinationResearch.entries.filter((entry) => entry.category === kind);
   const research = cityResearchFor(country, city);
   const transport = kind === 'transport' ? cityTransportResearchFor(country, city) : undefined;
   const items = research?.items.filter((item) => item.category === kind) ?? [];
@@ -9,13 +13,13 @@ export function CityResearchPanel({ country, city, kind }: { country: string; ci
   return <section className="section city-research" aria-label={`Researched ${kind} for ${city}`}>
     <div className="section-heading"><div><div className="eyebrow">Independently sourced destination research</div><h2>{city}: researched recommendations</h2></div></div>
     {kind === 'overview' && research && <p>{research.overview}</p>}
-    {items.length ? <div className="pick-grid">{items.map((item) => <article className="pick-card" key={item.name}>
+    {(items.length > 0 || researchedEntries.length > 0) ? <>{researchedEntries.length > 0 && <div className="pick-grid">{researchedEntries.map((entry) => { const price = entry.price_min === null && entry.price_max === null ? '' : `${entry.currency ?? ''} ${entry.price_min ?? entry.price_max}${entry.price_max !== null && entry.price_max !== entry.price_min ? `–${entry.price_max}` : ''}${entry.price_unit ? ` / ${entry.price_unit}` : ''}`.trim(); return <article className="pick-card" key={entry.id}><div className="pick-tags"><span className="tag">{entry.subtype || entry.category}</span><span className="source-tag researched">{entry.confidence === 'verified' ? 'Source-verified' : entry.confidence === 'estimate' ? 'Estimate' : 'Community report'}</span></div><h3>{entry.title}</h3>{entry.area && <p className="pick-place">{entry.area}</p>}<p>{entry.summary}</p>{entry.details && <p>{entry.details}</p>}{price && <strong>{price}</strong>}<p className="quiet">Checked: {entry.checked_at}{entry.valid_until ? ` · Valid through ${entry.valid_until}` : ''}{entry.price_context ? ` · ${entry.price_context}` : ''}</p><ul>{entry.sources.map((source) => <li key={source.id}><a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ({source.source_type}) ↗</a></li>)}</ul></article>;})}</div>}{items.length > 0 && <div className="pick-grid">{items.map((item) => <article className="pick-card" key={item.name}>
       <div className="pick-tags"><span className="tag">{item.group}</span><span className="source-tag researched">Researched recommendation</span></div>
       <h3>{item.name}</h3>
       {item.area && <p className="pick-place">{item.area}</p>}
       <p>{item.summary}</p>
       <a className="text-link" href={item.source} target="_blank" rel="noopener noreferrer">Research source ↗</a>
-    </article>)}</div> : kind !== 'overview' && (kind !== 'transport' || !transport) && <p className="quiet">No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.</p>}
+    </article>)}</div>}</> : kind !== 'overview' && (kind !== 'transport' || !transport) && <p className="quiet">{destinationResearch.available ? 'No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.' : 'The destination research database is not connected yet. Apply migration 0017 to enable published research records for every city.'}</p>}
 
     {transport && <div className="city-transport-detail">
       <p>{transport.summary}</p>
@@ -57,7 +61,7 @@ export function CityResearchPanel({ country, city, kind }: { country: string; ci
       <p className="quiet">{transport.caveat} Always check live service notices and the fare shown by the operator before departure.</p>
     </div>}
 
-    {!research && !transport && <p className="quiet">No independently sourced city research has been published for this destination yet. This is a research gap, not a recommendation.</p>}
+    {!research && !transport && researchedEntries.length === 0 && <p className="quiet">No independently sourced city research has been published for this destination yet. This is a research gap, not a recommendation.</p>}
     {research && <details className="guide-links"><summary>Research sources and editorial scope</summary>
       <p>{research.overview}</p>
       <ul>{research.sources.map((source) => <li key={source.url}><a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
