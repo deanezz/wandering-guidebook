@@ -15,7 +15,7 @@ export function CityResearchPanel({ country, city, kind }: { country: string; ci
       {item.area && <p className="pick-place">{item.area}</p>}
       <p>{item.summary}</p>
       <a className="text-link" href={item.source} target="_blank" rel="noopener noreferrer">Research source ↗</a>
-    </article>)}</div> : kind !== 'overview' && kind !== 'transport' && <p className="quiet">No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.</p>}
+    </article>)}</div> : kind !== 'overview' && (kind !== 'transport' || !transport) && <p className="quiet">No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.</p>}
 
     {transport && <div className="city-transport-detail">
       <p>{transport.summary}</p>
