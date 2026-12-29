@@ -156,19 +156,13 @@ function MembershipPanel({ data }: { data: AccountData }) {
   const m = data.membership;
   const portal = usePortal();
   return <section className="account-panel" aria-labelledby="membership-title"><h2 id="membership-title">Free beta access</h2>
-    {m.member ? <>
-      <p className="premium-badge"><Crown size={14}/>{m.lifetime ? 'Lifetime member' : 'Monthly member'}</p>
-      <p>{m.lifetime ? 'All Elsewhere beta features are free. Your legacy lifetime membership record is retained for billing history.' : m.monthly?.ending ? `Your previous monthly plan was cancelled; its paid period ended ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your previous plan had a payment issue. All Elsewhere beta features are free regardless.' : `Your previous monthly plan was scheduled through ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
-      <div className="member-actions">
-        {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel plan'}<ArrowUpRight size={15}/></button>}
-      </div>
-      {!m.lifetime && <p className="quiet">This opens the payment provider’s secure page to manage or cancel your legacy billing arrangement. Free beta access is unaffected.</p>}
-      {portal.failed && <p role="alert" className="editor-error">That page could not be opened. Please try again.</p>}
-    </> : <>
-      <p>You have free beta access. Published guides and recommendations are free; sign in to save places and organise trips. No subscription or payment is required.</p>
-      
-      <p className="quiet"><Link to="/membership" className="text-link">See free beta access</Link></p>
-    </>}
+    <p>All published guides and recommendations are free. Sign in to save places, organise trips and use the account workspace. No paid membership is required.</p>
+    {m.member && <div className="legacy-membership">
+      <p className="quiet">A legacy {m.lifetime ? 'lifetime' : 'monthly'} membership record is retained for your billing history. It is not needed for access.</p>
+      {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel legacy billing'}<ArrowUpRight size={15}/></button>}
+      {portal.failed && <p role="alert" className="editor-error">That billing page could not be opened. Please try again.</p>}
+    </div>}
+    <p className="quiet"><Link to="/membership" className="text-link">See what is included in the free beta</Link></p>
   </section>;
 }
 
