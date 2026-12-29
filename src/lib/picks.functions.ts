@@ -15,7 +15,7 @@ export const getPickCounts = createServerFn({ method: 'GET' }).handler(async () 
 // During the free beta, every published recommendation is readable by everyone.
 export const listFreePicks = createServerFn({ method: 'GET' }).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ data }) => {
   const [{ publicClient }, { loadPicks }] = await Promise.all([import('./posts.server'), import('./picks.server')]);
-  return loadPicks(publicClient(), data.kind, { mode: 'published' }, 300);
+  return loadPicks(publicClient(), data.kind, { mode: 'published' }, 1000);
 });
 
 export const listPicks = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ context, data }) => {
