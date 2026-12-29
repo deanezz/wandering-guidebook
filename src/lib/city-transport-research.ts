@@ -263,7 +263,86 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
     ],
     caveat: 'Prices checked 29 December 2026. VND fares can change and ride-hailing is demand-priced. The integrated pass rollout is sourced to a news report quoting the city transport authority; confirm in the official ticket app before relying on it.',
   },
-];
+
+  {
+    country: 'Italy', city: 'Rome', verifiedAt: '2026-12-29',
+    summary: 'Rome’s integrated Metrebus urban network combines Metro, buses, trams, trolleybuses and selected urban regional rail. The standard BIT ticket is valid for 100 minutes; time-based tickets cover unlimited eligible urban journeys. Fiumicino airport express rail is excluded from these city tickets.',
+    modes: [
+      { label: 'Metro', detail: 'Three Metro lines (A, B/B1 and C) form the backbone of longer cross-city trips. A BIT allows one Metro journey, including line changes under the stated turnstile rules.', sourceLabel: 'ATAC – tickets and conditions', sourceUrl: 'https://atac.roma.it/customer-experience/condizioni-generali-di-trasporto/biglietti-e-abbonamenti' },
+      { label: 'Buses, trams and trolleybuses', detail: 'ATAC operates the city surface network. Tickets must be validated; use official live service notices for diversions and night routes.', sourceLabel: 'ATAC – tickets and passes', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+      { label: 'Urban regional rail', detail: 'Eligible Metrebus tickets cover urban sections of specified Trenitalia regional trains and Rome urban rail lines. The standard ticket does not cover the Fiumicino Leonardo Express or dedicated Fiumicino airport coach links.', sourceLabel: 'ATAC – tickets and conditions', sourceUrl: 'https://atac.roma.it/customer-experience/condizioni-generali-di-trasporto/biglietti-e-abbonamenti' },
+      { label: 'Airport connections', detail: 'Ciampino bus routes 520 and 720 are included in eligible Metrebus tickets. Fiumicino airport rail/coach connections require separate tickets.', sourceLabel: 'ATAC – BIT ticket rules', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+      { label: 'Walking and cycling', detail: 'The historic centre is walkable but uneven, with cobbles and long distances between outer sights. No citywide bike-share price is included here because a current operator fare was not verified in this research pass.', sourceLabel: 'Roma Mobilità', sourceUrl: 'https://romamobilita.it/' },
+    ],
+    fares: [
+      { label: 'BIT integrated time ticket', amount: '€1.50', detail: 'Valid 100 minutes from first validation; one Metro journey and eligible urban bus/tram/rail use within the stated rules.', sourceLabel: 'ATAC – BIT', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+    ],
+    passes: [
+      { label: 'ROMA 24H', amount: '€8.50', detail: 'Unlimited eligible journeys for 24 hours from first validation within Rome’s urban territory.', sourceLabel: 'ATAC – tickets and passes', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+      { label: 'ROMA 48H', amount: '€15.00', detail: 'Unlimited eligible journeys for 48 hours from first validation. Fiumicino airport express services are excluded.', sourceLabel: 'ATAC – ROMA 48H', sourceUrl: 'https://www.atac.roma.it/en/tickets-and-passes/roma48h' },
+      { label: 'ROMA 72H', amount: '€22.00', detail: 'Unlimited eligible journeys for 72 hours from first validation within Rome’s urban territory.', sourceLabel: 'ATAC – tickets and passes', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+      { label: 'CIS weekly integrated card', amount: '€29.00', detail: 'Unlimited eligible journeys for seven days, through midnight of the seventh day including the validation date.', sourceLabel: 'ATAC – tickets and passes', sourceUrl: 'https://atac.roma.it/en/tickets-and-passes' },
+    ],
+    taxis: [
+      { label: 'Licensed metered taxi – standard journey reference', amount: '€13.10 for a standard 5 km trip', detail: 'The Municipality’s published standard-ride reference is 5 km with five minutes of non-consecutive waiting on a weekday, daytime, one passenger without luggage. It is a tariff reference, not a guaranteed quote for every route.', sourceLabel: 'Comune di Roma – taxi tariff 2026', sourceUrl: 'https://www.comune.roma.it/web-resources/cms/documents/TariffarioTaxi_giugno2026.pdf' },
+    ],
+    rideHailing: [
+      { label: 'Uber / app-based rides', detail: 'A fixed citywide 5 km or 10 km fare is not published as a stable tariff. Prices vary by pickup, destination, traffic and demand; use the live in-app quote and compare it with a licensed metered taxi.', sourceLabel: 'Uber – Rome', sourceUrl: 'https://www.uber.com/global/en/r/cities/rome-lazio-it/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. Tickets cover only the stated Rome urban territory; airport express services to Fiumicino are separate. Taxi standard-ride value is an official reference scenario, not a guaranteed fare.',
+  },
+  {
+    country: 'Italy', city: 'Milan', verifiedAt: '2026-12-29',
+    summary: 'Milan’s integrated Mi1–Mi3 ticketing covers the metro, buses, trams, trolleybuses and eligible urban S-line rail services. M4 connects the city with Linate Airport. Malpensa and Bergamo airports are outside the city ticket zone.',
+    modes: [
+      { label: 'Metro', detail: 'Five metro lines serve the city and suburbs; M4 connects central Milan with Linate Airport. Check ATM service notices for works and late-night changes.', sourceLabel: 'ATM – tickets and travel', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+      { label: 'Trams and buses', detail: 'ATM operates an extensive tram and bus network. The Mi1–Mi3 ticket permits multiple surface journeys within its validity period.', sourceLabel: 'ATM – how to get around', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/HowtogetaroundMilanbypublictransport.aspx' },
+      { label: 'Trolleybuses', detail: 'Trolleybus services are included in the integrated Mi1–Mi3 urban ticket system.', sourceLabel: 'ATM – how to get around', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/HowtogetaroundMilanbypublictransport.aspx' },
+      { label: 'Suburban S lines and urban rail', detail: 'Eligible S-line and Trenord urban sections are included in Mi1–Mi3 tickets. Check the fare zones before travelling beyond the city area.', sourceLabel: 'ATM – how to get around', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/HowtogetaroundMilanbypublictransport.aspx' },
+      { label: 'Airport links', detail: 'M4 serves Linate Airport. Malpensa and Orio al Serio require separate rail, coach or fixed-fare taxi connections.', sourceLabel: 'YesMilano – public transport', sourceUrl: 'https://www.yesmilano.it/en/subway-trams-and-buses' },
+    ],
+    fares: [
+      { label: 'Mi1–Mi3 single ticket', amount: '€2.20', detail: 'Valid 90 minutes from first validation; allows multiple surface journeys and metro entry/exit/re-entry within the stated fare zone.', sourceLabel: 'ATM – tickets for Milan', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+    ],
+    passes: [
+      { label: 'Mi1–Mi3 24-hour ticket', amount: '€7.60', detail: 'Unlimited journeys for 24 hours from first validation.', sourceLabel: 'ATM – tickets for Milan', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+      { label: 'Mi1–Mi3 3-day ticket', amount: '€15.50', detail: 'Unlimited journeys for three consecutive days from first validation, until the end of service on the third day (around 03:45 the following morning).', sourceLabel: 'ATM – tickets for Milan', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+      { label: 'Mi1–Mi3 10-trip carnet', amount: '€19.50', detail: 'Ten 90-minute tickets; one ticket cannot be used by multiple people at the same time.', sourceLabel: 'ATM – tickets for Milan', sourceUrl: 'https://www.atm.it/EN/VIAGGIACONNOI/BIGLIETTI/Pages/tickets_milan.aspx' },
+    ],
+    taxis: [
+      { label: 'Licensed taxi – weekday daytime estimate', amount: 'About €10.70 for 5 km / €17.30 for 10 km', detail: 'Calculated from the municipal tariff’s €4.10 weekday daytime start plus €1.32/km in the initial tariff band. These are distance-only illustrations before traffic time, waiting, extras or later tariff progressions; the taximeter is authoritative.', sourceLabel: 'Comune di Milano – taxi tariff', sourceUrl: 'https://www.comune.milano.it/documents/20118/68224/Tariffario%2BTaxi%2B%28agg.%2Bluglio%2B2024%29.pdf/a0372f46-b96d-11f6-3e03-9420e4f0cfd7?download=true&version=1.0' },
+      { label: 'Airport fixed fares', amount: 'Malpensa–Milan €114; Bergamo–Milan €128', detail: 'Published fixed tariffs for direct airport-to-city journeys; confirm the destination boundary and conditions before boarding.', sourceLabel: 'Regione Lombardia – taxi fares', sourceUrl: 'https://www.regione.lombardia.it/infrastrutture-trasporti-e-mobilita/taxi-collegamenti-aeroportuali-e-noleggio/servizio-e-tariffe-taxi-nel-bacino-aeroportuale' },
+    ],
+    rideHailing: [
+      { label: 'Uber / app-based rides', detail: 'A fixed citywide fare is not published. Use the live app quote for the exact route and time; compare it with the regulated taxi meter or published airport fixed fare.', sourceLabel: 'Uber – Milan', sourceUrl: 'https://www.uber.com/global/en/r/cities/milan-lombardia-it/' },
+    ],
+    caveat: 'Prices checked 29 December 2026. The 24-hour and 3-day tickets are integrated public-transport tickets, not attraction passes. Taxi estimates are derived from the published meter parameters and exclude traffic time; airport fixed fares have their own route conditions.',
+  },
+  {
+    country: 'Italy', city: 'Florence', verifiedAt: '2026-12-29',
+    summary: 'Florence is compact enough to walk around the historic centre. The main public transport options are Autolinee Toscane urban buses and GEST tram lines T1/T2; the T2 tram serves the airport. There is no verified all-network multi-day tourist pass in this research pass.',
+    modes: [
+      { label: 'Tramway T1 and T2', detail: 'GEST operates the tram network. T2 connects Amerigo Vespucci Airport with the city centre; use the shared Florence urban ticket.', sourceLabel: 'GEST – tickets', sourceUrl: 'https://www.gestramvia.it/biglietti/' },
+      { label: 'Urban buses', detail: 'Autolinee Toscane operates urban buses. The Florence urban ticket is valid for 90 minutes and is shared with the tram network.', sourceLabel: 'Autolinee Toscane – service charter 2026', sourceUrl: 'https://files.at-bus.it/s3fs-public/documents/AT_Carta_Servizi_2026.pdf' },
+      { label: 'Regional rail within the urban area', detail: 'The Florence urban ticket also covers specified urban sections of regional trains and listed city stations, subject to the operator’s fare rules. Do not assume it covers every regional journey.', sourceLabel: 'Autolinee Toscane – service charter 2026', sourceUrl: 'https://files.at-bus.it/s3fs-public/documents/AT_Carta_Servizi_2026.pdf' },
+      { label: 'Walking', detail: 'The historic centre is walkable; account for pedestrian-only streets, cobbles, crowds and restricted vehicle-access zones.', sourceLabel: 'Destination Florence', sourceUrl: 'https://www.destinationflorence.com/' },
+    ],
+    fares: [
+      { label: 'Urbano capoluogo Firenze', amount: '€2.00', detail: 'One urban ticket valid for 90 minutes on the eligible city bus and tram network. Contactless payment is available on eligible vehicles.', sourceLabel: 'GEST – tickets', sourceUrl: 'https://www.gestramvia.it/biglietti/' },
+      { label: '10-journey carnet', amount: '€18.20', detail: 'Ten separate 90-minute urban tickets. Check the operator rules for use by groups travelling together.', sourceLabel: 'GEST – tickets', sourceUrl: 'https://www.gestramvia.it/biglietti/' },
+    ],
+    passes: [
+      { label: 'Multi-day city transport pass', amount: 'No 24-hour or multi-day tourist pass verified', detail: 'The official GEST fare list shows single, 10-journey and longer-term commuter products; no 24-hour or multi-day visitor pass was verified in this research pass.', sourceLabel: 'GEST – tickets', sourceUrl: 'https://www.gestramvia.it/biglietti/' },
+    ],
+    taxis: [
+      { label: 'Licensed taxi – tariff reference', amount: 'Daytime start €3.80; minimum fare €5.80', detail: 'The municipal tariff PDF lists weekday start €3.80, Sunday/holiday €6.10 and night €7.70; minimum fares are €5.80, €8.10 and €9.70 respectively. Metered distance/time charges and supplements apply; no fixed 5 km citywide quote is asserted.', sourceLabel: 'Comune di Firenze – taxi tariff', sourceUrl: 'https://www.destinationflorence.com/sites/default/files/2026-11/TARIFFARIO_TAXI_2026_1.pdf' },
+    ],
+    rideHailing: [
+      { label: 'App-based taxi booking', detail: 'Florence taxi services list local booking channels such as appTaxi and RadioTaxi. No stable citywide app fare is published; request a quote or use the meter.', sourceLabel: 'Comune di Firenze – taxi tariff and contacts', sourceUrl: 'https://www.destinationflorence.com/sites/default/files/2026-11/TARIFFARIO_TAXI_2026_1.pdf' },
+    ],
+    caveat: 'Prices checked 29 December 2026. Florence’s urban ticket is shared by eligible buses and trams; regional train use is limited to the specified urban sections. Taxi figures are tariff parameters, not a fixed 5 km fare.',
+  },
+]; 
 
 const cityKey = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 
