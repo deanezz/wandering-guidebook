@@ -110,8 +110,8 @@ function Plan() {
   const [draggedStop, setDraggedStop] = useState<string | null>(null);
 
   useEffect(() => {
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
     try {
-      const raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Draft> & { tasks?: Array<Task | string> };
         setTrip({
@@ -122,7 +122,17 @@ function Plan() {
           packingItems: Array.isArray(parsed.packingItems) ? parsed.packingItems : [],
         });
       }
-    } catch { /* Keep the empty workspace usable if a local draft is damaged. */ }
+    } catch {
+      // Preserve a damaged draft before the autosave effect writes the empty workspace.
+      if (raw) {
+        try {
+          localStorage.setItem('elsewhere-trip-draft-recovery', raw);
+          setExportMessage('A damaged local draft was preserved for recovery. Your previous data was not discarded; export or inspect the recovery copy before continuing.');
+        } catch {
+          setExportMessage('A damaged local draft could not be opened or copied. Avoid clearing this browser storage if you need to attempt recovery.');
+        }
+      }
+    }
     setReady(true);
   }, []);
 
