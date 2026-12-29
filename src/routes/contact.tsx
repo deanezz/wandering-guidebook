@@ -18,7 +18,7 @@ function Contact() {
       </section>
       <section className="section">
         <h2>Project information</h2>
-        <p>ELSEWHERE is currently an unregistered independent project operated by JM in Portugal. It is not a registered company or separate legal entity.</p>
+        <p>ELSEWHERE is currently an unregistered independent project operated by João Mendes, an individual operator in Portugal (postal code 4715-572).. It is not a registered company or separate legal entity.</p>
       </section>
     </main>
   );
