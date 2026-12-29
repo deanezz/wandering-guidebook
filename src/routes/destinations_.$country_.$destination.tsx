@@ -16,7 +16,7 @@ import { LoadError } from '@/components/route-feedback';
 import { CityResearchPanel } from '@/components/city-research-panel';
 
 // One template for every destination: each tab reads what is attached to the destination in the database.
-type Tab = { key: string; label: string; title: string; kind?: PickKind; guides: readonly string[] };
+type Tab = { key: string; label: string; title: string; kind?: PickKind; researchCategory?: string; guides: readonly string[] };
 const TABS: readonly Tab[] = [
   { key: 'overview', label: 'Overview', title: '', guides: [] },
   { key: 'stay', label: 'Where to stay', title: 'Recommended accommodation', kind: 'stay', guides: ['neighbourhoods', 'stay'] },
@@ -24,7 +24,11 @@ const TABS: readonly Tab[] = [
   { key: 'do', label: 'Things to do & tickets', title: 'Activities, attractions, tickets and city passes', kind: 'activity', guides: ['things', 'tickets', 'views', 'daytrips'] },
   { key: 'nightlife', label: 'Nightlife', title: 'Nightlife and parties', kind: 'nightlife', guides: ['nightlife'] },
   { key: 'gems', label: 'Hidden gems', title: 'Hidden gems', kind: 'gem', guides: ['gems'] },
-  { key: 'transport', label: 'Getting around', title: 'Transport recommendations', kind: 'transport', guides: ['transport'] },
+  { key: 'transport', label: 'Getting around', title: 'Transport recommendations', kind: 'transport', researchCategory: 'transport', guides: ['transport'] },
+  { key: 'city-pass', label: 'City passes', title: 'City passes and transport cards', researchCategory: 'city_pass', guides: ['tickets'] },
+  { key: 'taxi', label: 'Taxis & ride-hailing', title: 'Taxis and ride-hailing prices', researchCategory: 'taxi', guides: ['transport'] },
+  { key: 'shopping', label: 'Shopping', title: 'Markets, shopping streets and local brands', researchCategory: 'shopping', guides: [] },
+  { key: 'practical', label: 'Practical guide', title: 'Practical information for visitors', researchCategory: 'practical', guides: [] },
   { key: 'itineraries', label: 'Itineraries', title: 'Suggested itineraries', guides: ['days', 'budget'] },
   { key: 'tips', label: 'Tips & mistakes', title: 'Travel tips and mistakes to avoid', kind: 'trap', guides: ['wish', 'traps', 'differently'] },
 ];
@@ -79,7 +83,7 @@ function DestinationPage() {
       {covering.length > 0 && <aside className="guide-links" aria-label="In my insider guides"><h3><Crown size={15}/>Covered in my insider guides</h3><ul>{covering.map((c) => <li key={c.section.key}><strong>{c.section.title}</strong>{c.guides.map((g) => <Link key={g.slug} className="text-link" to="/journal/$slug" params={{ slug: g.slug }}>{g.title}</Link>)}</li>)}</ul></aside>}
       {tab.kind
         ? <><div className={`picks-${tab.kind}`}><PicksContent kind={tab.kind} place={{ id: destination.id, name: destination.name, country: country.name }} search={filters.tab === tab.key ? filters.value : {}} onSearch={(value) => setFilters({ tab: tab.key, value })}/></div><CityResearchPanel country={country.name} city={destination.name} kind={tab.kind}/></>
-        : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
+        : tab.researchCategory ? <CityResearchPanel country={country.name} city={destination.name} kind={tab.researchCategory}/> : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
           : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>No day-by-day itinerary has been published for this destination yet. You can build your own route in the trip planner.</p><Link to="/plan" className="text-link">Open trip planner <ArrowUpRight size={14}/></Link></div>}
     </section>}
   </main>;
