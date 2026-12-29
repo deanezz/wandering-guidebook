@@ -7,7 +7,9 @@ export function CityResearchPanel({ destinationId, country, city, kind }: { dest
   const { data: destinationResearch } = useSuspenseQuery(destinationResearchOptions(destinationId));
   const researchedEntries = destinationResearch.entries.filter((entry) => entry.category === kind);
   const research = cityResearchFor(country, city);
-  const transport = kind === 'transport' ? cityTransportResearchFor(country, city) : undefined;
+  const cityTransport = cityTransportResearchFor(country, city);
+  const transport = kind === 'transport' ? cityTransport : undefined;
+  const categoryHasTransportFacts = (kind === 'transport' && !!transport) || (kind === 'city_pass' && !!cityTransport?.passes.length) || (kind === 'taxi' && !!(cityTransport?.taxis.length || cityTransport?.rideHailing.length));
   const items = research?.items.filter((item) => item.category === kind) ?? [];
 
   return <section className="section city-research" aria-label={`Researched ${kind} for ${city}`}>
@@ -19,7 +21,7 @@ export function CityResearchPanel({ destinationId, country, city, kind }: { dest
       {item.area && <p className="pick-place">{item.area}</p>}
       <p>{item.summary}</p>
       <a className="text-link" href={item.source} target="_blank" rel="noopener noreferrer">Research source ↗</a>
-    </article>)}</div>}</> : kind !== 'overview' && (kind !== 'transport' || !transport) && <p className="quiet">{destinationResearch.available ? 'No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.' : 'The destination research database is not connected yet. Apply migration 0017 to enable published research records for every city.'}</p>}
+    </article>)}</div>}</> : kind !== 'overview' && !categoryHasTransportFacts && <p className="quiet">{destinationResearch.available ? 'No independently sourced city-level entries are published for this category yet. Recommendations will appear here only after their details have been checked against sources.' : 'The destination research database is not connected yet. Apply migration 0017 to enable published research records for every city.'}</p>}
 
     {transport && <div className="city-transport-detail">
       <p>{transport.summary}</p>
@@ -61,7 +63,9 @@ export function CityResearchPanel({ destinationId, country, city, kind }: { dest
       <p className="quiet">{transport.caveat} Always check live service notices and the fare shown by the operator before departure.</p>
     </div>}
 
-    {!research && !transport && researchedEntries.length === 0 && <p className="quiet">No independently sourced city research has been published for this destination yet. This is a research gap, not a recommendation.</p>}
+    {kind === 'city_pass' && cityTransport && <section className="section city-transport-detail"><p>{cityTransport.summary}</p><h3>Day passes and city cards</h3><div className="pick-grid">{cityTransport.passes.map((item) => <article className="pick-card" key={item.label}><h4>{item.label}</h4><strong>{item.amount}</strong><p>{item.detail}</p><a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a></article>)}</div></section>}
+    {kind === 'taxi' && cityTransport && <section className="section city-transport-detail"><p>{cityTransport.summary}</p><h3>Licensed taxis and ride-hailing</h3><div className="pick-grid">{[...cityTransport.taxis, ...cityTransport.rideHailing].map((item) => <article className="pick-card" key={item.label}><h4>{item.label}</h4>{item.amount && <strong>{item.amount}</strong>}<p>{item.detail}</p><a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} ↗</a></article>)}</div><p className="quiet">{cityTransport.caveat}</p></section>}
+    {!research && !categoryHasTransportFacts && researchedEntries.length === 0 && <p className="quiet">No independently sourced city research has been published for this destination yet. This is a research gap, not a recommendation.</p>}
     {research && <details className="guide-links"><summary>Research sources and editorial scope</summary>
       <p>{research.overview}</p>
       <ul>{research.sources.map((source) => <li key={source.url}><a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
