@@ -5,7 +5,7 @@ import { PICK_KIND_KEYS, type PickKind } from './picks';
 
 export const SAVED_TYPES = ['destination', 'place', 'activity'] as const;
 export type SavedType = (typeof SAVED_TYPES)[number];
-type PlaceRef = { name: string; slug: string; country: { name: string; slug: string } | null } | null;
+type PlaceRef = { name: string; slug: string; published: boolean; country: { name: string; slug: string; published: boolean } | null } | null;
 
 // What the signed-in person has saved. Row-level rules limit every read and write to their own rows.
 export const listSaved = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -30,7 +30,7 @@ export const listSavedDetails = createServerFn({ method: 'GET' }).middleware([re
   const [destinationIds, placeIds, activityIds] = [ids('destination'), ids('place'), ids('activity')];
   // Saved IDs came from this user's RLS-protected rows. During the free beta, resolve only published recommendations for those IDs.
   const reader = (placeIds.length || activityIds.length) ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : context.supabase;
-  const place = 'destination:destinations(name,slug,country:club_countries(name,slug))';
+  const place = 'destination:destinations(name,slug,published,country:club_countries(name,slug,published))';
   const [destinations, places, activities] = await Promise.all([
     destinationIds.length ? context.supabase.from('destinations').select('id,name,slug,country:club_countries(name,slug)').in('id', destinationIds).eq('published', true) : null,
     placeIds.length ? reader.from('club_picks').select(`id,kind,name,${place}`).in('id', placeIds).eq('published', true) : null,
@@ -41,8 +41,8 @@ export const listSavedDetails = createServerFn({ method: 'GET' }).middleware([re
   return {
     destinations: ((destinations?.data ?? []) as unknown as { id: string; name: string; slug: string; country: { name: string; slug: string } | null }[]).map((d) => ({ id: d.id, name: d.name, slug: d.slug, country: d.country?.slug ?? '', countryName: d.country?.name ?? '' })).filter((d) => d.country),
     recommendations: [
-      ...((places?.data ?? []) as unknown as { id: string; kind: string; name: string; destination: PlaceRef }[]).map((p) => item('place', PICK_KIND_KEYS.find((k) => k === p.kind) ?? 'stay', p)),
-      ...((activities?.data ?? []) as unknown as { id: string; name: string; destination: PlaceRef }[]).map((a) => item('activity', 'activity', a)),
+      ...((places?.data ?? []) as unknown as { id: string; kind: string; name: string; destination: PlaceRef }[]).filter((p) => p.destination?.published && p.destination.country?.published).map((p) => item('place', PICK_KIND_KEYS.find((k) => k === p.kind) ?? 'stay', p)),
+      ...((activities?.data ?? []) as unknown as { id: string; name: string; destination: PlaceRef }[]).filter((a) => a.destination?.published && a.destination.country?.published).map((a) => item('activity', 'activity', a)),
     ],
   };
 });
