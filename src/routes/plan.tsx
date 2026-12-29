@@ -110,8 +110,9 @@ function Plan() {
   const [draggedStop, setDraggedStop] = useState<string | null>(null);
 
   useEffect(() => {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
+    let raw: string | null = null;
     try {
+      raw = localStorage.getItem(KEY) ?? localStorage.getItem('elsewhere-trip-draft-v1');
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Draft> & { tasks?: Array<Task | string> };
         setTrip({
@@ -131,6 +132,8 @@ function Plan() {
         } catch {
           setExportMessage('A damaged local draft could not be opened or copied. Avoid clearing this browser storage if you need to attempt recovery.');
         }
+      } else {
+        setExportMessage('Browser storage is unavailable. Your trip can be edited for this session, but changes may not persist after leaving this page.');
       }
     }
     setReady(true);
