@@ -14,11 +14,22 @@ export function JournalHeader() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const { user } = useSession();
-  const close = () => setOpen(false);
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMegaOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [megaOpen]);
+  const close = () => {
+    setOpen(false);
+    setMegaOpen(false);
+  };
   return <header className="site-header"><div className="header-inner">
     <Link to="/" className="wordmark" aria-label="Elsewhere home"><span className="wordmark-symbol"><Compass size={19}/></span><span>elsewhere<span className="wordmark-dot">.</span><small>THE WORLD, WELL TRAVELLED</small></span></Link>
-    <nav aria-label="Main navigation" className={open ? 'main-nav is-open' : 'main-nav'}>
-      <button className="nav-menu-trigger" aria-expanded={megaOpen} onClick={() => setMegaOpen(!megaOpen)}>Explore <ChevronDown size={15}/></button>
+    <nav id="main-navigation" aria-label="Main navigation" className={open ? 'main-nav is-open' : 'main-nav'}>
+      <button type="button" className="nav-menu-trigger" aria-expanded={megaOpen} aria-controls="explore-mega-menu" onClick={() => setMegaOpen(!megaOpen)}>Explore <ChevronDown size={15}/></button>
       <Link to="/travel" onClick={close}>Marketplace</Link>
       
       <Link to="/stories" onClick={close}>Guides</Link>
@@ -29,9 +40,9 @@ export function JournalHeader() {
       <Link to="/plan" onClick={close}>Plan a trip</Link>
       {user && <Link to="/notifications" onClick={close}>Notifications</Link>}
       <Link to="/membership" onClick={close}>Membership</Link>
-      {megaOpen && <div className="mega-menu"><div className="mega-menu-heading"><span className="eyebrow">Explore the world</span><Link to="/travel" onClick={close}>Open marketplace <ArrowUpRight size={14}/></Link></div><div className="mega-menu-grid">{megaItems.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={14}/></Link>)}</div><div className="mega-menu-extras"><span className="eyebrow">Travel essentials</span><div>{extras.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={15}/>{label}</Link>)}</div></div></div>}
+      {megaOpen && <div id="explore-mega-menu" className="mega-menu"><div className="mega-menu-heading"><span className="eyebrow">Explore the world</span><Link to="/travel" onClick={close}>Open marketplace <ArrowUpRight size={14}/></Link></div><div className="mega-menu-grid">{megaItems.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={14}/></Link>)}</div><div className="mega-menu-extras"><span className="eyebrow">Travel essentials</span><div>{extras.map(({label,to,Icon}) => <Link key={label} to={to} onClick={close}><Icon size={15}/>{label}</Link>)}</div></div></div>}
     </nav>
-    <div className="header-actions"><Link to="/travel" className="search-link" aria-label="Search all travel"><Search size={19}/></Link>{user ? <><Link to="/notifications" className="search-link" aria-label="Notifications"><Bell size={19}/></Link><Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link></> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/destinations" className="small-cta">Explore free <ArrowUpRight size={16}/></Link>{ready && <button className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
+    <div className="header-actions"><Link to="/travel" className="search-link" aria-label="Search all travel"><Search size={19}/></Link>{user ? <><Link to="/notifications" className="search-link" aria-label="Notifications"><Bell size={19}/></Link><Link to="/account" className="search-link" aria-label="My account"><UserRound size={19}/></Link></> : <Link to="/auth" search={{ next: 'account' }} className="search-link" aria-label="Sign in"><UserRound size={19}/></Link>}<Link to="/destinations" className="small-cta">Explore free <ArrowUpRight size={16}/></Link>{ready && <button type="button" className="menu-toggle" aria-controls="main-navigation" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>}</div>
   </div></header>;
 }
 export function JournalFooter() {
