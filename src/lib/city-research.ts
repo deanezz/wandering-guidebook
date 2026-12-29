@@ -55,6 +55,7 @@ export const CITY_RESEARCH: CityResearch[] = [
       { label: 'Visit Portugal – Porto nightlife', url: 'https://www.visitportugal.com/en/content/nightlife-lisbon-and-porto' },
       { label: 'Time Out – Porto restaurants (2026)', url: 'https://www.timeout.com/porto/restaurants/the-best-porto-restaurants' },
       { label: 'Metro do Porto', url: 'https://www.metrodoporto.pt/' },
+      { label: 'Community discussion – Andante zones and bus validation (anecdotal)', url: 'https://www.reddit.com/r/porto/comments/1w5v6og' },
     ],
     items: [
       { name: 'Baixa and Aliados', category: 'stay', group: 'Best first-time base', area: 'Baixa / Aliados', summary: 'A practical central base for major sights, restaurants and Metro connections. Expect hills, busy streets and variable noise by block; check the walk from the nearest station with luggage.', source: 'https://visitporto.travel/en-GB/city' },
@@ -84,6 +85,7 @@ export const CITY_RESEARCH: CityResearch[] = [
       { label: 'Time Out – São Paulo nightlife 2026', url: 'https://www.timeout.com/travel/best-cities-for-nightlife-2026' },
       { label: 'Lonely Planet – São Paulo food, culture and nightlife', url: 'https://www.lonelyplanet.com/articles/top-things-to-do-in-sao-paulo' },
       { label: 'São Paulo State tourism – city guide', url: 'https://plataforma.turismo.sp.gov.br/publico/include/download.php?file=1703' },
+      { label: 'Community discussion – neighbourhood choice and Metro/Uber trade-offs (anecdotal)', url: 'https://www.reddit.com/r/Brazil/comments/1tfxmez' },
     ],
     items: [
       { name: 'Paulista and Jardins', category: 'stay', group: 'Central and connected', area: 'Avenida Paulista / Jardins', summary: 'A useful first-time base with strong Metro access, museums, dining and services. Accommodation can be expensive around the main avenue; compare the exact station and block.', source: 'https://plataforma.turismo.sp.gov.br/' },
