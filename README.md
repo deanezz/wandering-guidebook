@@ -26,8 +26,8 @@ The GitHub Actions CI workflow runs the development route-generation build, lint
 
 ## Application notes
 
-- Public destination pages and published guides are intended to be readable without a paid membership during the beta.
-- Private drafts, owner-only content and stored insider-guide text must remain protected by server-side authorization and database row-level security.
+- Public destination pages, published guides and published recommendations are readable without a paid membership during the beta.
+- Private drafts, owner-only content and unpublished guide sections must remain protected by server-side authorization and database row-level security.
 - Public guide previews may show section titles and generic teasers; private guide text must not be returned by public server functions.
 - External booking, flight, activity and price features must clearly distinguish verified live results from estimates or ordinary outbound links. Do not present unavailable integrations or sample data as live inventory.
 - Database schema and migration changes are managed through the connected project tooling; do not edit generated database files or migrations manually.
