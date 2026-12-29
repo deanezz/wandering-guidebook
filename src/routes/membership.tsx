@@ -23,7 +23,7 @@ function Membership() {
   const m = membership.data;
   return <main className="page-container membership">
     <div className="article-title"><div className="eyebrow">Elsewhere access</div><h1>Everything is open.</h1><p>All published destination guides, practical recommendations, live flight searches and price comparisons are free. You do not need a paid membership to explore.</p></div>
-    {joined && !m?.member && <p role="status" className="editor-success">Your payment confirmation is still being checked. Your access to Elsewhere does not depend on it.</p>}
+    {joined && !m?.member && <p role="status" className="editor-success">Your free beta access is active. No payment or membership confirmation is needed.</p>}
     {m?.member && <section className="member-status" aria-label="Legacy membership and billing">
       <div className="eyebrow">Existing membership</div>
       <h2>{m.lifetime ? 'Lifetime membership on record' : 'Monthly membership on record'}</h2>
