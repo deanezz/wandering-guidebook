@@ -104,7 +104,7 @@ function Dashboard({ data }: { data: AccountData }) {
         <p>{data.membership.member ? (data.membership.lifetime ? 'Legacy lifetime membership on record.' : 'Legacy monthly membership on record.') : 'You have free beta access.'}</p>
         <div className="dashboard-spend"><strong>{paid.length}</strong><span>verified membership payments</span></div>
         {Object.entries(totals).map(([currency, amount]) => <p key={currency} className="quiet">Membership payments recorded: {formatMinor(amount, currency)}. This is not your total travel spending.</p>)}
-        <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
+        <Link to="/account" search={{tab:'membership'}} className="text-link">Manage legacy billing <ArrowUpRight size={14}/></Link>
       </section>
     </div>
     <section className="account-panel dashboard-recommendations"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Heart size={14}/> Your travel edit</div><h2>Personalised recommendations</h2></div></div>
@@ -160,14 +160,13 @@ function MembershipPanel({ data }: { data: AccountData }) {
       <p className="premium-badge"><Crown size={14}/>{m.lifetime ? 'Lifetime member' : 'Monthly member'}</p>
       <p>{m.lifetime ? 'All Elsewhere beta features are free. Your legacy lifetime membership record is retained for billing history.' : m.monthly?.ending ? `Your previous monthly plan was cancelled; its paid period ended ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your previous plan had a payment issue. All Elsewhere beta features are free regardless.' : `Your previous monthly plan was scheduled through ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
       <div className="member-actions">
-        {!m.lifetime && <Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button">Switch to lifetime</Link>}
         {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel plan'}<ArrowUpRight size={15}/></button>}
       </div>
       {!m.lifetime && <p className="quiet">This opens the payment provider’s secure page to manage or cancel your legacy billing arrangement. Free beta access is unaffected.</p>}
       {portal.failed && <p role="alert" className="editor-error">That page could not be opened. Please try again.</p>}
     </> : <>
       <p>You have free beta access. Published guides and recommendations are free; sign in to save places and organise trips. No subscription or payment is required.</p>
-      <div className="member-actions"><Link to="/checkout" search={{ plan: 'monthly' }} className="editor-button">Join monthly · €9.99</Link><Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button secondary">Lifetime · €49.99</Link></div>
+      
       <p className="quiet"><Link to="/membership" className="text-link">See free beta access</Link></p>
     </>}
   </section>;
