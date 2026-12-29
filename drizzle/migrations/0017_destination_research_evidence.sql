@@ -100,6 +100,49 @@ CREATE POLICY "Admins manage destination research sources"
   USING ((SELECT public.has_role((SELECT auth.uid()), 'admin')))
   WITH CHECK ((SELECT public.has_role((SELECT auth.uid()), 'admin')));
 
+-- Publishing is allowed only after at least one evidence URL has been attached.
+-- Create as draft, add source rows, then publish; this keeps the public catalogue evidence-backed.
+CREATE OR REPLACE FUNCTION public.require_destination_research_source()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $
+BEGIN
+  IF NEW.status = 'published'
+     AND NOT EXISTS (SELECT 1 FROM public.destination_research_sources s WHERE s.entry_id = NEW.id) THEN
+    RAISE EXCEPTION 'A destination research entry needs at least one source before publication';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER destination_research_requires_source
+  BEFORE INSERT OR UPDATE OF status ON public.destination_research_entries
+  FOR EACH ROW EXECUTE FUNCTION public.require_destination_research_source();
+
+CREATE OR REPLACE FUNCTION public.prevent_removing_last_research_source()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.destination_research_entries e
+    WHERE e.id = OLD.entry_id AND e.status = 'published'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM public.destination_research_sources s
+    WHERE s.entry_id = OLD.entry_id AND s.id <> OLD.id
+  ) THEN
+    RAISE EXCEPTION 'A published destination research entry must retain at least one source';
+  END IF;
+  RETURN OLD;
+END;
+$;
+
+CREATE TRIGGER destination_research_keep_source
+  BEFORE DELETE ON public.destination_research_sources
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_removing_last_research_source();
+
 COMMENT ON TABLE public.destination_research_entries IS
   'Evidence-backed, destination-scoped editorial records. Do not publish entries without at least one source.';
 COMMENT ON COLUMN public.destination_research_entries.confidence IS
