@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { z } from 'zod';
-import { ArrowLeft, CalendarDays, Crown, MapPin, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Crown, MapPin, Wallet } from 'lucide-react';
 import { StoryCard } from '@/components/story-card';
 import { PicksContent } from '@/components/picks-page';
 import { SaveButton } from '@/components/save-button';
