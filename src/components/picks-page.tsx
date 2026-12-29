@@ -69,11 +69,11 @@ export function PicksContent({ kind, search, onSearch, place }: { kind: PickKind
     <section className="picks-preview" aria-label="What is inside">
       {config.categories.map((category) => { const n = mine.filter((c) => c.category === category).reduce((sum, c) => sum + c.picks, 0); return <article key={category} className="preview-tile"><Lock size={15}/><h3>{category}</h3><p>{categoryGuidance(kind, category)}</p><span>{n ? `${n} ${n === 1 ? 'recommendation' : 'recommendations'} published` : 'Guide category · recommendations being curated'}</span></article>; })}
     </section>
-    <aside className="premium-guide locked" aria-label="Sign in to view all recommendations">
+    <aside className="premium-guide locked" aria-label="Full recommendations">
       <div className="premium-badge"><Crown size={14}/>Full recommendations</div>
       <h2>{total ? `${total} ${total === 1 ? 'recommendation' : 'recommendations'} ${place ? `for ${place.name}` : `in ${cities} ${cities === 1 ? 'destination' : 'destinations'}`}` : copy.empty}</h2>
-      <p>Sign in to see every published recommendation, including prices, practical notes and direct booking links. Personal experiences and researched recommendations are always labelled.</p>
-      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : <Link to="/auth" search={{ next: "account" }} className="cta-button">Sign in to explore <ArrowUpRight size={16}/></Link>}
+      <p>{user && query.data ? 'The full list, with prices, practical notes and direct booking links, is for Premium members. Premium is not on sale during the free beta; the public recommendations stay free to read.' : 'The full list, with prices, practical notes and direct booking links, is for Premium members. Members can sign in to see it. Personal experiences and researched recommendations are always labelled.'}</p>
+      {checking ? <p role="status">Checking your access…</p> : query.isError ? <p role="alert" className="editor-error">Your access could not be checked. Please reload the page.</p> : user ? null : <Link to="/auth" search={{ next: "account" }} className="cta-button">Member sign-in <ArrowUpRight size={16}/></Link>}
     </aside>
   </>;
 }

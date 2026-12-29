@@ -28,9 +28,9 @@ export const listSavedDetails = createServerFn({ method: 'GET' }).middleware([re
   if (saved.error) throw new Error('Your saved places could not be loaded.');
   const ids = (type: SavedType) => (saved.data ?? []).filter((s) => s.item_type === type).map((s) => s.item_id);
   const [destinationIds, placeIds, activityIds] = [ids('destination'), ids('place'), ids('activity')];
-  const { mayUsePaidSearch } = await import('./membership.server');
+  const { mayReadPremium } = await import('./membership.server');
   // Premium recommendations are read with elevated access only for members; everyone else sees the free ones.
-  const reader = (placeIds.length || activityIds.length) && (await mayUsePaidSearch(context.supabase, context.userId)) ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : context.supabase;
+  const reader = (placeIds.length || activityIds.length) && (await mayReadPremium(context.supabase, context.userId)) ? (await import('@/integrations/supabase/client.server')).supabaseAdmin : context.supabase;
   const place = 'destination:destinations(name,slug,country:club_countries(name,slug))';
   const [destinations, places, activities] = await Promise.all([
     destinationIds.length ? context.supabase.from('destinations').select('id,name,slug,country:club_countries(name,slug)').in('id', destinationIds).eq('published', true) : null,

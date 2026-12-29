@@ -19,8 +19,8 @@ export const listFreePicks = createServerFn({ method: 'GET' }).inputValidator(z.
 });
 
 export const listPicks = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ kind: z.enum(PICK_KIND_KEYS) })).handler(async ({ context, data }) => {
-  const [{ mayUsePaidSearch }, { loadPicks }] = await Promise.all([import('./membership.server'), import('./picks.server')]);
-  if (!(await mayUsePaidSearch(context.supabase, context.userId))) return { access: false as const, picks: [] as Pick[] };
+  const [{ mayReadPremium }, { loadPicks }] = await Promise.all([import('./membership.server'), import('./picks.server')]);
+  if (!(await mayReadPremium(context.supabase, context.userId))) return { access: false as const, picks: [] as Pick[] };
   // Membership is verified above; only then are the published recommendations read with elevated access.
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   return { access: true as const, picks: await loadPicks(supabaseAdmin, data.kind, { mode: 'published' }, 1000) };
