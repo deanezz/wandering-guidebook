@@ -26,7 +26,7 @@ export function inferSearchCategory(query: string): { category: SearchCategory; 
     if (term) {
       const location = normalized
         .replace(term, ' ')
-        .replace(/\\b(in|to|near|at|for|around)\\b/g, ' ')
+        .split(' ').filter((word) => !['in', 'to', 'near', 'at', 'for', 'around'].includes(word)).join(' ')
         .replace(/\\s+/g, ' ')
         .trim();
       return { category: hint.category, location };
