@@ -65,9 +65,9 @@ function DestinationPage() {
 
     {tab.key === 'overview' ? <>
       <div className="country-facts">
-        <article><h2>About {destination.name}</h2><p className="preserve-lines">{destination.description || 'Draft: describe the atmosphere, the best neighbourhoods and what makes this destination worth visiting.'}</p></article>
+        <article><h2>About {destination.name}</h2><p className="preserve-lines">{destination.description || 'A destination overview has not been published yet.'}</p></article>
         <article><h2><MapPin size={18}/>Country and location</h2><p>{type} in <Link className="text-link" to="/destinations/$country" params={{ country: country.slug }}>{country.name}</Link>, {country.continent}.</p></article>
-        <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{destination.best_time_to_visit || 'Draft: add the best months to visit, typical weather and seasonal events.'}</p></article>
+        <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{destination.best_time_to_visit || 'Seasonal guidance has not been published yet. Check local weather and event dates before travelling.'}</p></article>
         <article><h2><Wallet size={18}/>Estimated daily budget</h2>{destination.average_daily_budget === null ? <p>No daily budget has been published for this destination yet. Costs vary by season and travel style; check current accommodation, transport and attraction prices before planning.</p> : <p><strong className="budget-figure">{formatPrice({ price: destination.average_daily_budget, currency: destination.currency })}</strong> a day, per person. This is an indicative figure; confirm current costs before booking.</p>}</article>
       </div>
       <CityResearchPanel country={country.name} city={destination.name} kind="overview"/>
