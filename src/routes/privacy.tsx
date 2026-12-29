@@ -16,7 +16,7 @@ function Privacy() {
       </section>
       <section className="section">
         <h2>Who operates this project</h2>
-        <p>ELSEWHERE is an unregistered independent project operated by JM in Portugal, not a registered company or separate legal entity. For privacy enquiries, contact <a href="mailto:Bm648377777@gmail.com">Bm648377777@gmail.com</a>.</p>
+        <p>ELSEWHERE is an unregistered independent project operated by João Mendes, an individual operator in Portugal (postal code 4715-572)., not a registered company or separate legal entity. For privacy enquiries, contact <a href="mailto:Bm648377777@gmail.com">Bm648377777@gmail.com</a>.</p>
         <h2>Information used by the website</h2>
         <p>If you create or use an account, the website uses Supabase authentication to manage sign-in and session information. Features you choose to use may involve information you submit, such as saved places or trip details. The website and its hosting infrastructure may also process technical information needed to deliver and secure the service.</p>
         <h2>Why information is used</h2>
