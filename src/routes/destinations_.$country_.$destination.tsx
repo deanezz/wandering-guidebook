@@ -80,7 +80,7 @@ function DestinationPage() {
       {tab.kind
         ? <><div className={`picks-${tab.kind}`}><PicksContent kind={tab.kind} place={{ id: destination.id, name: destination.name, country: country.name }} search={filters.tab === tab.key ? filters.value : {}} onSearch={(value) => setFilters({ tab: tab.key, value })}/></div><CityResearchPanel country={country.name} city={destination.name} kind={tab.kind}/></>
         : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
-          : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>No day-by-day itinerary has been published for this destination yet. You can build your own route in the trip planner.</p></div>}
+          : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>No day-by-day itinerary has been published for this destination yet. You can build your own route in the trip planner.</p><Link to="/plan" className="text-link">Open trip planner <ArrowUpRight size={14}/></Link></div>}
     </section>}
   </main>;
 }
