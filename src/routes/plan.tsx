@@ -13,9 +13,10 @@ export const Route = createFileRoute('/plan')({
 type Stop = { id: string; title: string; date: string; time: string; location: string; category: string; notes: string; duration: string };
 type Booking = { id: string; type: string; provider: string; reference: string; date: string; status: string };
 type Task = { id: string; label: string; done: boolean };
-type Draft = { name: string; destination: string; start: string; end: string; budget: string; notes: string; stops: Stop[]; bookings: Booking[]; tasks: Task[] };
+type Expense = { id: string; label: string; category: string; amount: number; paidBy: string };
+type Draft = { name: string; destination: string; start: string; end: string; budget: string; currency: string; travellers: string; notes: string; stops: Stop[]; bookings: Booking[]; tasks: Task[]; expenses: Expense[] };
 const DEFAULT_TASKS = ['Check passport and entry requirements', 'Arrange travel insurance', 'Confirm transport', 'Save accommodation details', 'Plan activities and dining', 'Arrange airport transfer', 'Download offline essentials'];
-const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', notes: '', stops: [], bookings: [], tasks: DEFAULT_TASKS.map((label) => ({ id: crypto.randomUUID(), label, done: false })) };
+const EMPTY: Draft = { name: '', destination: '', start: '', end: '', budget: '', currency: 'EUR', travellers: '1', notes: '', stops: [], bookings: [], tasks: DEFAULT_TASKS.map((label) => ({ id: crypto.randomUUID(), label, done: false })), expenses: [] };
 const KEY = 'elsewhere-trip-draft-v2';
 const TYPES = ['Activity', 'Restaurant', 'Hotel', 'Flight', 'Transport', 'Other'];
 const ICONS = { Activity: Ticket, Restaurant: Utensils, Hotel: BedDouble, Flight: Plane, Transport: Bus, Other: MapPin } as const;
@@ -51,14 +52,16 @@ function parseTripBackup(raw: string): Draft {
   const fields = ['name', 'destination', 'start', 'end', 'budget', 'notes'] as const;
   for (const field of fields) if (candidate[field] !== undefined && typeof candidate[field] !== 'string') throw new Error('The trip backup contains invalid details.');
   if (!Array.isArray(candidate.stops) || !Array.isArray(candidate.bookings) || !Array.isArray(candidate.tasks)) throw new Error('The trip backup is missing itinerary data.');
-  if (candidate.stops.length > 500 || candidate.bookings.length > 200 || candidate.tasks.length > 300) throw new Error('The trip backup is larger than the supported limit.');
+  if (candidate.stops.length > 500 || candidate.bookings.length > 200 || candidate.tasks.length > 300 || (Array.isArray(candidate.expenses) && candidate.expenses.length > 500)) throw new Error('The trip backup is larger than the supported limit.');
   const record = (item: unknown): item is Record<string, unknown> => !!item && typeof item === 'object';
   const isText = (item: unknown) => typeof item === 'string' && item.length <= 2000;
   const stops = candidate.stops.filter((item): item is Stop => record(item) && (['id', 'title', 'date', 'time', 'location', 'category', 'notes', 'duration'] as const).every((key) => isText(item[key])));
   const bookings = candidate.bookings.filter((item): item is Booking => record(item) && (['id', 'type', 'provider', 'reference', 'date', 'status'] as const).every((key) => isText(item[key])));
   const tasks = candidate.tasks.filter((item): item is Task => record(item) && isText(item.id) && isText(item.label) && typeof item.done === 'boolean');
-  if (stops.length !== candidate.stops.length || bookings.length !== candidate.bookings.length || tasks.length !== candidate.tasks.length) throw new Error('The trip backup contains invalid entries.');
-  return { ...EMPTY, ...candidate, stops, bookings, tasks };
+  const rawExpenses = Array.isArray(candidate.expenses) ? candidate.expenses : [];
+  const expenses = rawExpenses.filter((item): item is Expense => record(item) && isText(item.id) && isText(item.label) && isText(item.category) && typeof item.amount === 'number' && Number.isFinite(item.amount) && item.amount >= 0 && isText(item.paidBy));
+  if (stops.length !== candidate.stops.length || bookings.length !== candidate.bookings.length || tasks.length !== candidate.tasks.length || expenses.length !== rawExpenses.length) throw new Error('The trip backup contains invalid entries.');
+  return { ...EMPTY, ...candidate, stops, bookings, tasks, expenses };
 }
 
 function createTripCalendar(trip: Draft) {
@@ -89,13 +92,14 @@ function createTripCalendar(trip: Draft) {
 function Plan() {
   const [trip, setTrip] = useState<Draft>(EMPTY);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<'itinerary' | 'bookings' | 'checklist'>('itinerary');
+  const [tab, setTab] = useState<'itinerary' | 'bookings' | 'checklist' | 'budget'>('itinerary');
   const [showStop, setShowStop] = useState(false);
   const [showBooking, setShowBooking] = useState(false);
   const [activeDate, setActiveDate] = useState('');
   const [stop, setStop] = useState({ title: '', date: '', time: '', location: '', category: 'Activity', notes: '', duration: '1 hour' });
   const [booking, setBooking] = useState({ type: 'Flight', provider: '', reference: '', date: '', status: 'Added manually' });
   const [taskText, setTaskText] = useState('');
+  const [expenseDraft, setExpenseDraft] = useState({ label: '', category: 'Food', amount: '', paidBy: '' });
   const [saved, setSaved] = useState(false);
   const [exportMessage, setExportMessage] = useState('');
   const [draggedStop, setDraggedStop] = useState<string | null>(null);
@@ -153,6 +157,12 @@ function Plan() {
   const visibleStops = trip.stops.filter((s) => !selectedDate || s.date === selectedDate);
   const completed = trip.tasks.filter((t) => t.done).length;
   const progress = trip.tasks.length ? Math.round(completed / trip.tasks.length * 100) : 0;
+  const budgetLimit = Number(trip.budget) || 0;
+  const expenseTotal = trip.expenses.reduce((sum, item) => sum + item.amount, 0);
+  const travellerCount = Math.max(1, Math.min(50, Number(trip.travellers) || 1));
+  const perPerson = expenseTotal / travellerCount;
+  const remainingBudget = budgetLimit > 0 ? budgetLimit - expenseTotal : null;
+  const currencyFormat = (value: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: /^[A-Z]{3}$/.test(trip.currency) ? trip.currency : 'EUR', maximumFractionDigits: 2 }).format(value);
   const mapQuery = encodeURIComponent([visibleStops[0]?.location, trip.destination].filter(Boolean).join(', ') || trip.destination || 'World');
   const setField = (field: 'name' | 'destination' | 'start' | 'end' | 'budget' | 'notes', value: string) => setTrip((t) => ({ ...t, [field]: value }));
 
@@ -215,6 +225,13 @@ function Plan() {
     setTaskText('');
   }
   const updateTask = (id: string) => setTrip((t) => ({ ...t, tasks: t.tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task) }));
+  function addExpense(event: FormEvent) {
+    event.preventDefault();
+    const amount = Number(expenseDraft.amount);
+    if (!expenseDraft.label.trim() || !Number.isFinite(amount) || amount <= 0) return;
+    setTrip((t) => ({ ...t, expenses: [...t.expenses, { id: crypto.randomUUID(), label: expenseDraft.label.trim(), category: expenseDraft.category, amount, paidBy: expenseDraft.paidBy.trim() }] }));
+    setExpenseDraft({ label: '', category: 'Food', amount: '', paidBy: '' });
+  }
 
   function exportBackup() {
     const payload = { format: 'elsewhere-trip-backup', version: 1, exportedAt: new Date().toISOString(), trip };
@@ -287,6 +304,7 @@ function Plan() {
           <button role="tab" aria-selected={tab === 'itinerary'} className={tab === 'itinerary' ? 'active' : ''} onClick={() => setTab('itinerary')}>Itinerary <span>{trip.stops.length}</span></button>
           <button role="tab" aria-selected={tab === 'bookings'} className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}>Bookings <span>{trip.bookings.length}</span></button>
           <button role="tab" aria-selected={tab === 'checklist'} className={tab === 'checklist' ? 'active' : ''} onClick={() => setTab('checklist')}>Checklist <span>{completed}/{trip.tasks.length}</span></button>
+          <button role="tab" aria-selected={tab === 'budget'} className={tab === 'budget' ? 'active' : ''} onClick={() => setTab('budget')}>Budget <span>{trip.expenses.length}</span></button>
         </div>
 
         {tab === 'itinerary' && <div className="trip-itinerary-panel">
@@ -311,6 +329,14 @@ function Plan() {
           {trip.bookings.length ? <div className="trip-booking-list">{trip.bookings.map((b) => <div className="trip-booking-card" key={b.id}><span className="trip-booking-icon"><FileText size={18}/></span><div><strong>{b.provider || b.type}</strong><p>{b.type} · {b.date || 'Date not set'}{b.reference ? ' · ' + b.reference : ''}</p><small>Manually recorded · not independently verified</small></div><button aria-label="Remove booking" onClick={() => setTrip((t) => ({ ...t, bookings: t.bookings.filter((x) => x.id !== b.id) }))}><Trash2 size={16}/></button></div>)}</div> : <div className="trip-empty-state"><span><FileText size={24}/></span><h3>Your travel details, together.</h3><p>Add a flight, stay or reservation reference to keep it close at hand.</p></div>}
         </div>}
 
+        {tab === 'budget' && <div className="trip-content-panel"><div className="trip-day-heading"><div><span className="trip-section-kicker">SPEND WITH CLARITY</span><h2>Trip budget</h2><p>Track expenses you enter yourself. These are personal records, not live price estimates.</p></div></div>
+          <div className="trip-form-grid"><label>Budget limit<input type="number" min="0" step="0.01" value={trip.budget} onChange={(e) => setField('budget', e.target.value)} placeholder="Optional total budget"/></label><label>Currency<select value={trip.currency} onChange={(e) => setTrip((t) => ({ ...t, currency: e.target.value }))}>{['EUR','USD','GBP','CHF','JPY','AUD','CAD','BRL','INR','THB'].map((code) => <option key={code} value={code}>{code}</option>)}</select></label><label>Travellers<input type="number" min="1" max="50" step="1" value={trip.travellers} onChange={(e) => setTrip((t) => ({ ...t, travellers: e.target.value }))}/></label></div>
+          <div className="trip-overview-strip"><div className="trip-overview-stat"><span className="trip-stat-icon"><Wallet size={17}/></span><div><small>RECORDED SPEND</small><strong>{currencyFormat(expenseTotal)}</strong></div></div><div className="trip-overview-stat"><span className="trip-stat-icon"><Users size={17}/></span><div><small>PER PERSON</small><strong>{currencyFormat(perPerson)}</strong></div></div><div className="trip-overview-stat"><span className="trip-stat-icon"><Circle size={17}/></span><div><small>{remainingBudget === null ? 'BUDGET STATUS' : remainingBudget >= 0 ? 'REMAINING' : 'OVER BUDGET'}</small><strong>{remainingBudget === null ? 'No limit set' : currencyFormat(Math.abs(remainingBudget))}</strong></div></div></div>
+          {budgetLimit > 0 && <div className="trip-progress-track"><span style={{ width: Math.min(100, expenseTotal / budgetLimit * 100) + '%' }}/></div>}
+          <form className="trip-form-card" onSubmit={addExpense}><div className="trip-form-head"><strong>Record an expense</strong></div><div className="trip-form-grid"><label>Description<input required maxLength={120} value={expenseDraft.label} onChange={(e) => setExpenseDraft({ ...expenseDraft, label: e.target.value })} placeholder="Train tickets"/></label><label>Category<select value={expenseDraft.category} onChange={(e) => setExpenseDraft({ ...expenseDraft, category: e.target.value })}>{['Transport','Accommodation','Food','Activities','Nightlife','Shopping','Other'].map((category) => <option key={category}>{category}</option>)}</select></label><label>Amount ({trip.currency})<input required type="number" min="0.01" step="0.01" value={expenseDraft.amount} onChange={(e) => setExpenseDraft({ ...expenseDraft, amount: e.target.value })} placeholder="0.00"/></label><label>Paid by<input maxLength={80} value={expenseDraft.paidBy} onChange={(e) => setExpenseDraft({ ...expenseDraft, paidBy: e.target.value })} placeholder="Optional name"/></label></div><div className="trip-form-actions"><button className="trip-primary-button"><Plus size={15}/> Add expense</button></div></form>
+          {trip.expenses.length ? <div className="trip-booking-list">{trip.expenses.map((expense) => <div className="trip-booking-card" key={expense.id}><span className="trip-booking-icon"><Wallet size={18}/></span><div><strong>{expense.label}</strong><p>{expense.category}{expense.paidBy ? ' · Paid by ' + expense.paidBy : ''}</p></div><strong>{currencyFormat(expense.amount)}</strong><button type="button" aria-label={'Remove ' + expense.label} onClick={() => setTrip((t) => ({ ...t, expenses: t.expenses.filter((item) => item.id !== expense.id) }))}><Trash2 size={16}/></button></div>)}</div> : <div className="trip-empty-state"><span><Wallet size={24}/></span><h3>No expenses recorded</h3><p>Add what you spend to see your trip total and per-person share.</p></div>}
+        </div>}
+
         {tab === 'checklist' && <div className="trip-content-panel"><div className="trip-day-heading"><div><span className="trip-section-kicker">FEEL READY TO GO</span><h2>Before you go</h2><p>A few essentials to make the journey smoother.</p></div><strong className="trip-check-progress">{completed} of {trip.tasks.length} done</strong></div><div className="trip-progress-track"><span style={{ width: progress + '%' }}/></div><div className="trip-checklist">{trip.tasks.map((task) => <label key={task.id} className={task.done ? 'done' : ''}><input type="checkbox" checked={task.done} onChange={() => updateTask(task.id)}/><span className="trip-custom-check"><Check size={13}/></span><span>{task.label}</span><button type="button" aria-label="Remove task" onClick={(e) => { e.preventDefault(); setTrip((t) => ({ ...t, tasks: t.tasks.filter((x) => x.id !== task.id) })); }}><X size={15}/></button></label>)}</div><form className="trip-add-task" onSubmit={addTask}><input value={taskText} onChange={(e) => setTaskText(e.target.value)} placeholder="Add your own reminder…"/><button aria-label="Add task"><Plus size={17}/></button></form></div>}
       </section>
 
@@ -320,6 +346,6 @@ function Plan() {
         <section className="trip-side-note"><Sparkles size={18}/><div><strong>Leave room for the unexpected.</strong><p>The best moments don't always make it onto the itinerary.</p></div></section>
       </aside>
     </div>
-    <p className="trip-storage-note"><Circle size={8}/> This is a personal draft saved on this device. It is not a confirmed booking or a shared cloud trip.</p>
+    <p className="trip-storage-note"><Circle size={8}/> Your personal planner, budget and checklist are saved on this device. They are not confirmed bookings or shared cloud trip records.</p>
   </main>;
 }
