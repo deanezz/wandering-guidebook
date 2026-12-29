@@ -1,5 +1,14 @@
 # Current work
 
+## Managed database access hardening — 29 December 2026
+- Confirmed row-level security is enabled on all reviewed public tables, including profiles, saved items, payment records, trip data, published guides and guide details.
+- Removed anonymous INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER privileges across public tables; anonymous access is now SELECT-only on the public editorial tables.
+- Removed TRUNCATE from authenticated roles so row-level policies cannot be bypassed with table truncation.
+- Removed anonymous SELECT from private account, saved-item, media-asset and collaborative-trip tables. Authenticated access continues to be constrained by the existing per-user, trip-member and admin RLS policies.
+- Storage buckets remain private. Travel-media reads are limited to media attached to published posts; trip documents require trip membership.
+- Important migration note: these privilege changes were applied directly in the managed database and are not represented in Drizzle migrations. If a later Lovable migration fails after this change, contact Lovable support; do not add a duplicate migration manually. Future database schema changes must go through Lovable's project agent.
+
+
 ## Verified database inventory — 29 December 2026
 - 50 published countries and 174 published destinations.
 - 55 published travel guides with 714 explicitly published section keys across 55 separate guide-detail records.
