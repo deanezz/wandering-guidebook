@@ -265,8 +265,10 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
   },
 ];
 
+const cityKey = (value: string) => value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\\s+/g, ' ');
+
 export const cityTransportResearchFor = (country: string, city: string) =>
   CITY_TRANSPORT_RESEARCH.find((entry) =>
-    entry.country.toLowerCase() === country.toLowerCase()
-    && entry.city.toLowerCase() === city.toLowerCase()
+    cityKey(entry.country) === cityKey(country)
+    && cityKey(entry.city) === cityKey(city)
   );
