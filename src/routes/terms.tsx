@@ -16,7 +16,7 @@ function Terms() {
       </section>
       <section className="section">
         <h2>1. About Elsewhere</h2>
-        <p>ELSEWHERE is an unregistered independent project operated by JM in Portugal. It is not currently a registered company or separate legal entity. Contact: <a href="mailto:Bm648377777@gmail.com">Bm648377777@gmail.com</a>.</p>
+        <p>ELSEWHERE is an unregistered independent project operated by João Mendes, an individual operator in Portugal (postal code 4715-572).. It is not currently a registered company or separate legal entity. Contact: <a href="mailto:Bm648377777@gmail.com">Bm648377777@gmail.com</a>.</p>
         <h2>2. Beta service</h2>
         <p>The website provides travel inspiration, editorial guides and planning features. Features and content may change while the service is in beta. Published guides are free to read during the beta.</p>
         <h2>3. Content and accuracy</h2>
