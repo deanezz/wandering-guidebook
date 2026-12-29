@@ -99,7 +99,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Airport buses', detail: 'STCP lines 601 and 602 also connect Francisco Sá Carneiro Airport with the city. Check the operator timetable and current fare before departure.', sourceLabel: 'Visit Porto – airport transport FAQ', sourceUrl: official.portoAirport },
       { label: 'STCP buses', detail: 'City buses cover districts outside the Metro network and provide useful late-evening connections. Integrated Andante tickets are valid on participating services.', sourceLabel: 'STCP – tariff', sourceUrl: 'https://stcp.pt/en/travel/tariff' },
       { label: 'CP urban rail', detail: 'Useful for suburban trips such as the coastal line. Andante coverage depends on the route and zone; check the route planner before assuming a ticket is valid.', sourceLabel: 'Andante – network', sourceUrl: 'https://andante.pt/' },
-      { label: 'Historic tram and funicular', detail: 'The historic tram routes and Guindais funicular are not included in the Andante Tour tourist ticket; buy the operator's separate ticket.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
+      { label: 'Historic tram and funicular', detail: 'The historic tram routes and Guindais funicular are not included in the Andante Tour tourist ticket; buy the operator’s separate ticket.', sourceLabel: 'STCP – tourist titles', sourceUrl: official.portoTour },
       { label: 'Walking, cycling and taxi', detail: 'The historic centre is walkable but steep. Shared bikes and e-scooters are available in parts of the city; availability is app-based. Use a licensed taxi rank or app for longer or uphill journeys.', sourceLabel: 'Visit Porto', sourceUrl: 'https://visitporto.travel/en-GB' },
     ],
     fares: [
@@ -145,7 +145,7 @@ export const CITY_TRANSPORT_RESEARCH: CityTransportResearch[] = [
       { label: 'Licensed taxis', detail: 'São Paulo has regulated taxi services and official taxi stands. Fares depend on the meter, tariff band and any applicable supplements; this research batch does not have a current municipal fare table to support a sample amount.', sourceLabel: 'Prefeitura de São Paulo – mobility', sourceUrl: 'https://www.prefeitura.sp.gov.br/cidade/secretarias/mobilidade/' },
     ],
     rideHailing: [
-      { label: 'Uber / 99', detail: 'Both are used in São Paulo. Uber publishes sample route estimates on its city page, but those examples are route-specific and fluctuate; use the app's live quote for your exact trip.', sourceLabel: 'Uber – São Paulo city page', sourceUrl: 'https://www.uber.com/global/en/r/cities/sao-paulo-sp-br/' },
+      { label: 'Uber / 99', detail: 'Both are used in São Paulo. Uber publishes sample route estimates on its city page, but those examples are route-specific and fluctuate; use the app’s live quote for your exact trip.', sourceLabel: 'Uber – São Paulo city page', sourceUrl: 'https://www.uber.com/global/en/r/cities/sao-paulo-sp-br/' },
     ],
     caveat: 'Prices checked 29 December 2026. Sunday free-bus eligibility and Bilhete Único integration rules must be checked against the current operator conditions.',
   },
