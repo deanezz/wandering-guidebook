@@ -72,7 +72,7 @@ function Picks() {
             <label className="editor-label">Recommended booking provider<input value={pick.provider} onChange={(e) => edit('provider', e.target.value)} placeholder="e.g. the venue’s own site" maxLength={120}/></label>
           </div>
           <label className="editor-label">{pick.source === 'personal' ? 'My experience and honest recommendation' : 'Why it is recommended'}<textarea rows={4} value={pick.experience} onChange={(e) => edit('experience', e.target.value)} maxLength={5000}/></label>
-          <label className="editor-label">Beta visibility<select value={pick.is_free ? 'free' : 'premium'} onChange={(e) => edit('is_free', e.target.value === 'free')}><option value="free">Everyone — free during beta</option></select></label>
+          <p className="quiet">All published recommendations are free during the beta.</p>
           {kind !== 'activity' && <><div className="editor-fields">
             <label className="editor-label">Address<input value={pick.address} onChange={(e) => edit('address', e.target.value)} maxLength={300}/></label>
             <label className="editor-label">Latitude (for the map)<input inputMode="decimal" value={pick.latitude ?? ''} onChange={(e) => edit('latitude', number(e.target.value))} placeholder="e.g. 38.7139"/></label>
