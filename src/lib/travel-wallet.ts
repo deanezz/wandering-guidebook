@@ -89,8 +89,19 @@ export async function saveWallet(userId: string, passphrase: string, data: Walle
   const current = await readRecord(userId);
   if (!current) throw new Error('Unlock your wallet before saving.');
   const salt = base64ToBytes(current.salt);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(passphrase, salt);
+  // Verify the supplied passphrase against the existing ciphertext before replacing it.
+  // Otherwise a stale or mistyped passphrase could permanently overwrite an unreadable vault.
+  try {
+    await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(current.iv) },
+      key,
+      base64ToBytes(current.ciphertext),
+    );
+  } catch {
+    throw new Error('The wallet passphrase could not be verified. Your existing wallet was not changed.');
+  }
+  const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(JSON.stringify(data)));
   await writeRecord({ userId, salt: current.salt, iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)), updatedAt: new Date().toISOString() });
 }
