@@ -4,7 +4,7 @@ import { useState } from 'react';
 import './unified-search.css';
 import { PicksResultsMap } from '@/components/picks-results-map';
 import { AddToTripButton } from '@/components/add-to-trip-button';
-import { MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
+import { ArrowUpRight, MapPin, Star, Search, LayoutGrid, List, Map as MapIcon } from 'lucide-react';
 import { freePicksOptions, pickCountsOptions } from '@/lib/post-queries';
 import { sameCountry } from '@/lib/countries';
 import { SaveButton } from '@/components/save-button';
