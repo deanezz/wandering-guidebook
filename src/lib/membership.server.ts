@@ -24,17 +24,13 @@ export async function loadMembership(client: SupabaseClient<Database>, userId: s
   };
 }
 
-// Who may read every published recommendation: the owner and current members, checked on the server.
-export async function mayReadPremium(client: SupabaseClient<Database>, userId: string): Promise<boolean> {
-  const role = await client.rpc('has_role', { _user_id: userId, _role: 'admin' });
-  if (role.error) throw new Error('Your membership could not be checked. Please try again.');
-  if (role.data === true) return canReadPremium({ owner: true, member: false });
-  return canReadPremium({ owner: false, member: (await loadMembership(client, userId)).member });
+// Published recommendation details are free during the beta for any authenticated reader.
+// This function is only called behind requireSupabaseAuth; drafts remain owner-only.
+export async function mayReadPremium(_client: SupabaseClient<Database>, userId: string): Promise<boolean> {
+  return userId.trim().length > 0 && canReadPremium({ authenticated: true, owner: false, member: false });
 }
 
-// Paid web lookups (price comparison, live flight prices) are for paying members and the owner.
-// Temporary free-access mode: authenticated users can use paid-search features without a subscription.
-// Authentication middleware, per-user data policies and server-side provider secrets remain in force.
-export async function mayUsePaidSearch(_client: SupabaseClient<Database>, _userId: string): Promise<boolean> {
-  return true;
+// Paid web lookups are free during beta for authenticated travellers; provider secrets stay server-side.
+export async function mayUsePaidSearch(_client: SupabaseClient<Database>, userId: string): Promise<boolean> {
+  return userId.trim().length > 0;
 }
