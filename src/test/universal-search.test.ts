@@ -4,6 +4,7 @@ import { inferSearchCategory, searchPlaces, type Place } from '@/lib/universal-s
 const countries: Place[] = [
   { slug: 'portugal', name: 'Portugal', flag: '🇵🇹', destinations: [{ slug: 'lisbon', name: 'Lisbon' }, { slug: 'porto', name: 'Porto' }] },
   { slug: 'italy', name: 'Italy', flag: '🇮🇹', destinations: [{ slug: 'rome', name: 'Rome' }] },
+  { slug: 'spain', name: 'Spain', flag: '🇪🇸', destinations: [{ slug: 'malaga', name: 'Málaga' }] },
 ];
 
 describe('universal travel search', () => {
@@ -21,6 +22,16 @@ describe('universal travel search', () => {
     expect(inferSearchCategory('hotels in Rome')).toEqual({ category: 'stays', location: 'rome' });
     expect(inferSearchCategory('flights to Tokyo')).toEqual({ category: 'flights', location: 'tokyo' });
     expect(inferSearchCategory('Lisbon')).toEqual({ category: 'all', location: 'Lisbon' });
+  });
+
+  it('supports multi-word intents and common travel synonyms', () => {
+    expect(inferSearchCategory('things to do in Rome')).toEqual({ category: 'activities', location: 'rome' });
+    expect(inferSearchCategory('car hire near Porto')).toEqual({ category: 'transport', location: 'porto' });
+    expect(inferSearchCategory('coffee in Málaga')).toEqual({ category: 'restaurants', location: 'malaga' });
+  });
+
+  it('matches accented place names without requiring accents', () => {
+    expect(searchPlaces(countries, 'malaga')).toMatchObject([{ label: 'Málaga', country: 'spain', destination: 'malaga' }]);
   });
 
   it('does not invent matches for unknown places', () => {
