@@ -40,19 +40,19 @@ use the editor.
 - Keep uploaded photos and videos in a private storage bucket; sign only published media for public reads, so draft media stays private.
 - Treat the fixed sample journal as illustrative content, clearly label it, and show actual published posts instead once available.
 - Batch storage signing and bound public collection reads, so a growing journal does not exhaust Worker memory or outbound connections.
-- Keep members-only guide text in its own table and return it only from a signed-in server function that verifies ownership or membership.
+- During the free beta, return guide section text only for a published post and only for keys explicitly listed in that post's premium_sections. Drafts and unlisted sections remain private; public guide pages may read only the explicitly published sections.
 - Record memberships only from the signature-verified payment webhook, and derive the payment environment from the build-time client token on both server and browser, so access cannot be self-granted or cross test and live.
 - Keep the access rule itself in the pure src/lib/membership.ts, so who counts as a member is unit-tested in one place.
-- Run price comparisons only in a signed-in server function that verifies membership or ownership first, with the rules in the pure src/lib/price-search.ts, so paid searches stay members-only and unit-tested.
+- Keep price lookups in signed-in server functions with bounded inputs and per-provider failure reporting; during the free beta, authenticated users may use them without a paid subscription.
 - Read each price source independently and return a failed flag per source, so one blocked site never hides the others' prices.
 - Keep places in club_picks and activities, tickets and passes in activities, both through src/lib/picks.server.ts with per-kind config in src/lib/picks.ts, so a new section is a new kind plus a thin route.
-- Keep saved items and profiles own-user-only through RLS; during the free beta, resolve only published recommendations attached to published destinations and countries for the caller's saved IDs.
+- Keep saved items and profiles own-user-only through RLS; resolve saved Premium items with elevated access only after the access check.
 - Render every destination through the one tabbed template route, so a new destination needs no new page.
-- During the free beta, return all published recommendations to everyone through a public server function, limited to published rows attached to published destinations and countries; never return drafts or unpublished content. Keep owner editing behind verified admin checks and caller-scoped reads.
-- Store insider-guide sections as keyed entries apart from travel_posts, with only the keys on the post; during the free beta, only explicitly listed keys on published posts may be returned publicly. Drafts and unlisted sections remain private.
+- Return recommendations through authenticated server functions only after the applicable access check; free previews expose only counts and explicitly free rows.
+- Store insider-guide sections as keyed entries apart from travel_posts, with only the keys on the post; only explicitly published guide keys may be returned publicly during the free beta.
 - Keep countries in club_countries and their destinations in destinations (delete restricted); attach guides, stories, places, activities, deals and itineraries by destination_id and derive place names from that join, so names are stored once.
 - Never seed or generate prices, ratings, reviews, discounts or personal experiences; show a price only as entered, with its estimate marker, and label every recommendation as personal or researched.
-- Keep flight links, date rules and result cleaning in the pure src/lib/flights.ts; links are free and carry no prices, live prices come only from the membership-checked server function.
+- Keep flight links, date rules and result cleaning in the pure src/lib/flights.ts; links are free and carry no prices, live prices come only from the authenticated server function.
 - Read every price page fresh (no cached copy) and return when it was read, labelling each figure as a live search result or an estimate, so stale or indicative prices are never presented as live.
 - In storage.objects policies, write the object's name as objects.name inside subqueries, because a table with its own name column silently shadows it and the policy never matches.
 - Keep subscriptions, lifetime_memberships and user_roles without INSERT/UPDATE/DELETE grants for anon and authenticated, and keep has_role answering only for the caller's own id, so membership and admin rights cannot be written or probed from a browser.
