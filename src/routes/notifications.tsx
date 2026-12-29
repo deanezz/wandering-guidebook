@@ -23,12 +23,42 @@ function Notifications() {
   const [draft, setDraft] = useState({ title: '', detail: '', date: '' });
 
   useEffect(() => {
+    let raw: string | null = null;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) setItems(parsed.filter((x) => x && typeof x.id === 'string')); }
+      raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((item): item is Notice =>
+            !!item && typeof item === 'object' &&
+            typeof item.id === 'string' && typeof item.title === 'string' &&
+            typeof item.detail === 'string' &&
+            ['reminder', 'trip', 'booking'].includes(item.category) &&
+            typeof item.date === 'string' && typeof item.createdAt === 'string' &&
+            typeof item.read === 'boolean'
+          );
+          setItems(valid.slice(0, 100));
+        }
+      }
       const prefs = localStorage.getItem(PREF_KEY);
-      if (prefs) setPreferences((p) => ({ ...p, ...JSON.parse(prefs) }));
-    } catch { /* Keep the centre usable if local data is damaged. */ }
+      if (prefs) {
+        const parsed: unknown = JSON.parse(prefs);
+        if (parsed && typeof parsed === 'object') {
+          const value = parsed as Record<string, unknown>;
+          setPreferences({
+            reminders: typeof value.reminders === 'boolean' ? value.reminders : true,
+            tripUpdates: typeof value.tripUpdates === 'boolean' ? value.tripUpdates : true,
+            bookingUpdates: typeof value.bookingUpdates === 'boolean' ? value.bookingUpdates : true,
+          });
+        }
+      }
+    } catch {
+      if (raw) {
+        try {
+          localStorage.setItem('elsewhere-notifications-recovery-v1', raw);
+        } catch { /* Keep the current session usable when storage is blocked. */ }
+      }
+    }
     setReady(true);
   }, []);
   useEffect(() => { if (ready) { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* Storage may be unavailable. */ } } }, [items, ready]);
