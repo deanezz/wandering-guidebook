@@ -19,3 +19,5 @@ First request: current itinerary items and shared notes. Later requests in the s
 ## Checks
 
 Tests cover input validation, participant denial before private reads/inference, revoked membership before output, update cutoffs, bounded input, empty/incomplete results, explicit errors, loading and duplicate-click suppression. Browser/live inference checks are recorded in the delivery message. No domain, deployment, payment or supplier-booking setting changes are needed.
+
+A real Gateway call summarized a temporary itinerary stop and note in the workspace; the temporary trip was removed. Subsequent phone checks confirmed the workspace itself is 390px wide, with a participant-only empty-state response. The whole-page phone check still fails because the existing signed-in header extends about 9px past the viewport; it is separate from the summary panel. No second-member real browser session or published deployment was tested.
