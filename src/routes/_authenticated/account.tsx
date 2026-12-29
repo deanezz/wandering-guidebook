@@ -84,14 +84,14 @@ function Dashboard({ data }: { data: AccountData }) {
       <Link to="/plan" className="dashboard-stat"><CalendarDays/><strong>Trip workspace</strong><span>Itinerary & preparation</span></Link>
       <Link to="/account" search={{ tab: 'wallet' }} className="dashboard-stat"><Wallet/><strong>Travel wallet</strong><span>Bookings & documents</span></Link>
       <Link to="/account" search={{ tab: 'saved' }} className="dashboard-stat"><Heart/><strong>{saved.isLoading ? '…' : savedCount}</strong><span>Saved places</span></Link>
-      <Link to="/account" search={{ tab: 'membership' }} className="dashboard-stat"><Crown/><strong>{data.membership.member ? (data.membership.lifetime ? 'Lifetime' : 'Premium') : 'Explorer'}</strong><span>Membership</span></Link>
+      <Link to="/account" search={{ tab: 'membership' }} className="dashboard-stat"><Crown/><strong>{data.membership.member ? (data.membership.lifetime ? 'Legacy lifetime' : 'Legacy plan') : 'Free beta'}</strong><span>Access</span></Link>
     </div>
     <div className="dashboard-columns">
       <section className="account-panel dashboard-trip"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Plane size={14}/> Your journeys</div><h2>Upcoming trips</h2></div><Link to="/plan" className="text-link">Plan a trip <ArrowUpRight size={14}/></Link></div>
         {hasTrip && upcoming ? <div className="dashboard-trip-card"><strong>{trip?.name || trip?.destination}</strong><span>{trip?.destination || 'Destination not set'}</span><small>{trip?.start || 'Dates to be decided'}{trip?.end ? ' – '+trip.end : ''}</small><div className="dashboard-trip-metrics"><span>{trip?.stops ?? 0} itinerary stops</span><span>{trip?.bookings ?? 0} saved references</span></div><Link to="/plan" className="text-link">Continue planning <ArrowUpRight size={14}/></Link><p className="quiet">This is your trip draft from this device, not a confirmed booking.</p></div> : <div className="dashboard-empty"><CalendarDays size={25}/><strong>No upcoming trips yet</strong><p>Start a trip plan and keep the details together.</p><Link to="/plan" className="editor-button">Create a trip</Link></div>}
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Bell size={14}/> Account activity</div><h2>Notifications</h2></div></div>
-        {data.membership.monthly?.status === 'past_due' ? <p className="dashboard-notice">Your membership payment needs attention. <Link to="/account" search={{ tab: 'membership' }}>Review membership</Link></p> : null}
+        {data.membership.monthly?.status === 'past_due' ? <p className="dashboard-notice">A legacy membership payment needs attention. Free beta access is unaffected. <Link to="/account" search={{ tab: 'membership' }}>Review membership</Link></p> : null}
         {hasTrip && trip?.start && trip.start >= new Date().toISOString().slice(0, 10) && trip.tasksRemaining > 0 ? <p className="dashboard-notice">Trip preparation: {trip.tasksRemaining} checklist {trip.tasksRemaining === 1 ? 'item remains' : 'items remain'}. <Link to="/plan">Review your trip checklist</Link></p> : null}
         {paid.length ? <ul className="dashboard-activity">{paid.slice(0,3).map((order) => <li key={order.id}><span>{order.plan} · {ORDER_STATUS_LABEL[order.status]}</span><small>{formatDay(order.date)} · {formatMinor(order.total, order.currency)}</small></li>)}</ul> : <p className="quiet">No account notifications yet. Confirmed membership payments will appear here.</p>}
       </section>
@@ -101,7 +101,7 @@ function Dashboard({ data }: { data: AccountData }) {
         {saved.isLoading ? <p className="quiet">Loading your saved collection…</p> : savedCount ? <div className="dashboard-saved-list">{(saved.data?.destinations ?? []).slice(0,3).map((item) => <Link key={item.id} to="/destinations/$country/$destination" params={{country:item.country,destination:item.slug}}><strong>{item.name}</strong><small>{item.countryName}</small></Link>)}{(saved.data?.recommendations ?? []).slice(0,2).map((item) => <span key={item.id}><strong>{item.name}</strong><small>{item.kind} · {item.city}</small></span>)}</div> : <p className="quiet">Save destinations and recommendations to build your personal travel collection.</p>}
       </section>
       <section className="account-panel"><div className="dashboard-panel-heading"><div><div className="eyebrow"><Crown size={14}/> Membership & spending</div><h2>Your account value</h2></div><Link to="/account" search={{tab:'billing'}} className="text-link">Receipts <ArrowUpRight size={14}/></Link></div>
-        <p>{data.membership.member ? (data.membership.lifetime ? 'Lifetime membership is active.' : 'Your Premium membership is active.') : 'You are currently on the free Explorer level.'}</p>
+        <p>{data.membership.member ? (data.membership.lifetime ? 'Legacy lifetime membership on record.' : 'Legacy monthly membership on record.') : 'You have free beta access.'}</p>
         <div className="dashboard-spend"><strong>{paid.length}</strong><span>verified membership payments</span></div>
         {Object.entries(totals).map(([currency, amount]) => <p key={currency} className="quiet">Membership payments recorded: {formatMinor(amount, currency)}. This is not your total travel spending.</p>)}
         <Link to="/account" search={{tab:'membership'}} className="text-link">Manage membership <ArrowUpRight size={14}/></Link>
@@ -160,14 +160,14 @@ function MembershipPanel({ data }: { data: AccountData }) {
       <p className="premium-badge"><Crown size={14}/>{m.lifetime ? 'Lifetime member' : 'Monthly member'}</p>
       <p>{m.lifetime ? 'Every complete guide is unlocked, for good. There is nothing to renew.' : m.monthly?.ending ? `Your monthly plan has been cancelled. You keep access until ${formatDay(m.monthly.periodEnd)}.` : m.monthly?.status === 'past_due' ? 'Your last payment didn’t go through. Please update your payment method to keep your access.' : `Your monthly plan renews on ${formatDay(m.monthly?.periodEnd ?? null)}.`}</p>
       <div className="member-actions">
-        {!m.lifetime && <Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button">Switch to lifetime</Link>}
+        {!m.lifetime && }
         {!m.lifetime && <button className="editor-button secondary" disabled={portal.busy} onClick={portal.open}>{portal.busy ? 'Opening…' : 'Manage or cancel plan'}<ArrowUpRight size={15}/></button>}
       </div>
       {!m.lifetime && <p className="quiet">Cancelling opens our payment provider’s secure page in a new tab. You keep access until the end of the paid month.</p>}
       {portal.failed && <p role="alert" className="editor-error">That page could not be opened. Please try again.</p>}
     </> : <>
-      <p>You are on the free level. Premium unlocks the complete guides, verified deals and the price comparison.</p>
-      <div className="member-actions"><Link to="/checkout" search={{ plan: 'monthly' }} className="editor-button">Join monthly · €9.99</Link><Link to="/checkout" search={{ plan: 'lifetime' }} className="editor-button secondary">Lifetime · €49.99</Link></div>
+      <p>You are on the free level. Published guides and recommendations are free; sign in to save places and organise trips. No subscription or payment is required.</p>
+      <div className="member-actions"></div>
       <p className="quiet"><Link to="/membership" className="text-link">Compare Free and Premium</Link></p>
     </>}
   </section>;
