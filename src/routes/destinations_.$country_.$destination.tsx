@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, Crown, MapPin, Wallet } from 'lu
 import { StoryCard } from '@/components/story-card';
 import { PicksContent } from '@/components/picks-page';
 import { SaveButton } from '@/components/save-button';
-import { destinationOptions, freePicksOptions, pickCountsOptions, publishedOptions } from '@/lib/post-queries';
+import { destinationOptions, destinationResearchOptions, freePicksOptions, pickCountsOptions, publishedOptions } from '@/lib/post-queries';
 import { DESTINATION_TYPE_LABEL, DESTINATION_TYPES, sameCountry } from '@/lib/countries';
 import { GUIDE_SECTIONS } from '@/lib/guide-sections';
 import type { PickKind, PickSearch } from '@/lib/picks';
@@ -41,6 +41,7 @@ export const Route = createFileRoute('/destinations_/$country_/$destination')({
     const kind = tabFor(deps.tab).kind;
     const [found] = await Promise.all([context.queryClient.ensureQueryData(destinationOptions(params.country, params.destination)), context.queryClient.ensureQueryData(publishedOptions()), context.queryClient.ensureQueryData(pickCountsOptions()), kind ? context.queryClient.ensureQueryData(freePicksOptions(kind)) : null]);
     if (!found) throw notFound();
+    await context.queryClient.ensureQueryData(destinationResearchOptions(found.destination.id));
     return { name: found.destination.name, country: found.country.name, image: found.destination.image };
   },
   head: ({ loaderData }) => loaderData
@@ -74,7 +75,7 @@ function DestinationPage() {
         <article><h2><CalendarDays size={18}/>Best time to visit</h2><p className="preserve-lines">{destination.best_time_to_visit || 'Seasonal guidance has not been published yet. Check local weather and event dates before travelling.'}</p></article>
         <article><h2><Wallet size={18}/>Estimated daily budget</h2>{destination.average_daily_budget === null ? <p>No daily budget has been published for this destination yet. Costs vary by season and travel style; check current accommodation, transport and attraction prices before planning.</p> : <p><strong className="budget-figure">{formatPrice({ price: destination.average_daily_budget, currency: destination.currency })}</strong> a day, per person. This is an indicative figure; confirm current costs before booking.</p>}</article>
       </div>
-      <CityResearchPanel country={country.name} city={destination.name} kind="overview"/>
+      <CityResearchPanel destinationId={destination.id} country={country.name} city={destination.name} kind="overview"/>
       <section className="section"><div className="section-heading"><div><div className="eyebrow">Free to read</div><h2>My personal travel experience</h2></div></div>
         {guides.length ? <div className="story-grid">{guides.map((g) => <StoryCard key={g.slug} story={g}/>)}</div> : <p className="quiet">The first story from {destination.name} is on its way.</p>}
       </section>
@@ -82,8 +83,8 @@ function DestinationPage() {
       <div className="section-heading"><div><div className="eyebrow">{destination.name}</div><h2 id="tab-title">{tab.title}</h2></div></div>
       {covering.length > 0 && <aside className="guide-links" aria-label="In my insider guides"><h3><Crown size={15}/>Covered in my insider guides</h3><ul>{covering.map((c) => <li key={c.section.key}><strong>{c.section.title}</strong>{c.guides.map((g) => <Link key={g.slug} className="text-link" to="/journal/$slug" params={{ slug: g.slug }}>{g.title}</Link>)}</li>)}</ul></aside>}
       {tab.kind
-        ? <><div className={`picks-${tab.kind}`}><PicksContent kind={tab.kind} place={{ id: destination.id, name: destination.name, country: country.name }} search={filters.tab === tab.key ? filters.value : {}} onSearch={(value) => setFilters({ tab: tab.key, value })}/></div><CityResearchPanel country={country.name} city={destination.name} kind={tab.kind}/></>
-        : tab.researchCategory ? <CityResearchPanel country={country.name} city={destination.name} kind={tab.researchCategory}/> : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
+        ? <><div className={`picks-${tab.kind}`}><PicksContent kind={tab.kind} place={{ id: destination.id, name: destination.name, country: country.name }} search={filters.tab === tab.key ? filters.value : {}} onSearch={(value) => setFilters({ tab: tab.key, value })}/></div><CityResearchPanel destinationId={destination.id} country={country.name} city={destination.name} kind={tab.kind}/></>
+        : tab.researchCategory ? <CityResearchPanel destinationId={destination.id} country={country.name} city={destination.name} kind={tab.researchCategory}/> : itineraries.length ? <div className="pick-grid">{itineraries.map((i) => <article key={i.id} className="pick-card"><header><div className="pick-tags"><span className="tag">{i.duration_days} {i.duration_days === 1 ? 'day' : 'days'}</span></div><h3>{i.title}</h3></header>{i.estimated_budget !== null && <div className="pick-facts"><strong>About {formatPrice({ price: i.estimated_budget, currency: i.currency })} (estimated)</strong></div>}{i.description && <p className="preserve-lines">{i.description}</p>}</article>)}</div>
           : <div className="empty-state"><h2>No itineraries for {destination.name} yet</h2><p>No day-by-day itinerary has been published for this destination yet. You can build your own route in the trip planner.</p><Link to="/plan" className="text-link">Open trip planner <ArrowUpRight size={14}/></Link></div>}
     </section>}
   </main>;
