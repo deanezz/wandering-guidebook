@@ -160,8 +160,16 @@ function Plan() {
         }));
       } catch { /* Keep the current workspace intact if an activity draft is damaged. */ }
     };
+    const refreshFromOtherTab = (event: StorageEvent) => {
+      if (event.key !== KEY || !event.newValue) return;
+      refreshFromActivitySearch();
+    };
     window.addEventListener('trip-draft-updated', refreshFromActivitySearch);
-    return () => window.removeEventListener('trip-draft-updated', refreshFromActivitySearch);
+    window.addEventListener('storage', refreshFromOtherTab);
+    return () => {
+      window.removeEventListener('trip-draft-updated', refreshFromActivitySearch);
+      window.removeEventListener('storage', refreshFromOtherTab);
+    };
   }, []);
 
   const dates = useMemo(() => {
