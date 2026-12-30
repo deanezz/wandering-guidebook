@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flightDatesProblem, isFlightOfferExpired } from '@/lib/flights';
+import { cleanDayEstimates, flightDatesProblem, isFlightOfferExpired, type FlightSearch } from '@/lib/flights';
 
 describe('flight offer expiry', () => {
   const now = Date.parse('2026-12-25T12:00:00.000Z');
@@ -20,6 +20,11 @@ describe('flight offer expiry', () => {
   });
   it('accepts a valid leap day', () => {
     expect(flightDatesProblem({ depart: '2028-02-29', ret: '' }, new Date('2027-12-25T12:00:00.000Z'))).toBe('');
+  });
+  it('keeps the cheapest valid estimate when a source repeats a date', () => {
+    const trip: FlightSearch = { from: 'LIS', to: 'FCO', depart: '2027-01-20', ret: '', passengers: 1, bags: 'none', direct: false };
+    const estimates = cleanDayEstimates([{ day: 22, price: 180 }, { day: 22, price: 120 }, { day: 22, price: 150 }, { day: 23, price: 0 }], trip, new Date('2027-01-01T12:00:00.000Z'));
+    expect(estimates.map(({ date, price }) => ({ date, price }))).toEqual([{ date: '2027-01-22', price: 120 }]);
   });
   it('does not invent an expiry for offers without one', () => {
     expect(isFlightOfferExpired({}, now)).toBe(false);
