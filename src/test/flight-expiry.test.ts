@@ -15,7 +15,7 @@ describe('flight offer expiry', () => {
   });
   it('rejects impossible departure and return calendar dates', () => {
     const today = new Date('2026-12-25T12:00:00.000Z');
-    expect(flightDatesProblem({ depart: '2027-02-29', ret: '' }, today)).toBe('Choose a departure date.');
+    expect(flightDatesProblem({ depart: '2027-02-29', ret: '' }, today)).toBe('Choose your departure date.');
     expect(flightDatesProblem({ depart: '2027-01-10', ret: '2027-02-30' }, today)).toBe('Choose a return date on or after your departure.');
   });
   it('accepts a valid leap day', () => {
