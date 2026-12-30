@@ -118,7 +118,7 @@ export function cleanFlights(raw: unknown, options: { directOnly: boolean }): Fl
     if (!airline || !Number.isFinite(price) || price <= 0 || price > 20000) continue;
     const rawStops = o['stops'];
     const stops = typeof rawStops === 'number' && Number.isInteger(rawStops) && rawStops >= 0 && rawStops <= 4 ? rawStops : null;
-    if (options.directOnly && stops !== null && stops > 0) continue;
+    if (options.directOnly && stops !== 0) continue;
     const baggage = text(o['baggage'], 90);
     offers.push({ airline, price, currency: text(o['currency'], 4), note: text(o['priceNote'], 90), outbound: text(o['outbound'], 40), inbound: text(o['inbound'], 40), duration: text(o['duration'], 20), stops, stopover: stops ? text(o['stopover'], 80) : '', baggage: /bag|luggage/i.test(baggage) ? baggage : '' });
   }
