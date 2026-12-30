@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFlightOfferExpired } from '@/lib/flights';
+import { cleanDayEstimates, isFlightOfferExpired, type FlightSearch } from '@/lib/flights';
 
 describe('flight offer expiry', () => {
   const now = Date.parse('2026-12-25T12:00:00.000Z');
