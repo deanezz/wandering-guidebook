@@ -571,6 +571,31 @@ export type Database = {
         }
         Relationships: []
       }
+      personal_trip_plans: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string

@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreatorsRouteImport } from './routes/creators'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as FlightsRouteImport } from './routes/flights'
@@ -23,9 +24,11 @@ import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NightlifeRouteImport } from './routes/nightlife'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PlanRouteImport } from './routes/plan'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RestaurantsRouteImport } from './routes/restaurants'
 import { Route as StaysRouteImport } from './routes/stays'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TouristTrapsRouteImport } from './routes/tourist-traps'
 import { Route as TransportRouteImport } from './routes/transport'
 import { Route as TravelRouteImport } from './routes/travel'
@@ -72,6 +75,11 @@ const CompareRoute = CompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreatorsRoute = CreatorsRouteImport.update({
   id: '/creators',
   path: '/creators',
@@ -112,6 +120,11 @@ const PlanRoute = PlanRouteImport.update({
   path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RestaurantsRoute = RestaurantsRouteImport.update({
   id: '/restaurants',
   path: '/restaurants',
@@ -125,6 +138,11 @@ const StaysRoute = StaysRouteImport.update({
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TouristTrapsRoute = TouristTrapsRouteImport.update({
@@ -217,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/contact': typeof ContactRoute
   '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
@@ -225,9 +244,11 @@ export interface FileRoutesByFullPath {
   '/nightlife': typeof NightlifeRoute
   '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
+  '/privacy': typeof PrivacyRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
@@ -251,6 +272,7 @@ export interface FileRoutesByTo {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/contact': typeof ContactRoute
   '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
@@ -259,9 +281,11 @@ export interface FileRoutesByTo {
   '/nightlife': typeof NightlifeRoute
   '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
+  '/privacy': typeof PrivacyRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
@@ -287,6 +311,7 @@ export interface FileRoutesById {
   '/activities': typeof ActivitiesRoute
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
+  '/contact': typeof ContactRoute
   '/creators': typeof CreatorsRoute
   '/destinations': typeof DestinationsRoute
   '/flights': typeof FlightsRoute
@@ -295,9 +320,11 @@ export interface FileRoutesById {
   '/nightlife': typeof NightlifeRoute
   '/notifications': typeof NotificationsRoute
   '/plan': typeof PlanRoute
+  '/privacy': typeof PrivacyRoute
   '/restaurants': typeof RestaurantsRoute
   '/stays': typeof StaysRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/tourist-traps': typeof TouristTrapsRoute
   '/transport': typeof TransportRoute
   '/travel': typeof TravelRoute
@@ -323,6 +350,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/contact'
     | '/creators'
     | '/destinations'
     | '/flights'
@@ -331,9 +359,11 @@ export interface FileRouteTypes {
     | '/nightlife'
     | '/notifications'
     | '/plan'
+    | '/privacy'
     | '/restaurants'
     | '/stays'
     | '/stories'
+    | '/terms'
     | '/tourist-traps'
     | '/transport'
     | '/travel'
@@ -357,6 +387,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/contact'
     | '/creators'
     | '/destinations'
     | '/flights'
@@ -365,9 +396,11 @@ export interface FileRouteTypes {
     | '/nightlife'
     | '/notifications'
     | '/plan'
+    | '/privacy'
     | '/restaurants'
     | '/stays'
     | '/stories'
+    | '/terms'
     | '/tourist-traps'
     | '/transport'
     | '/travel'
@@ -392,6 +425,7 @@ export interface FileRouteTypes {
     | '/activities'
     | '/auth'
     | '/compare'
+    | '/contact'
     | '/creators'
     | '/destinations'
     | '/flights'
@@ -400,9 +434,11 @@ export interface FileRouteTypes {
     | '/nightlife'
     | '/notifications'
     | '/plan'
+    | '/privacy'
     | '/restaurants'
     | '/stays'
     | '/stories'
+    | '/terms'
     | '/tourist-traps'
     | '/transport'
     | '/travel'
@@ -428,6 +464,7 @@ export interface RootRouteChildren {
   ActivitiesRoute: typeof ActivitiesRoute
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
+  ContactRoute: typeof ContactRoute
   CreatorsRoute: typeof CreatorsRoute
   DestinationsRoute: typeof DestinationsRoute
   FlightsRoute: typeof FlightsRoute
@@ -436,9 +473,11 @@ export interface RootRouteChildren {
   NightlifeRoute: typeof NightlifeRoute
   NotificationsRoute: typeof NotificationsRoute
   PlanRoute: typeof PlanRoute
+  PrivacyRoute: typeof PrivacyRoute
   RestaurantsRoute: typeof RestaurantsRoute
   StaysRoute: typeof StaysRoute
   StoriesRoute: typeof StoriesRoute
+  TermsRoute: typeof TermsRoute
   TouristTrapsRoute: typeof TouristTrapsRoute
   TransportRoute: typeof TransportRoute
   TravelRoute: typeof TravelRoute
@@ -492,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creators': {
@@ -550,6 +596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/restaurants': {
       id: '/restaurants'
       path: '/restaurants'
@@ -569,6 +622,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tourist-traps': {
@@ -716,6 +776,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivitiesRoute: ActivitiesRoute,
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
+  ContactRoute: ContactRoute,
   CreatorsRoute: CreatorsRoute,
   DestinationsRoute: DestinationsRoute,
   FlightsRoute: FlightsRoute,
@@ -724,9 +785,11 @@ const rootRouteChildren: RootRouteChildren = {
   NightlifeRoute: NightlifeRoute,
   NotificationsRoute: NotificationsRoute,
   PlanRoute: PlanRoute,
+  PrivacyRoute: PrivacyRoute,
   RestaurantsRoute: RestaurantsRoute,
   StaysRoute: StaysRoute,
   StoriesRoute: StoriesRoute,
+  TermsRoute: TermsRoute,
   TouristTrapsRoute: TouristTrapsRoute,
   TransportRoute: TransportRoute,
   TravelRoute: TravelRoute,

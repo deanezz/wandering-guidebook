@@ -127,6 +127,13 @@
       "when": 1798562802504,
       "tag": "0017_destination_research_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798590389900,
+      "tag": "0018_personal_trip_plans",
+      "breakpoints": true
     }
   ]
 }
