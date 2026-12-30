@@ -63,9 +63,11 @@ function MemberPicks({ kind, picks, search, onSearch, empty, fixed = false }: { 
   const cities = Array.from(new Set(picks.map((p) => p.city))).sort();
   const types = Array.from(new Set(picks.map((p) => p.details['stay_type']).filter((t): t is string => !!t))).sort();
   const filtered = filterPicks(picks, search).filter((p) => {
-    const term = keyword.trim().toLocaleLowerCase();
+    const normalize = (value: string) => value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+    const term = normalize(keyword);
     if (!term) return true;
-    return [p.name, p.area, p.city, p.country, p.category, p.summary, ...p.tags].filter(Boolean).join(' ').toLocaleLowerCase().includes(term);
+    const searchable = normalize([p.name, p.area, p.city, p.country, p.category, p.summary, ...p.tags].filter(Boolean).join(' '));
+    return term.split(' ').every((word) => searchable.includes(word));
   });
   const shown = sort === 'recommended' ? sortByValue(filtered) : [...filtered].sort((a, b) => {
     if (sort === 'rating') return (b.rating ?? -1) - (a.rating ?? -1);
