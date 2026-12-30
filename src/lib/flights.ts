@@ -150,8 +150,9 @@ export function cleanDayEstimates(raw: unknown, input: FlightSearch, today: Date
     if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0 || price > 20000) continue;
     const date = `${month}-${String(day).padStart(2, '0')}`;
     const time = toDay(date);
-    if (Number.isNaN(time) || dayOf(time) !== date || time < now || byDate.has(date)) continue;
-    byDate.set(date, price);
+    if (Number.isNaN(time) || dayOf(time) !== date || time < now) continue;
+    const existing = byDate.get(date);
+    if (existing === undefined || price < existing) byDate.set(date, price);
   }
   return [...byDate].map(([date, price]) => ({ date, price, url: flightLinks(shiftTrip(input, date)).find((l) => l.id === 'skyscanner')?.url ?? '' }))
     .sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, MAX_DAY_ESTIMATES);
