@@ -6,7 +6,11 @@ export const MAX_FLIGHTS = 8;
 export const MAX_DAY_ESTIMATES = 5;
 const DAY = 86400000;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
-const toDay = (value: string) => (isoDate.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN);
+const toDay = (value: string) => {
+  if (!isoDate.test(value)) return NaN;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? time : NaN;
+};
 const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 const code = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, 'Choose each airport from the list, or type its 3-letter code.');
